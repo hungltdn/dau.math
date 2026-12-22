@@ -1,4 +1,5 @@
 # Hạt Đậu phiêu lưu
 
-Static web app for kids, served by Cloudflare Workers static assets from `public/`.
-Every push to `main` deploys to https://dau.bunchuyenthanhly.com
+Web app served by Cloudflare Workers from `public/`, family sync in `src/worker.js`.
+
+Voice: generated with a Piper voice trained on VAIS-1000 (CC BY 4.0). Digit reader trained on MNIST.
