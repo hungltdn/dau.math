@@ -2348,7 +2348,7 @@ async function applyMe(){
   M.hidden=true;V.hidden=false;$('#introSnd').hidden=false;V.onerror=()=>{if(my===meTok)mascot()};
   if(poster)V.poster=poster;else V.removeAttribute('poster');V.src=u;const q=V.play();q&&q.catch(()=>{});
 }
-const hereKids=()=>{const H=store.get('dd-here',[]),all=PRO.list.filter(p=>p.s!=='be');return PRO.isNew?all:all.filter(p=>p.s===PRO.active||H.includes(p.s)||store.get('ddprof:'+p.s,null))};
+const hereKids=()=>{const H=store.get('dd-here',[]),all=PRO.list.filter(p=>p.s!=='be');return PRO.isNew?(FAM&&FAM.on?all:[]):all.filter(p=>p.s===PRO.active||H.includes(p.s)||store.get('ddprof:'+p.s,null))};
 const hereAdd=s=>{const H=store.get('dd-here',[]);if(!H.includes(s))store.set('dd-here',[...H,s])};
 function renderWho(){const w=$('#who');if(!w)return;const L=hereKids();
   const chips=`<div class="who-k" role="group" aria-label="Ai chơi hôm nay?">${L.map(p=>`<button type="button" data-who="${escH(p.s)}" aria-pressed="${p.s===PRO.active}"><img src="${escH(avOf(p))}" alt=""><span>${escH(p.n)}</span></button>`).join('')}</div>`;
