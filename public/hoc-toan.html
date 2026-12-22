@@ -455,6 +455,7 @@ html.emb .qcard .tag{border:0!important;background:#ffeccb!important;color:#8a53
 .npb:active i,.pal:active .bi{transform:scale(.9)}
 .qs.g{grid-template-columns:clamp(52px,14vw,88px) minmax(0,1fr) clamp(52px,14vw,88px);align-items:center;gap:4px 6px}.qs.g>.qb{display:contents}.qs.g .fig,.qs.g .picq{grid-column:2;grid-row:1;margin:0;min-width:0;width:100%}.qs.g .qb>.expr{grid-column:1/-1;grid-row:2;margin:2px 0 6px}.qs.g .pal{width:100%}
 .qs.g .pg i{width:clamp(28px,9.6vw,58px)}.qs.g .picq{gap:6px}.qs.g .picq:has(b) .pg{width:auto;max-width:calc(3*clamp(24px,6.8vw,46px) + 8px)}.qs.g .picq:has(b) .pg i{width:clamp(24px,6.8vw,46px)}.qs.g .nts{gap:6px}.qs.g .nts i{width:clamp(72px,21vw,100px)}
+.ix-l>.rip,.ix-p>.rip,.ix-ph>.rip,.pal>.rip,.npb>.rip,.who-k .rip{display:none}
 .lk .npb,.lk .pal em{display:none!important}
 html.emb .qcard .vtog{border:0;border-radius:999px;background:#fdebcd;padding:4px;margin:0 auto 8px;overflow:visible;opacity:1}
 html.emb .qcard .vtog button{border-radius:999px;padding:7px 12px;font-size:13px;color:#9a6a3c;white-space:nowrap;transition:background .2s,color .2s}html.emb .qcard .vtog button[aria-pressed=true]{background:#ff8a1f;color:#fff}
@@ -759,7 +760,7 @@ function swap(fn,targets=['#game']){
 }
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||reduce||b.classList.contains('gift'))return;
-  const rc=b.getBoundingClientRect(),s=Math.max(rc.width,rc.height)*2.2,sp=document.createElement('span');
+  const rc=b.getBoundingClientRect(),s=Math.max(rc.width,rc.height)*2.2,sp=document.createElement('rip-el');
   sp.className='rip';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-rc.left-s/2}px;top:${e.clientY-rc.top-s/2}px`;
   b.appendChild(sp);setTimeout(()=>sp.remove(),650);
 },{passive:true});
