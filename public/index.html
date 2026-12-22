@@ -92,7 +92,7 @@ img,svg,canvas,video{-webkit-user-drag:none}
   <button class="ib" id="mBtn" aria-pressed="false" aria-label="Nhạc nền"></button>
   <button class="ib" id="vBtn" aria-pressed="true" aria-label="Giọng đọc"></button>
   <button class="ib" id="fsBtn" aria-label="Toàn màn hình" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button class="ib pbtn" id="pBtn" aria-label="Khu bố mẹ: giữ 3 giây để mở"></button>
+  <button class="ib pbtn" id="pBtn" aria-label="Khu bố mẹ: giữ 2 giây để mở"></button>
 </header>
 <canvas id="fx" aria-hidden="true"></canvas>
 <button type="button" id="dayBtn" data-a="day" aria-label="Bài hôm nay" hidden></button>
@@ -472,7 +472,7 @@ h3.sec{color:var(--woodD);font-size:22px}
 <style>
 .pbtn{--p:0;background:conic-gradient(var(--orange) calc(var(--p)*1turn),#fff 0)!important}
 .pbtn svg{width:22px;height:22px;background:#fff;border-radius:50%;padding:1px}
-.phold{--p:0;width:100%;min-height:64px;margin:14px 0 8px;border:4px solid #c4530a;border-radius:18px;font:inherit;font-weight:800;font-size:19px;color:#5a2a08;touch-action:none;background:linear-gradient(90deg,#ff9d4d calc(var(--p)*100%),#ffe3c4 0)}.psub{margin:8px 0;font-size:16px;color:var(--woodD)}
+.psub{margin:8px 0;font-size:16px;color:var(--woodD)}
 .pbtn.nudge{animation:nshake2 .4s}
 @keyframes nshake2{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .vhead{display:flex;align-items:center;gap:10px;margin:10px 0 12px}
@@ -782,6 +782,14 @@ html:not([data-map=noel]) .map:not(.m3) .deco[data-t=xtree],html:not([data-map=n
 .m3 .node.cur{animation:none}.m3 .node::after{display:none!important}
 .m3 .node>svg.ni{visibility:hidden}
 .m3 .node:active{transform:translate(-50%,-46%) scale(.94)}
+.pgate{--p:0;display:block;width:164px;height:164px;margin:10px auto 6px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .2s}.pgate svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}.pgate.on{transform:scale(.95)}
+.pgate .rg{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p));opacity:0}.pgate.on .rg,.pgate.done .rg{opacity:1}.pgate .dk{transition:fill .2s}.pgate.done .dk{fill:#2fbd6b}.pgate .sk{transform-origin:95px 74px;transition:transform .26s cubic-bezier(.3,1.6,.5,1)}.pgate.done .sk{transform:translateY(-7px) rotate(24deg)}
+.pgt{margin:4px 0 6px;font-size:17px;font-weight:700;color:#5b7492}
+#modal.par .sh{border:0;border-radius:34px 34px 0 0;background:#fff;box-shadow:none;color:#24405f}#modal.par .grab{background:#cfdeef}#modal.par .sh h2{font-size:26px;color:#1d4a78}#modal.par .shx{border:0!important;box-shadow:none!important;background:#eaf3ff!important;color:#2b6cab}
+#modal.par .psub{color:#5b7492}
+#modal.par #sheet>.fam{display:none}#modal.par .kcard p{color:#5b7492}#modal.par .kcard .th{color:#2b6cab;background:#dcebfb}#modal.par #sheet>img,#modal.par #sheet .mec,#modal.par .kbig{border-color:#dcebfb!important}
+#modal.par .kcard{border:0!important;border-radius:24px;background:#f1f6fc!important;box-shadow:none!important}#modal.par .kcard b{color:#1d4a78}#modal.par .btn{border:0!important;box-shadow:none!important;border-radius:18px;background:#2b7cc9}#modal.par .btn.ghost,#modal.par .kb{border:0!important;background:#dcebfb!important;color:#1d5c96;box-shadow:none!important}#modal.par .btn.red{background:#ffe3df!important;color:#b8301d}
+#modal.par input:not([type=range]):not([type=file]),#modal.par select{border:2px solid #d7e4f2!important;border-radius:16px;background:#f7fbff;color:#24405f;box-shadow:none!important}#modal.par .fam{border:0}#modal.par .fmc{background:#eef4fb}
 #ov.parent{background:#eaf3ff!important}
 .pa{max-width:560px!important;padding-top:6px!important;color:#24405f}
 .pa.in{animation:pain .24s cubic-bezier(.2,.8,.3,1)}.pa.back{animation:paback .24s cubic-bezier(.2,.8,.3,1)}@keyframes pain{from{transform:translateX(36px);opacity:0}}@keyframes paback{from{transform:translateX(-36px);opacity:0}}
@@ -1716,7 +1724,7 @@ function openStation(i){
   <div class="row">${st&&n.egg&&!ST.hatched[i]?`<button class="btn big" style="--c:#8b5cf6" data-a="hatchNode" data-i="${i}">Ấp trứng</button>`:''}</div>${(()=>{const run=getRun(i);return run?`<div class="runbar"><div class="pdots">${run.qs.map((_,j)=>`<i class="${j<run.res.length?(run.res[j].ok?'ok':'no'):''}"></i>`).join('')}</div></div>`:''})()}<button class="playbtn" data-a="play" data-i="${i}" aria-label="${getRun(i)?'Làm tiếp':st?'Chơi lại':'Bắt đầu'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z" fill="#fff"/></svg></button><p class="pl-lbl">${(()=>{const run=getRun(i);return run?`Làm tiếp câu ${run.res.length+1}/${run.qs.length}`:st?'Chơi lại':'Bắt đầu'})()}</p>${getRun(i)?`<div class="row"><button class="btn ghost" data-a="restart" data-i="${i}">Làm lại từ đầu</button></div>`:''}`);
   say(`Trạm ${i+1}. ${n.t}.`+(getRun(i)?' Con đang làm dở, bấm nút cam để làm tiếp nhé!':'')+(st&&n.egg&&!ST.hatched[i]?' Con còn một quả trứng chưa ấp đó!':''));
 }
-function modal(h){$('#sheet').innerHTML=h;$('#modal').classList.add('open')}
+function modal(h,pt){$('#sheet').innerHTML=h;$('#modal').classList.toggle('par',!!pt||$('#ov').classList.contains('parent')&&$('#ov').classList.contains('open'));$('#modal').classList.add('open')}
 function closeModal(){$('#modal').classList.remove('open')}
 
 /* play */
@@ -2133,8 +2141,9 @@ setTimeout(loadRig,2000);
 const DANG=[['z1','z2','h1','h2','c1','c2','c3','s1','s2','s3','a1'],['ch1','ch2','ch3','ch4'],['fa','fb','fc','fd','fe','fm','fdv','fq','f2'],['cp1','cp2','cp3','cp4','cp5','cp6','cp7'],['wb1','wb2','wk1','wk2','wk3','wr1','wr2','wr3','wr4'],['n1','n2','n3','n4','n5','n6','n7'],['m1','d1','m2','d2','m3','m4','m5','d3']];
 const dangOf=k=>DANG.findIndex(a=>a.includes(k))+1;
 let pHeld=0,pTimer=0,pT0=0;
-function holdStart(){const b=$('#sheet [data-hold]')||$('#pBtn');pHeld=0;pT0=performance.now();cancelAnimationFrame(pTimer);const f=now=>{const q=Math.min(1,(now-pT0)/3000);b.style.setProperty('--p',q);if(q>=1){pHeld=1;b.style.setProperty('--p',0);closeModal();openParent();return}pTimer=requestAnimationFrame(f)};pTimer=requestAnimationFrame(f)}
-function holdEnd(){cancelAnimationFrame(pTimer);[$('#pBtn'),$('#sheet [data-hold]')].forEach(b=>b&&b.style.setProperty('--p',0))}
+function holdStart(){const g=$('#modal').classList.contains('open')&&$('#sheet [data-hold]'),b=g||$('#pBtn');pHeld=0;pT0=performance.now();cancelAnimationFrame(pTimer);if(g){g.classList.add('on');$('.pgt').textContent='Giữ thêm chút nữa…'}
+  const f=now=>{const q=Math.min(1,(now-pT0)/2000);b.style.setProperty('--p',q);if(q>=1){pHeld=1;pTimer=0;if(!g){b.style.setProperty('--p',0);closeModal();openParent();return}g.classList.add('done');sfx('ok');setTimeout(()=>{closeModal();openParent()},reduce?0:320);return}pTimer=requestAnimationFrame(f)};pTimer=requestAnimationFrame(f)}
+function holdEnd(){cancelAnimationFrame(pTimer);const b=$('#pBtn'),g=$('#sheet [data-hold]');b&&b.style.setProperty('--p',0);if(g&&!g.classList.contains('done')&&g.classList.contains('on')){g.classList.remove('on');g.style.setProperty('--p',0);$('.pgt').textContent='Giữ ổ khóa 2 giây để mở'}}
 function openParent(){pPg='';stopAll();sfx('swish');openOv('parent');$('#ov').innerHTML=parentHTML();$('#ov').scrollTop=0}
 function setVoiceOn(on){voiceOn=on;if(voiceOn&&!ddUseVO()&&!ddUseClaude()&&!(hasTTS&&viVoice))needVoice();else toast(voiceOn?'Đã bật giọng đọc':'Đã tắt giọng đọc');store.set('dd2-voice',voiceOn);$('#vBtn').setAttribute('aria-pressed',voiceOn);try{$('#learn').contentWindow&&$('#learn').contentWindow.postMessage({dd:'voice',on:voiceOn},'*')}catch(e){}if(voiceOn)say('Đã bật giọng đọc');else stopAll();}
 function voiceSheet(){return `<div class="grab"></div><div class="vsheet"><div class="vrate vonoff" style="margin:6px 0 4px"><button data-vonoff="1" aria-pressed="${voiceOn}">🔊 Bật đọc</button><button data-vonoff="0" aria-pressed="${!voiceOn}">🔇 Tắt đọc</button></div>${voiceSec()}</div>`}
@@ -2178,7 +2187,7 @@ document.addEventListener('click',e=>{
   if(t.id==='meBtn'){dance(t.querySelector('.mec'));return}
   if(d.dance){dance(t.classList.contains('mec')?t:(t.querySelector('.mec')||t));return}
   if(d.say&&!d.claim){if(!voiceOn){toast('Giọng đọc đang tắt. Bấm nút loa xanh ở góc trên để bật.');sfx('no');return}needVoice();say(d.say);if(t.classList.contains('qc'))sfx('sel');return}
-  if(t.id==='pBtn'){if(!pHeld){sfx('sel');modal(`<div class="grab"></div><h2>Khu bố mẹ</h2><p class="psub">Xem bé học thế nào, thêm bé, đặt quà và chọn giọng đọc.</p><button class="phold" data-hold="1">Giữ nút này 3 giây để mở</button><p class="psub">Phải giữ lâu để bé không mở nhầm.</p>`);say('Khu này dành cho bố mẹ. Bố mẹ giữ nút cam ba giây để mở nhé.')}pHeld=0;return}
+  if(t.id==='pBtn'){if(!pHeld){sfx('sel');modal(`<div class="grab"></div><h2>Dành cho bố mẹ</h2><button type="button" class="pgate" data-hold="1" aria-label="Giữ 2 giây để mở khu bố mẹ"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="70" fill="none" stroke="#dbe9f8" stroke-width="12"/><circle class="rg" cx="80" cy="80" r="70" pathLength="1" fill="none" stroke="#2fbd6b" stroke-width="12" stroke-linecap="round" transform="rotate(-90 80 80)"/><circle class="dk" cx="80" cy="80" r="56" fill="#2b7cc9"/><path class="sk" d="M65 74V62a15 15 0 0 1 30 0v12" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><rect x="55" y="72" width="50" height="38" rx="11" fill="#fff"/><path d="M80 86v9" stroke="#2b7cc9" stroke-width="7" stroke-linecap="round"/></svg></button><p class="pgt" role="status">Giữ ổ khóa 2 giây để mở</p>`,1);say('Khu này dành cho bố mẹ.')}pHeld=0;return}
   if(d.hold){pHeld=0;return}
   if(d.pg!=null&&t.closest('.pa')){pPg=d.pg;sfx(pPg?'sel':'swish');$('#ov').innerHTML=parentHTML();$('#ov').scrollTop=0;const q=$('#ov .pa');q.classList.add(pPg?'in':'back');return}
   if(d.a==='closeParent'){sfx('swish');closeOv();return}
