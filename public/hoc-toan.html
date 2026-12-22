@@ -512,6 +512,10 @@ html.emb .rev{background:#ffd27a!important;color:#7a4313!important}
 @media (orientation:landscape) and (max-height:380px){html.emb .qcard .q{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}html.emb .qcard .q.lk{grid-template-columns:1fr}.game.qcard{--fv:14vh;--kv:19vh}}
 @media (max-height:500px) and (orientation:portrait){html.emb .game.qcard{--fv:6.7vh;--kv:7.6vh;padding:8px 12px 10px!important}html.emb .qcard .pad{gap:6px}html.emb .qcard .pad button{min-height:max(34px,var(--kv))}html.emb .qcard .eggs{margin-bottom:3px}html.emb .qcard .vtog{margin-bottom:4px}html.emb .qcard .vtog button{padding:5px 11px}.npb i{width:44px;height:44px}}
 @media (max-height:420px) and (orientation:portrait){html.emb .game.qcard{--fv:7.4vh;--kv:8.6vh}html.emb .qcard .eggs{display:none}html.emb .qcard .top .spk{width:36px;height:36px}html.emb .qcard .pad{gap:5px}html.emb .qcard .pad button{min-height:33px}.pal em,.npb em{display:none!important}}
+/* ===== same look as the rest of the app ===== */
+html.emb .tag{border:0;background:#fff0d9;color:#8a4f1c}html.emb .btn.ghost{border:0;background:#fff0d9;color:#8a4f1c}
+html.emb .btn{border:0}html.emb .dots i{border:0}.cd{width:20px;height:20px;margin:5px 12px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 3px,transparent 3px 7px),var(--k)}.cd::before,.cd::after{top:3px;border-top-width:7px;border-bottom-width:7px}.cd::before{left:-9px;border-right:0;border-left:10px solid var(--k)}.cd::after{right:-9px;border-left:0;border-right:10px solid var(--k)}.pin .cd{width:15px;height:15px;margin:3px 9px}.pin .cd::before,.pin .cd::after{top:2px;border-top-width:5.500px;border-bottom-width:5.500px}.pin .cd::before{left:-6px;border-right:0;border-left-width:7px}.pin .cd::after{right:-6px;border-left:0;border-right-width:7px}html.emb .pick{border:0;border-radius:26px;background:#f8f2e7}
+.pal .bub{left:64%;bottom:calc(100% - 46px)}
 </style>
 <script>
 {
@@ -1196,7 +1200,7 @@ function renderPick(){
   setHTML('#levels',LV.map((l,i)=>`<button class="lv" data-lv="${i}" style="--c:${l.c};--i:${i}" aria-pressed="${S&&S.mode==='normal'&&S.lv===i}"><i>${i+1}</i><strong>${l.t}</strong><small>${l.ex}</small><em>${[0,1,2].map(d=>best[i+'-'+d]>=8?'<b>★</b>':'☆').join('')}</em></button>`).join(''));
   const bank=bankGet().length;
   setHTML('#segBtns',DF.map((n,i)=>`<button data-df="${i}" aria-pressed="${S&&S.mode==='normal'&&S.df===i}">${n}<span>${'★'.repeat(i+1)}</span></button>`).join(''));
-  setHTML('#revBox',`<button class="rev" data-a="review" ${bank?'':'disabled'}>Ôn câu từng sai (${bank})</button>`);
+  setHTML('#revBox',bank?`<button class="rev" data-a="review">Ôn câu từng sai (${bank})</button>`:'');
   syncPills();
 }
 
