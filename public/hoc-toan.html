@@ -422,6 +422,10 @@ td:nth-child(2){white-space:normal}
 </section>
 
 <style>
+.fig{display:grid;justify-items:center;margin:0 auto 6px;color:#5a3a22}.fig svg{display:block;width:100%;height:auto}.fig .clk{width:clamp(108px,23vh,210px)}.fig .shp{max-height:22vh}.figp{margin:6px 0 0;font-size:17px;font-weight:600;text-align:center;color:#5a3a22}
+.nts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.nts i{display:grid;place-items:center;align-content:center;width:92px;height:52px;border-radius:12px;background:var(--n);border:2.5px dashed rgba(90,53,22,.35);font-style:normal;font-size:12px;font-weight:700;line-height:1.1;color:#5a3516}.nts b{font-size:22px;font-weight:800}
+.bds{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}.bds i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#bfe6ff;color:#14609a;font-style:normal;font-weight:800;font-size:19px}.bds i.z{background:#ffd3a8;color:#b1500f}
+.picq{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px}.picq:has(b) .pg i{width:42px}.picq b{font-size:38px;color:var(--woodD)}.pg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:min(270px,100%)}.picq:has(b) .pg{width:auto;max-width:136px}.pg i{display:block;width:50px;flex:none;position:relative;aspect-ratio:1}.pg img{width:100%;height:100%;object-fit:contain;display:block}.pg i.x img{opacity:.32}.pg i.x::after{content:"";position:absolute;left:8%;right:8%;top:46%;height:4px;border-radius:2px;background:#e5383b;transform:rotate(-42deg)}
 /* ---------- soft practice card: jelly keys, a friend beside the sum, tens and units in their own lanes ---------- */
 .qcard{background:#fffdf6!important;border:0!important;border-radius:38px 34px 40px 36px!important;color:#4b2f1b}
 .qcard::before,.qcard::after{display:none!important}
@@ -449,6 +453,8 @@ html.emb .qcard .tag{border:0!important;background:#ffeccb!important;color:#8a53
 .npb{display:grid!important;justify-items:center;gap:4px;padding:0;border:0!important;background:none!important;overflow:visible!important;touch-action:manipulation}
 .npb i{display:grid;place-items:center;width:52px;height:52px;border-radius:46% 54% 50% 50%/54% 48% 52% 46%;background:#d7ecff}.npb svg{width:28px;height:28px}.npb em{background:#d7ecff;color:#20669b;margin:0}
 .npb:active i,.pal:active .bi{transform:scale(.9)}
+.qs.g{grid-template-columns:clamp(52px,14vw,88px) minmax(0,1fr) clamp(52px,14vw,88px);align-items:center;gap:4px 6px}.qs.g>.qb{display:contents}.qs.g .fig,.qs.g .picq{grid-column:2;grid-row:1;margin:0;min-width:0;width:100%}.qs.g .qb>.expr{grid-column:1/-1;grid-row:2;margin:2px 0 6px}.qs.g .pal{width:100%}
+.qs.g .pg i{width:clamp(28px,9.6vw,58px)}.qs.g .picq{gap:6px}.qs.g .picq:has(b) .pg{width:auto;max-width:calc(3*clamp(24px,6.8vw,46px) + 8px)}.qs.g .picq:has(b) .pg i{width:clamp(24px,6.8vw,46px)}.qs.g .nts{gap:6px}.qs.g .nts i{width:clamp(72px,21vw,100px)}
 .lk .npb,.lk .pal em{display:none!important}
 html.emb .qcard .vtog{border:0;border-radius:999px;background:#fdebcd;padding:4px;margin:0 auto 8px;overflow:visible;opacity:1}
 html.emb .qcard .vtog button{border-radius:999px;padding:7px 12px;font-size:13px;color:#9a6a3c;white-space:nowrap;transition:background .2s,color .2s}html.emb .qcard .vtog button[aria-pressed=true]{background:#ff8a1f;color:#fff}
@@ -593,18 +599,94 @@ const G={
 
 const KL={z1:'Tròn chục trừ số 1 chữ số',z2:'Tròn chục trừ số 2 chữ số',h1:'100 trừ số 1 chữ số',h2:'100 trừ số 2 chữ số',c1:'Tròn trăm trừ số 2 chữ số',c2:'Mượn dây chuyền qua số 0 (504 − 68)',c3:'Tròn trăm trừ số 3 chữ số',ch1:'Cộng rồi trừ (số nhỏ)',ch2:'Tính liên tiếp có nhớ',ch3:'Tính liên tiếp 4 số',ch4:'Nhân trước, cộng trừ sau',fa:'Tìm số hạng (? + b)',fb:'Tìm số hạng (a + ?)',fc:'Tìm số bị trừ (? − b)',fd:'Tìm số trừ (a − ?)',fe:'Tìm số hạng có nhớ',fm:'Tìm thừa số (? × b)',fdv:'Tìm số chia (n : ?)',fq:'Tìm số bị chia (? : b)',f2:'Tìm số qua 2 bước',cp1:'So sánh tổng',cp2:'So sánh hiệu',cp3:'So sánh khi số bị trừ khác nhau',cp4:'Đổi chỗ trong phép cộng',cp5:'Thêm bên này, bớt bên kia',cp6:'Thêm vào cả hai số của phép trừ',cp7:'So sánh tích',wb1:'Lời văn 1 bước: cộng',wb2:'Lời văn 1 bước: trừ',wk1:'Lời văn: thêm rồi bớt',wk2:'Lời văn: tính tiền',wk3:'Lời văn: bớt 2 lần',wr1:'Lời văn có phép nhân',wr2:'Lời văn có phép chia',wr3:'Lời văn đếm chân',wr4:'Lời văn "ít hơn"',n1:'Cộng 3 chữ số không nhớ',n2:'Trừ 3 chữ số không nhớ',n3:'Cộng 3 chữ số nhớ 1 lần',n4:'Trừ 3 chữ số mượn 1 lần',n5:'Trừ 3 chữ số mượn 2 lần',n6:'Trừ 3 chữ số qua số 0',n7:'Cộng 3 chữ số nhớ 2 lần',m1:'Nhân bảng 2, 5, 10',d1:'Chia bảng 2, 5, 10',m2:'Nhân bảng 3–9',d2:'Chia bảng 3–9',m3:'Tìm số trong phép nhân',m4:'Nhân tách số (9 × 13)',m5:'Nhân 2 số có 2 chữ số',d3:'Chia vượt bảng (96 : 8)'};
 
-const LV=[
+Object.assign(G,{
+  s1(){const t=r(2,9),u=r(0,8),b=r(u+1,9);return sub('s1',t*10+u,b,['Hàng đơn vị không đủ trừ, mượn 1 chục.'])},
+  s2(){const ta=r(3,9),ua=r(2,9),tb=r(1,ta-1),ub=r(0,ua);return sub('s2',ta*10+ua,tb*10+ub)},
+  s3(){const ta=r(3,9),ua=r(0,8),tb=r(1,ta-1),ub=r(ua+1,9);return sub('s3',ta*10+ua,tb*10+ub,['Hàng đơn vị không đủ trừ, mượn 1 chục.'])},
+  a1(){const ua=r(2,9),ub=r(10-ua,9),ta=r(1,7),tb=r(1,8-ta);return add('a1',ta*10+ua,tb*10+ub)}
+});
+Object.assign(KL,{s1:'Trừ có nhớ (43 − 7)',s2:'Trừ không nhớ 2 chữ số (87 − 42)',s3:'Trừ có nhớ 2 chữ số (93 − 17)',a1:'Cộng có nhớ 2 chữ số (47 + 38)'});
+const seqTo=(a,b)=>Array.from({length:Math.abs(b-a)},(_,i)=>a+(b>a?i+1:-i-1)).join(', ');
+const PK=()=>r(0,2);
+const story1=(k,t,u,ans,h)=>({k,story:t,unit:u,ans,hint:[h]});
+Object.assign(G,{
+  e1(){const a=r(1,5);return{k:'e1',pic:{a,i:PK()},expr:'',say:'Con đếm xem có mấy bạn hạt?',ans:a,hint:['Chỉ tay vào từng bạn và đếm.',`Đếm: ${seqTo(0,a)}. Có ${a} bạn.`]}},
+  e2(){const a=r(5,10);return{k:'e2',pic:{a,i:PK()},expr:'',say:'Con đếm xem có mấy bạn hạt?',ans:a,hint:['Mỗi hàng có 5 bạn.',`Đếm: ${seqTo(0,a)}. Có ${a} bạn.`]}},
+  e3(){const a=r(1,4),b=r(1,5-a);return{k:'e3',pic:{a,b,op:'+',i:PK()},expr:`${a} + ${b} = ?`,ans:a+b,hint:['Gộp hai nhóm lại rồi đếm.',`Bắt đầu từ ${a}, đếm thêm: ${seqTo(a,a+b)}. Vậy ${a} + ${b} = ${a+b}.`]}},
+  e4(){const a=r(2,8),b=r(1,10-a);return{k:'e4',pic:{a,b,op:'+',i:PK()},expr:`${a} + ${b} = ?`,ans:a+b,hint:['Gộp hai nhóm lại rồi đếm.',`Bắt đầu từ ${a}, đếm thêm: ${seqTo(a,a+b)}. Vậy ${a} + ${b} = ${a+b}.`]}},
+  e5(){const a=r(2,5),b=r(1,a);return{k:'e5',pic:{a,b,op:'-',i:PK()},expr:`${a} ${M} ${b} = ?`,ans:a-b,hint:['Các bạn bị gạch là đã đi mất.',`Đếm các bạn còn lại: ${a-b}. Vậy ${a} ${M} ${b} = ${a-b}.`]}},
+  e6(){const a=r(5,10),b=r(1,a-1);return{k:'e6',pic:{a,b,op:'-',i:PK()},expr:`${a} ${M} ${b} = ?`,ans:a-b,hint:['Các bạn bị gạch là đã đi mất.',`Đếm lùi từ ${a}: ${seqTo(a,a-b)}. Vậy ${a} ${M} ${b} = ${a-b}.`]}},
+  e7(){const a=r(1,10);let b=r(1,10);if(a===b)b=a>5?a-2:a+3;return Object.assign(cmp('e7',a,b,a,b,['Đếm từ 1 lên, số nào gặp sau thì lớn hơn.',`${Math.max(a,b)} lớn hơn ${Math.min(a,b)}.`]),{expr:'Bên nào lớn hơn?'})},
+  e8(){const a=r(2,18),u=Math.random()<.6;return{k:'e8',expr:u?`${a}, ?`:`?, ${a}`,say:u?`Sau số ${a} là số mấy?`:`Trước số ${a} là số mấy?`,ans:u?a+1:a-1,hint:[u?`Đếm thêm 1 từ ${a} được ${a+1}.`:`Đếm lùi 1 từ ${a} được ${a-1}.`]}},
+  e9(){const a=r(1,8),b=r(1,10-a);return{k:'e9',expr:`${a} + ? = ${a+b}`,say:`${a} cộng mấy bằng ${a+b}?`,ans:b,hint:[`Bắt đầu từ ${a}, đếm đến ${a+b}: ${seqTo(a,a+b)}.`,`Đếm thêm ${b} lần, nên số cần tìm là ${b}.`]}},
+  e10(){const u=r(1,8),b=r(1,9-u),a=10+u;return{k:'e10',expr:`${a} + ${b} = ?`,ans:a+b,hint:[`${a} là 1 chục và ${u}.`,`${u} + ${b} = ${u+b}, thêm 1 chục là ${a+b}.`]}},
+  e11(){const u=r(2,9),b=r(1,u),a=10+u;return{k:'e11',expr:`${a} ${M} ${b} = ?`,ans:a-b,hint:[`${a} là 1 chục và ${u}.`,`${u} ${M} ${b} = ${u-b}, thêm 1 chục là ${a-b}.`]}},
+  e12(){const a=r(5,9),b=r(11-a,9),c=10-a;return{k:'e12',expr:`${a} + ${b} = ?`,ans:a+b,hint:[`Tách ${b} thành ${c} và ${b-c} để đủ 10.`,`${a} + ${c} = 10, rồi 10 + ${b-c} = ${a+b}.`]}},
+  e13(){const u=r(1,8),b=r(u+1,9),a=10+u;return{k:'e13',expr:`${a} ${M} ${b} = ?`,ans:a-b,hint:[`Bớt ${u} trước để còn 10: ${a} ${M} ${u} = 10.`,`Còn phải bớt ${b-u} nữa: 10 ${M} ${b-u} = ${a-b}.`]}},
+  e14(){const s=Math.random()<.5,a=r(1,8),b=r(1,s?9-a:a);return s?{k:'e14',expr:`${a}0 + ${b}0 = ?`,ans:(a+b)*10,hint:[`${a} chục cộng ${b} chục là ${a+b} chục.`]}:{k:'e14',expr:`${a+1}0 ${M} ${b}0 = ?`,ans:(a+1-b)*10,hint:[`${a+1} chục bớt ${b} chục còn ${a+1-b} chục.`]}},
+  e15(){const d=pick([2,5,10]),s=d*r(0,4);return{k:'e15',expr:`${s}, ${s+d}, ${s+2*d}, ?`,say:`${s}, ${s+d}, ${s+2*d}, tiếp theo là số mấy?`,ans:s+3*d,hint:[`Mỗi lần thêm ${d}.`,`${s+2*d} + ${d} = ${s+3*d}.`]}},
+  e16(){const t=pick([['quả táo','Mẹ cho thêm','Bé ăn mất'],['cái kẹo','Bà cho thêm','Bé cho bạn'],['viên bi','Anh cho thêm','Bé làm rơi']]);if(Math.random()<.5){const a=r(1,6),b=r(1,9-a);return story1('e16',`Bé có ${a} ${t[0]}. ${t[1]} ${b} ${t[0]}. Bé có tất cả mấy ${t[0]}?`,t[0],a+b,`Cho thêm thì cộng: ${a} + ${b} = ${a+b}.`)}const a=r(4,10),b=r(1,a-1);return story1('e16',`Bé có ${a} ${t[0]}. ${t[2]} ${b} ${t[0]}. Bé còn mấy ${t[0]}?`,t[0],a-b,`Bớt đi thì trừ: ${a} ${M} ${b} = ${a-b}.`)},
+  v3(){const a=r(1,6),b=r(1,8-a),c=r(1,7),d=r(1,9-c);return add('v3',a*10+c,b*10+d)},
+  v4(){const u=r(3,9),b=r(10-u,9);return add('v4',r(1,8)*10+u,b)},
+  v5(){const a=r(3,12),b=r(3,18-Math.min(a,8));return Math.random()<.5?{k:'v5',expr:`? + ${b} = ${a+b}`,ans:a,hint:[`Số nào thêm ${b} thì được ${a+b}?`,`Lấy ${a+b} ${M} ${b} = ${a}.`]}:{k:'v5',expr:`${a+b} ${M} ? = ${a}`,ans:b,hint:[`${a+b} bớt mấy thì còn ${a}?`,`Lấy ${a+b} ${M} ${a} = ${b}.`]}},
+  v6(){const a=r(11,99);let b=Math.random()<.5?+String(a).split('').reverse().join(''):r(11,99);if(b===a||b<10)b=a>50?a-r(2,9):a+r(2,9);return Object.assign(cmp('v6',a,b,a,b,['Nhìn hàng chục trước, hàng chục lớn hơn thì số lớn hơn.','Hàng chục bằng nhau thì nhìn hàng đơn vị.']),{expr:'Bên nào lớn hơn?'})},
+  v7(){const d=pick([2,5]),q=r(1,10);return Object.assign(G.m1(),{k:'v7',expr:`${d} × ${q} = ?`,ans:d*q,hint:[`${d} được lấy ${q} lần.`,`Đếm thêm ${d}: ${Array.from({length:q},(_,i)=>d*(i+1)).join(', ')}.`]})},
+  v8(){const d=pick([3,4]),q=r(1,10);return{k:'v8',expr:`${d} × ${q} = ?`,ans:d*q,hint:[`${d} được lấy ${q} lần.`,`Đếm thêm ${d}: ${Array.from({length:q},(_,i)=>d*(i+1)).join(', ')}.`]}},
+  v9(){const d=pick([2,5]),q=r(1,10);return{k:'v9',expr:`${d*q} : ${d} = ?`,ans:q,hint:[`Nghĩ: ${d} nhân mấy thì bằng ${d*q}?`,`${d} × ${q} = ${d*q}, nên kết quả là ${q}.`]}},
+  v10(){const t=pick(['bông hoa','quyển vở','cái bánh']);if(Math.random()<.5){const a=r(8,30),b=r(5,18);return story1('v10',`Lớp có ${a} ${t}, cô mang thêm ${b} ${t}. Lớp có tất cả bao nhiêu ${t}?`,t,a+b,`Mang thêm thì cộng: ${a} + ${b} = ${a+b}.`)}const a=r(15,45),b=r(4,a-4>18?18:a-4);return story1('v10',`Có ${a} ${t}, đã dùng hết ${b} ${t}. Còn lại bao nhiêu ${t}?`,t,a-b,`Dùng hết thì trừ: ${a} ${M} ${b} = ${a-b}.`)},
+  v11(){const a=r(4,10),b=r(3,9),s=a+b,c=r(1,s-2);return{k:'v11',expr:`${a} + ${b} ${M} ${c} = ?`,ans:s-c,hint:['Tính từ trái sang phải.',`Trước: ${a} + ${b} = ${s}.`,`Sau: ${s} ${M} ${c} = ${s-c}.`]}},
+  v12(){const d=pick([3,4,5]),s=d*r(0,5)+pick([0,0,1]);return{k:'v12',expr:`${s}, ${s+d}, ${s+2*d}, ?`,say:`${s}, ${s+d}, ${s+2*d}, tiếp theo là số mấy?`,ans:s+3*d,hint:[`Mỗi lần thêm ${d}.`,`${s+2*d} + ${d} = ${s+3*d}.`]}},
+  v13(){const a=r(2,5),b=r(2,6);return story1('v13',`Mỗi đĩa có ${a} cái bánh. Có ${b} đĩa như thế. Có tất cả bao nhiêu cái bánh?`,'cái bánh',a*b,`${a} được lấy ${b} lần: ${a} × ${b} = ${a*b}.`)}
+});
+Object.assign(KL,{e1:'Đếm đến 5',e2:'Đếm đến 10',e3:'Cộng trong 5',e4:'Cộng trong 10',e5:'Trừ trong 5',e6:'Trừ trong 10',e7:'So sánh số đến 10',e8:'Số liền trước, liền sau',e9:'Cộng mấy cho đủ (3 + ? = 7)',e10:'Cộng trong 20 (12 + 5)',e11:'Trừ trong 20 (17 − 4)',e12:'Cộng qua 10 (8 + 5)',e13:'Trừ qua 10 (13 − 5)',e14:'Cộng trừ số tròn chục',e15:'Đếm cách 2, 5, 10',e16:'Lời văn trong 10',v3:'Cộng không nhớ (34 + 25)',v4:'Cộng có nhớ (47 + 6)',v5:'Tìm số trong 20',v6:'So sánh số đến 100',v7:'Bảng nhân 2 và 5',v8:'Bảng nhân 3 và 4',v9:'Chia cho 2 và 5',v10:'Lời văn trong 50',v11:'Cộng rồi trừ trong 20',v12:'Dãy số cách đều',v13:'Lời văn phép nhân'});
+/* ---------- around us: clocks, shapes, money, patterns (figures are drawn here, no pictures needed) ---------- */
+const clockSVG=(h,m)=>{const p=(a,l)=>{const t=a*Math.PI/180;return[60+Math.sin(t)*l,60-Math.cos(t)*l].map(x=>x.toFixed(1)).join(' ')};return`<svg viewBox="0 0 120 120" class="clk"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#5b7fd6" stroke-width="6"/>${Array.from({length:12},(_,i)=>{const[x,y]=p((i+1)*30,42).split(' ');return`<text x="${x}" y="${+y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#33507f">${i+1}</text>`}).join('')}${Array.from({length:60},(_,i)=>`<path d="M${p(i*6,i%5?51:49)}L${p(i*6,53)}" stroke="#9db4e4" stroke-width="${i%5?1:2.5}"/>`).join('')}<path d="M60 60L${p(h%12*30+m/2,24)}" stroke="#ff7a1a" stroke-width="7" stroke-linecap="round"/><path d="M60 60L${p(m*6,38)}" stroke="#33507f" stroke-width="4.5" stroke-linecap="round"/><circle cx="60" cy="60" r="5" fill="#33507f"/></svg>`};
+const SHP={tron:['hình tròn','<circle cx="20" cy="20" r="15"/>'],vuong:['hình vuông','<rect x="6" y="6" width="28" height="28" rx="3"/>'],tam:['hình tam giác','<path d="M20 4L36 34H4Z"/>'],chu:['hình chữ nhật','<rect x="1" y="10" width="38" height="20" rx="3"/>']};
+const shapesSVG=(L,per)=>{const R=Math.ceil(L.length/per);return`<svg viewBox="0 0 ${per*48} ${R*48}" style="max-width:${per*58}px" class="shp">${L.map((s,i)=>`<g transform="translate(${i%per*48+4} ${Math.floor(i/per)*48+4})" fill="${['#ff8b94','#ffc94f','#7bd389','#6cbcff','#c39bff'][(i*7+s.length)%5]}" stroke="rgba(60,40,30,.45)" stroke-width="2.5" stroke-linejoin="round">${SHP[s][1]}</g>`).join('')}</svg>`};
+const notesHTML=L=>`<span class="nts">${L.map(v=>`<i style="--n:${{1:'#ffe08a',2:'#ffc7b0',5:'#c9e8ff',10:'#ffd59a',20:'#bfe3ff',50:'#ffc4d8'}[v]}"><b>${v}</b>nghìn</i>`).join('')}</span>`;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const countQ=(k,n,kinds,per)=>{const t=pick(kinds),a=r(2,Math.min(n-2,6)),o=kinds.filter(x=>x!==t),L=shuf([...Array(a).fill(t),...Array.from({length:n-a},()=>pick(o))]);return{k,t:'Đếm '+SHP[t][0],fig:shapesSVG(L,per),expr:`${SHP[t][0]}: ?`,say:`Có mấy ${SHP[t][0]}?`,ans:a,hint:[`Tìm và chỉ tay vào từng ${SHP[t][0]}.`,`Đếm được ${a} ${SHP[t][0]}.`]}};
+const sumOf=a=>a.reduce((x,y)=>x+y,0);
+Object.assign(G,{
+  xc1(){const h=r(1,12);return{k:'xc1',t:'Đồng hồ',fig:clockSVG(h,0),expr:'? giờ',say:'Đồng hồ chỉ mấy giờ?',ans:h,hint:['Kim dài chỉ số 12 là giờ đúng.',`Kim ngắn màu cam chỉ số ${h}, nên là ${h} giờ.`]}},
+  xc2(){const h=r(1,12);return{k:'xc2',t:'Đồng hồ',fig:clockSVG(h,30),expr:'? giờ 30 phút',say:'Đồng hồ chỉ mấy giờ ba mươi phút?',ans:h,hint:['Kim dài chỉ số 6 là 30 phút.',`Kim ngắn đã đi qua số ${h}, chưa tới số ${h%12+1}. Vậy là ${h} giờ 30 phút.`]}},
+  xc3(){const h=r(1,12),m=5*r(1,11);return{k:'xc3',t:'Đồng hồ',fig:clockSVG(h,m),expr:`${h} giờ ? phút`,say:`Đồng hồ chỉ ${h} giờ mấy phút?`,ans:m,hint:['Mỗi số trên mặt đồng hồ là 5 phút.',`Kim dài chỉ số ${m/5}: 5 × ${m/5} = ${m} phút.`]}},
+  xs1(){return countQ('xs1',r(6,8),['tron','vuong','tam'],4)},
+  xs2(){return countQ('xs2',r(10,12),['tron','vuong','tam','chu'],6)},
+  xs3(){const a=r(1,3),b=r(1,3);return{k:'xs3',t:'Đếm cạnh',fig:shapesSVG([...Array(a).fill('vuong'),...Array(b).fill('tam')],a+b),expr:'? cạnh',say:'Các hình này có tất cả bao nhiêu cạnh?',ans:4*a+3*b,hint:[`Hình vuông có 4 cạnh: 4 × ${a} = ${4*a}.`,`Hình tam giác có 3 cạnh: 3 × ${b} = ${3*b}.`,`Tất cả ${4*a} + ${3*b} = ${4*a+3*b} cạnh.`]}},
+  xm1(){let L;do{L=Array.from({length:r(2,3)},()=>pick([1,2,5]))}while(sumOf(L)>10);L.sort((a,b)=>b-a);return{k:'xm1',t:'Cộng tiền',fig:notesHTML(L),expr:'? nghìn',say:'Có tất cả bao nhiêu nghìn đồng?',ans:sumOf(L),hint:['Cộng các tờ tiền lại.',`${L.join(' + ')} = ${sumOf(L)}.`]}},
+  xm2(){let L;do{L=Array.from({length:r(2,3)},()=>pick([5,10,20,50]))}while(sumOf(L)>100);L.sort((a,b)=>b-a);return{k:'xm2',t:'Cộng tiền',fig:notesHTML(L),expr:'? nghìn',say:'Có tất cả bao nhiêu nghìn đồng?',ans:sumOf(L),hint:['Cộng tờ lớn trước.',`${L.join(' + ')} = ${sumOf(L)}.`]}},
+  xm3(){let L;do{L=Array.from({length:r(2,3)},()=>pick([10,20,50]))}while(sumOf(L)>120);L.sort((a,b)=>b-a);const s=sumOf(L),c=r(6,s-4);return{k:'xm3',t:`Còn lại sau khi mua ${c} nghìn`,fig:notesHTML(L)+`<p class="figp">Mua đồ chơi hết <b>${c} nghìn</b>. Còn lại?</p>`,expr:'? nghìn',say:`Bé có chừng này tiền, mua đồ chơi hết ${c} nghìn. Còn lại bao nhiêu nghìn?`,ans:s-c,hint:[`Có tất cả ${L.join(' + ')} = ${s} nghìn.`,`${s} ${M} ${c} = ${s-c} nghìn.`]}},
+  xp1(){const a=r(1,5),b=a+r(1,4),p=pick([[a,b],[a,a,b],[a,b,b]]),n=p.length===2?5:7,L=Array.from({length:n},(_,i)=>p[i%p.length]),x=p[n%p.length];return{k:'xp1',t:L.join(', ')+', ?',fig:`<span class="bds">${L.map(v=>`<i class="${v===a?'':'z'}">${v}</i>`).join('')}</span>`,expr:'Tiếp theo: ?',say:`${L.join(', ')}, tiếp theo là số mấy?`,ans:x,hint:[`Nhóm ${p.join(', ')} lặp đi lặp lại.`,`Tiếp theo là số ${x}.`]}},
+  xp2(){const d=pick([2,3,5,10]),s=d*r(5,9)+pick([0,0,1]);return{k:'xp2',expr:`${s}, ${s-d}, ${s-2*d}, ?`,say:`${s}, ${s-d}, ${s-2*d}, tiếp theo là số mấy?`,ans:s-3*d,hint:[`Mỗi lần bớt ${d}.`,`${s-2*d} ${M} ${d} = ${s-3*d}.`]}},
+  xp3(){const g=Math.random()<.5,a=r(1,4),L=g?[a,a*2,a*4,a*8]:[a,a+1,a+3,a+6],x=g?a*16:a+10;return{k:'xp3',expr:L.join(', ')+', ?',say:L.join(', ')+', tiếp theo là số mấy?',ans:x,hint:g?['Số sau gấp đôi số trước.',`${a*8} × 2 = ${x}.`]:['Lần lượt thêm 1, thêm 2, thêm 3.',`Tiếp theo thêm 4: ${a+6} + 4 = ${x}.`]}}
+});
+Object.assign(KL,{xc1:'Xem giờ đúng',xc2:'Xem giờ rưỡi',xc3:'Xem giờ và phút',xs1:'Nhận biết hình',xs2:'Phân biệt 4 hình',xs3:'Đếm cạnh của hình',xm1:'Cộng tiền trong 10 nghìn',xm2:'Cộng tiền trong 100 nghìn',xm3:'Tính tiền còn lại',xp1:'Quy luật lặp lại',xp2:'Dãy số giảm dần',xp3:'Dãy số tăng nhanh'});
+const XK={de:['xc1','xs1','xm1','xp1'],vua:['xc2','xs2','xm2','xp2'],kho:['xc3','xs3','xm3','xp3']};
+/* what the child did each day, and when each skill should come back (1, 2, 4, 8, 16 days) */
+const dayS=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let ansAt=0;
+function learnLog(k,first){const t=dayS(),sk=store.get('ddp-sk',{}),s=sk[k]||(sk[k]={b:0});if(!first)s.b=0;else if(s.l!==t)s.b=Math.min(5,s.b+1);s.l=t;s.d=dayS([0,1,2,4,8,16][s.b]);store.set('ddp-sk',sk);
+  const L=store.get('ddp-log',{}),d=L[t]||(L[t]={q:0,ok:0,s:0,k:{}}),now=Date.now();d.q++;if(first)d.ok++;d.s+=ansAt&&now-ansAt<9e4?Math.round((now-ansAt)/1000):12;ansAt=now;const e=d.k[k]||(d.k[k]=[0,0]);e[0]++;if(!first)e[1]++;
+  const old=dayS(-42);Object.keys(L).forEach(x=>{if(x<old)delete L[x]});store.set('ddp-log',L)}
+const LVID=(()=>{try{const x=JSON.parse(localStorage.getItem('ddp-v1'));return x&&/^(de|vua)$/.test(x.lv)?x.lv:'kho'}catch(e){return'kho'}})(),SX=LVID==='kho'?'':'-'+LVID;
+const LVS={
+ de:[{t:'Đếm',ex:'Có mấy bạn?',d:[['e1'],['e2'],['e2','e15']]},{t:'Cộng',ex:'3 + 2',d:[['e3'],['e4'],['e10']]},{t:'Trừ',ex:'5 − 2',d:[['e5'],['e6'],['e11']]},{t:'So sánh, liền kề',ex:'7 hay 9',d:[['e7'],['e8'],['e7','e8']]},{t:'Cộng trừ qua 10',ex:'8 + 5',d:[['e12'],['e13'],['e12','e13']]},{t:'Tìm số, lời văn',ex:'3 + ? = 7',d:[['e9'],['e16'],['e9','e16']]},{t:'Tròn chục, đếm cách',ex:'10, 20, 30',d:[['e14'],['e15'],['e14','e15']]},{t:'Quanh bé',ex:'Đồng hồ, hình, tiền',d:[['xs1','xc1'],['xm1','xp1'],['xc1','xs1','xm1','xp1']]}],
+ vua:[{t:'Cộng',ex:'34 + 25',d:[['e12','v3'],['v4'],['a1']]},{t:'Trừ',ex:'42 − 7',d:[['e13','s2'],['s1','z1'],['s3','z2']]},{t:'Tính liên tiếp',ex:'8 + 5 − 3',d:[['v11'],['v11','ch1'],['ch1']]},{t:'So sánh, tìm số',ex:'47 hay 74',d:[['v6'],['v5'],['v5','v6']]},{t:'Toán có lời văn',ex:'Lớp có 20 bạn…',d:[['e16','v10'],['v10'],['v10','v13']]},{t:'Bảng nhân',ex:'3 × 4',d:[['v7'],['v8'],['v7','v8','v13']]},{t:'Chia, dãy số',ex:'10 : 2',d:[['v9'],['v12'],['v9','v12']]},{t:'Quanh bé',ex:'Đồng hồ, hình, tiền',d:[['xs2','xc2'],['xm2','xp2'],['xc2','xs2','xm2','xp2']]}]};
+Object.values(LVS).forEach(a=>a.forEach((l,i)=>l.c=['#ff6b4a','#f39200','#0fa999','#3a86ff','#8b5cf6','#ec4899','#16a36a','#12a7e0'][i]));
+const LV=LVS[LVID]||[
   {t:'Trừ qua số 0',ex:'70 − 28, 100 − 37',c:'#ff6b4a',d:[['z1','z2'],['h1','h2','z2'],['c1','c2','c3']]},
   {t:'Tính liên tiếp',ex:'45 + 28 − 19',c:'#f39200',d:[['ch1'],['ch2'],['ch3','ch4']]},
   {t:'Tìm số chưa biết',ex:'? − 17 = 76',c:'#0fa999',d:[['fa','fb'],['fc','fd','fe'],['fm','fdv','fq','f2']]},
   {t:'So sánh không cần tính',ex:'93 − 17 hay 93 − 19',c:'#3a86ff',d:[['cp1','cp2'],['cp2','cp3','cp4'],['cp5','cp6','cp7']]},
   {t:'Toán có lời văn',ex:'Mẹ có 100 nghìn…',c:'#8b5cf6',d:[['wb1','wb2'],['wk1','wk2','wk3'],['wr1','wr2','wr3','wr4']]},
   {t:'Số có 3 chữ số',ex:'452 − 178',c:'#ec4899',d:[['n1','n2'],['n3','n4'],['n5','n6','n7']]},
-  {t:'Nhân, chia',ex:'3 × 4, 12 : 3',c:'#16a36a',d:[['m1','d1'],['m2','d2','m3'],['m4','m5','d3']]}
+  {t:'Nhân, chia',ex:'3 × 4, 12 : 3',c:'#16a36a',d:[['m1','d1'],['m2','d2','m3'],['m4','m5','d3']]},
+  {t:'Quanh bé',ex:'Đồng hồ, hình, tiền',c:'#12a7e0',d:[['xc3','xs3'],['xm3','xp3'],['xc3','xs3','xm3','xp3']]}
 ];
 const DF=['Cơ bản','Khó','Rất khó'];
 const KLV={};LV.forEach((l,i)=>l.d.flat().forEach(k=>KLV[k]??=i));
-const qkey=q=>q.k+'|'+(q.expr||'')+(q.story||'')+(q.choice?q.choice.join('/'):'');
+const qkey=q=>q.k+'|'+(q.fig||'')+(q.pic?JSON.stringify(q.pic):'')+(q.expr||'')+(q.story||'')+(q.choice?q.choice.join('/'):'');
 
 /* ---------- sound ---------- */
 let ac,master,sfxOn=store.get('dd2-sfx',true),musicOn=false,mTimer=null,mNext=0,mStep=0;
@@ -709,7 +791,7 @@ function showIntro(){clearInterval(timerId);S={mode:'test',phase:'intro',lv:T.lv
 function buildTest(lv,df){
   const qs=[],seen=new Set();
   const one=l=>{for(let g=0;g<60;g++){const q=G[pick(LV[l].d[df])]();const k=qkey(q);if(!seen.has(k)){seen.add(k);qs.push(q);return}}};
-  if(lv<0)for(let l=0;l<7;l++){one(l);one(l)}else for(let i=0;i<10;i++)one(lv);
+  if(lv<0)for(let l=0;l<LV.length;l++){one(l);one(l)}else for(let i=0;i<10;i++)one(lv);
   return qs;
 }
 function finishTest(){
@@ -717,11 +799,11 @@ function finishTest(){
   S.score=sc;S.ok=ok;S.secs=Math.round((Date.now()-S.start)/1000);
   const tier=sc>=10?0:sc>=9?1:sc>=8?2:-1,rw=getRW();S.gift=tier>=0?(rw[tier]||'').trim():'';
   const h=store.get('dd2-tests',[]);h.unshift({d:today(),name:testName(S.lv,S.df),s:sc,t:S.secs,ok,n});store.set('dd2-tests',h.slice(0,20));
-  const tb=store.get('dd2-tbest',{}),k=S.lv+'-'+S.df;if(!(tb[k]>=sc)){tb[k]=sc;store.set('dd2-tbest',tb)}
+  const tb=store.get('dd2-tbest'+SX,{}),k=S.lv+'-'+S.df;if(!(tb[k]>=sc)){tb[k]=sc;store.set('dd2-tbest'+SX,tb)}
   clearInterval(timerId);
 }
 function renderIntro(g){
-  const rw=getRW(),n=S.lv<0?14:10;
+  const rw=getRW(),n=S.lv<0?LV.length*2:10;
   const tiers=[10,9,8].map((m,i)=>(rw[i]||'').trim()?`<div><b>${m===10?'10 điểm':'Từ '+m+' điểm'}</b><span>${esc(rw[i])}</span></div>`:'').join('');
   g.innerHTML=`<div class="intro"><span class="tag">${testName(S.lv,S.df)}</span><h2>Bài kiểm tra ${n} câu</h2><ul class="rules"><li>Mỗi câu chỉ được trả lời 1 lần, không có gợi ý.</li><li>Làm xong sẽ chấm điểm theo thang 10.</li>${tiers?'<li>Đạt điểm cao sẽ được mở hộp quà!</li>':''}</ul>${tiers?`<div class="tiers">${tiers}</div>`:''}<div class="row"><button class="btn" data-a="startTest">Bắt đầu làm bài</button></div></div>`;
 }
@@ -754,7 +836,7 @@ function sayDev(text,cb){
   try{const busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(speakify(text));u.lang=viVoice.lang;u.voice=viVoice;u.rate=vRate();u.pitch=1;u.onend=done;u.onerror=done;busy?setTimeout(()=>speechSynthesis.speak(u),90):speechSynthesis.speak(u);if(cb)setTimeout(done,Math.max(5000,String(text).length*160))}catch(e){if(cb)setTimeout(done,1500)}
 }
 function stopAll(){seq++;ttsTok++;try{const T=ddT();T&&T.stop()}catch(e){}clearTimeout(vizTimer);if(hasTTS)try{speechSynthesis.cancel()}catch(e){}}
-function sayQ(q){say(q.story?q.story:q.choice?`${q.choice[0]}, hay ${q.choice[1]}. Bên nào lớn hơn, hay hai bên bằng nhau?`:q.expr)}
+function sayQ(q){if(q.say){say(q.say);return}say(q.story?q.story:q.choice?`${q.choice[0]}, hay ${q.choice[1]}. Bên nào lớn hơn, hay hai bên bằng nhau?`:q.expr)}
 const SPK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
 const BUNDLE='<svg class="bd" viewBox="0 0 26 70" aria-hidden="true"><g fill="#f0b24a" stroke="#b8741f"><rect x="1" y="3" width="5" height="65" rx="2"/><rect x="6" y="1" width="5" height="68" rx="2"/><rect x="11" y="3" width="5" height="65" rx="2"/><rect x="16" y="1" width="5" height="68" rx="2"/><rect x="20" y="3" width="5" height="65" rx="2"/></g><rect x="0" y="31" width="26" height="8" rx="2" fill="#e5484d"/></svg>';
 function sticks({B,L,newL=0,xB=0,xL=0,fin=0,label=1}){
@@ -789,7 +871,7 @@ function vizDiv(n,d,full){
   st.push({html:pile(q)+plates(d,q,d,false),say:full?`Hết kẹo rồi. Mỗi bạn được ${q} cái. Vậy ${n} chia ${d} bằng ${q}.`:'Hết kẹo rồi. Con đếm xem mỗi bạn được mấy cái nhé!'});
   return st;
 }
-function vizFor(q,full){
+function vizFor(q,full){if(q.fig)return null;
   if(!q.expr)return null;let m;
   if((m=/^(\d+) − (\d+) = \?$/.exec(q.expr))&&+m[1]<=100)return vizSub(+m[1],+m[2],full);
   if((m=/^(\d+) × (\d+) = \?$/.exec(q.expr))&&+m[1]<=10&&+m[2]<=10)return vizMul(+m[1],+m[2],full);
@@ -937,7 +1019,7 @@ function renderParents(){
   $('#tests').innerHTML=ts.length?`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Đề</th><th>Điểm</th><th>Thời gian</th></tr></thead><tbody>${ts.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.name)}</td><td><b>${fmt(x.s)}</b></td><td>${mmss(x.t)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Chưa có bài kiểm tra nào. Chọn thẻ "Kiểm tra" ở trên để bé làm bài.</p>';
 }
 
-function bankGet(){return store.get('dd2-bank',[])}
+function bankGet(){return store.get('dd2-bank'+SX,[])}
 function buildRound(lv,df){
   const kinds=LV[lv].d[df],st=store.get('dd2-stats',{});
   const w=kinds.map(k=>{const s=st[k]||{t:0,w:0};return 1+8*(s.w/(s.t+2))});
@@ -951,7 +1033,7 @@ function buildRound(lv,df){
 }
 /* ---------- tính dọc ---------- */
 let vertOn=(()=>{try{const v=localStorage.getItem('dd-vert');return v===null?true:v==='1'}catch(e){return true}})();
-function vParse(q){if(!q||!q.expr||q.story||q.choice)return null;const m=q.expr.match(/^(\d+) (\+|−) (\d+) = \?$/);if(!m)return null;const w=Math.max(m[1].length,m[3].length,String(q.ans).length);if(w>3)return null;return{a:+m[1],b:+m[3],op:m[2],w,n:String(q.ans).length}}
+function vParse(q){if(LVID==='de'||!q||!q.expr||q.story||q.choice)return null;const m=q.expr.match(/^(\d+) (\+|−) (\d+) = \?$/);if(!m)return null;const w=Math.max(m[1].length,m[3].length,String(q.ans).length);if(w>3)return null;return{a:+m[1],b:+m[3],op:m[2],w,n:String(q.ans).length}}
 /* boxes fill in reading order, tens then units; touching a box writes there instead */
 let vAt=0;const vN=()=>document.querySelectorAll('.vcol .vb[data-vb]').length;
 function vKey(t,k){const n=vN(),a=[...t.padEnd(n,' ')];if(k==='del'){let i=vAt<n&&a[vAt]!==' '?vAt:-1;if(i<0)for(let j=Math.min(vAt,n)-1;j>=0;j--)if(a[j]!==' '){i=j;break}if(i<0)i=a.findIndex(c=>c!==' ');if(i>=0){a[i]=' ';vAt=i}}
@@ -1014,7 +1096,7 @@ const NHAP=(()=>{
   return{open,close,clear,reset,get isOpen(){return el.classList.contains('on')}};
 })();
 
-function keepRun(){try{if(S&&S.phase==='play'&&S.mode!=='test'&&S.qs&&S.res.length<S.qs.length)store.set('dd2-run',{lv:S.lv,df:S.df,qs:S.qs,res:S.res,mode:S.mode,tries:S.res.length>S.i?0:S.tries});else store.set('dd2-run',null)}catch(e){}}
+function keepRun(){try{if(S&&S.phase==='play'&&S.mode!=='test'&&S.qs&&S.res.length<S.qs.length)store.set('dd2-run'+SX,{lv:S.lv,df:S.df,qs:S.qs,res:S.res,mode:S.mode,tries:S.res.length>S.i?0:S.tries});else store.set('dd2-run'+SX,null)}catch(e){}}
 function startRound(lv,df,qs,mode='normal'){
   S={lv,df,qs:qs||buildRound(lv,df),i:0,tries:0,typed:'',res:[],phase:'play',done:false,mode};keepRun();
   if(mode==='normal'){pref={lv,df};store.set('dd2-pref',pref)}
@@ -1032,14 +1114,14 @@ function renderPick(){
   const les=view==='lesson';$('#lvBox').hidden=les;$('#diff').hidden=les;
   if(les){syncPills();return}
   if(view==='test'){
-    const tb=store.get('dd2-tbest',{});
+    const tb=store.get('dd2-tbest'+SX,{});
     const tile=(lv,t,ex,c)=>{const b=tb[lv+'-'+T.df];return `<button class="lv${lv<0?' all':''}" data-tlv="${lv}" style="--c:${c};--i:${lv+1}" aria-pressed="${T.lv===lv}"><i>${lv<0?'★':lv+1}</i><strong>${t}</strong><small>${ex}</small><small>${b!=null?'Cao nhất: <b>'+fmt(b)+' điểm</b>':'Chưa làm đề này'}</small></button>`};
-    setHTML('#levels',tile(-1,'Đề tổng hợp','14 câu, đủ 7 dạng','#f5a300')+LV.map((l,i)=>tile(i,l.t,'10 câu',l.c)).join(''));
+    setHTML('#levels',tile(-1,'Đề tổng hợp',LV.length*2+' câu, đủ các dạng','#f5a300')+LV.map((l,i)=>tile(i,l.t,'10 câu',l.c)).join(''));
     setHTML('#segBtns',DF.map((n,i)=>`<button data-tdf="${i}" aria-pressed="${T.df===i}">${n}<span>${'★'.repeat(i+1)}</span></button>`).join(''));
     setHTML('#revBox','');
     syncPills();return;
   }
-  const best=store.get('dd2-best',{});
+  const best=store.get('dd2-best'+SX,{});
   setHTML('#levels',LV.map((l,i)=>`<button class="lv" data-lv="${i}" style="--c:${l.c};--i:${i}" aria-pressed="${S&&S.mode==='normal'&&S.lv===i}"><i>${i+1}</i><strong>${l.t}</strong><small>${l.ex}</small><em>${[0,1,2].map(d=>best[i+'-'+d]>=8?'<b>★</b>':'☆').join('')}</em></button>`).join(''));
   const bank=bankGet().length;
   setHTML('#segBtns',DF.map((n,i)=>`<button data-df="${i}" aria-pressed="${S&&S.mode==='normal'&&S.df===i}">${n}<span>${'★'.repeat(i+1)}</span></button>`).join(''));
@@ -1047,9 +1129,10 @@ function renderPick(){
   syncPills();
 }
 
+function picHTML(p){const s=`<img src="in-${['green','yellow','purple'][p.i%3]}.webp" alt="">`,g=(n,x=0)=>`<span class="pg">${Array.from({length:n},(_,j)=>`<i class="${j>=n-x?'x':''}">${s}</i>`).join('')}</span>`;return `<div class="picq">${p.op==='+'?g(p.a)+'<b>+</b>'+g(p.b):p.op==='-'?g(p.a,p.b):g(p.a)}</div>`}
 const DNO='<img src="in-dino.webp" alt=""><img class="arm" src="in-arm.webp" alt="">';
 function qsHTML(q,body,who,hint){const v=vertOn&&vParse(q),tg=/^<div class="vtog"[\s\S]*?<\/div>/.exec(body),b=v||!tg?body:body.slice(tg[0].length);
-  return `<div class="qs ${v?'v':'h'}"><button type="button" class="pal" id="buddy" ${hint?'data-a="hint" aria-label="Gợi ý"':'tabindex="-1" aria-hidden="true"'}><span class="bub"></span><span class="bi">${who}</span>${hint?'<em>Gợi ý</em>':''}</button>${!v&&tg?tg[0]:''}<div class="qb">${b}</div><button type="button" class="npb nbtn" data-nhap="1" aria-pressed="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4a2.400 2.400 0 0 1 3.500 0l.5.5a2.400 2.400 0 0 1 0 3.500L9 19z" fill="#ffb02e"/><path d="M4 20l1-5 4 4z" fill="#20669b"/><path d="M14.500 5.500l4 4" stroke="#fff" stroke-width="1.800"/></svg></i><em>Nháp</em></button></div>`}
+  return `<div class="qs ${v?'v':q.fig||q.pic?'h g':'h'}"><button type="button" class="pal" id="buddy" ${hint?'data-a="hint" aria-label="Gợi ý"':'tabindex="-1" aria-hidden="true"'}><span class="bub"></span><span class="bi">${who}</span>${hint?'<em>Gợi ý</em>':''}</button>${!v&&tg?tg[0]:''}<div class="qb">${b}</div><button type="button" class="npb nbtn" data-nhap="1" aria-pressed="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4a2.400 2.400 0 0 1 3.500 0l.5.5a2.400 2.400 0 0 1 0 3.500L9 19z" fill="#ffb02e"/><path d="M4 20l1-5 4 4z" fill="#20669b"/><path d="M14.500 5.500l4 4" stroke="#fff" stroke-width="1.800"/></svg></i><em>Nháp</em></button></div>`}
 function render(){
   stopAll();renderPick();renderWeak();renderParents();
   $('#stars').textContent=stars;
@@ -1063,7 +1146,9 @@ function render(){
   const dots=S.qs.map((_,i)=>`<i class="${i<S.res.length?(test?'dn':S.res[i].ok?'ok':'no'):''} ${i===S.i?'now':''}"></i>`).join('');
   const box=`<span class="box" id="box">${S.typed||'&nbsp;'}</span>`;
   let body;
-  if(q.story)body=`<p class="story">${q.story}</p><div class="expr">${box} <span class="unit">${q.unit}</span></div>`;
+  if(q.fig)body=`<div class="fig">${q.fig}</div><div class="expr">${q.expr.split('?').join(box)}</div>`;
+  else if(q.pic)body=picHTML(q.pic)+`<div class="expr">${q.expr?q.expr.split('?').join(box):box}</div>`;
+  else if(q.story)body=`<p class="story">${q.story}</p><div class="expr">${box} <span class="unit">${q.unit}</span></div>`;
   else if(q.choice)body=`<div class="expr small">${q.expr}</div><div class="choices"><button data-c="0">${q.choice[0]}</button><button data-c="1" class="eq">Bằng<br>nhau</button><button data-c="2">${q.choice[1]}</button></div>`;
   else if(vertOn&&vParse(q))body=`${vTogHTML(q)}<div class="vwrap">${vHTML(vParse(q))}</div>`;
   else body=`${vTogHTML(q)}<div class="expr">${q.expr.split('?').join(box)}</div>`;
@@ -1095,11 +1180,11 @@ function afterAnswer(ok,restore){$('#qa')?.classList.add('lk');
 }
 
 function record(q,first){
-  const st=store.get('dd2-stats',{}),s=st[q.k]||(st[q.k]={t:0,w:0});s.t++;if(!first)s.w++;store.set('dd2-stats',st);
+  const st=store.get('dd2-stats',{}),s=st[q.k]||(st[q.k]={t:0,w:0});s.t++;if(!first)s.w++;store.set('dd2-stats',st);learnLog(q.k,first);
   const bank=bankGet(),key=qkey(q),i=bank.findIndex(b=>b.key===key);
   if(!first){if(i<0){const{again,...clean}=q;bank.unshift({key,q:clean,lv:KLV[q.k],df:S.mode==='normal'?S.df:(bank[i]?.df??0)})}}
   else if(i>=0&&(q.again||S.mode!=='normal'))bank.splice(i,1);
-  store.set('dd2-bank',bank.slice(0,40));
+  store.set('dd2-bank'+SX,bank.slice(0,40));
 }
 
 function answer(v){
@@ -1120,14 +1205,14 @@ function next(){
 }
 function doNext(){
   S.i++;S.tries=0;S.typed='';S.done=false;face('normal');keepRun();
-  if(S.i>=S.qs.length){S.phase='end';store.set('dd2-run',null);if(S.mode==='test')finishTest();if(S.mode==='normal'){const best=store.get('dd2-best',{}),k=S.lv+'-'+S.df,sc=S.res.filter(x=>x.first).length;if(!(best[k]>=sc)){best[k]=sc;store.set('dd2-best',best)}}}
+  if(S.i>=S.qs.length){S.phase='end';store.set('dd2-run'+SX,null);if(S.mode==='test')finishTest();if(S.mode==='normal'){const best=store.get('dd2-best'+SX,{}),k=S.lv+'-'+S.df,sc=S.res.filter(x=>x.first).length;if(!(best[k]>=sc)){best[k]=sc;store.set('dd2-best'+SX,best)}}}
   render();if(S.phase==='end')cardIn();
 }
 
 function renderEnd(g){
   const n=S.qs.length,sc=S.res.filter(x=>x.first).length,ok=S.res.filter(x=>x.ok).length,pass=sc>=Math.ceil(n*.8);
   const wrong=S.qs.filter((_,i)=>!S.res[i].first);
-  const show=q=>q.story?q.story:q.choice?`${q.choice[0]} hay ${q.choice[1]}`:q.expr;
+  const show=q=>q.story?q.story:q.choice?`${q.choice[0]} hay ${q.choice[1]}`:q.t||(q.pic&&!q.expr?"Đếm bạn hạt":q.expr);
   const ans=q=>q.choice?(q.ans===1?'Bằng nhau':q.ans===0?q.choice[0]:q.choice[1]):q.ans+(q.unit?' '+q.unit:'');
   if(S.mode==='test'){
     const wr=S.qs.map((q,i)=>[q,S.res[i]]).filter(([,x])=>!x.ok);
@@ -1206,7 +1291,7 @@ document.addEventListener('click',e=>{
   if(a==='review'){const b=bankGet().slice(0,10).map(x=>({...x.q,again:true}));if(b.length)startRound(pref.lv,pref.df,b,'review')}
   if(t.id==='musicBtn'){musicOn=!musicOn;t.setAttribute('aria-pressed',musicOn);t.textContent='♪ Nhạc nền: '+(musicOn?'bật':'tắt');musicOn?musicStart():musicStop()}
   if(t.id==='sfxBtn'){sfxOn=!sfxOn;t.setAttribute('aria-pressed',sfxOn);t.textContent='Âm báo: '+(sfxOn?'bật':'tắt');store.set('dd2-sfx',sfxOn);if(sfxOn)sfx('ok')}
-  if(t.id==='resetBtn'){if(!resetArm){resetArm=true;t.textContent='Bấm lần nữa để xóa hết sao và thống kê';setTimeout(()=>{resetArm=false;t.textContent='Xóa dữ liệu luyện tập'},4000)}else{['dd2-stats','dd2-bank','dd2-best','dd2-stars','dd2-tests','dd2-tbest','dd2-gifts'].forEach(k=>store.set(k,k==='dd2-stars'?0:/bank|tests|gifts/.test(k)?[]:{}));stars=0;resetArm=false;t.textContent='Đã xóa';render()}}
+  if(t.id==='resetBtn'){if(!resetArm){resetArm=true;t.textContent='Bấm lần nữa để xóa hết sao và thống kê';setTimeout(()=>{resetArm=false;t.textContent='Xóa dữ liệu luyện tập'},4000)}else{['dd2-stats','dd2-bank','dd2-best'+SX,'dd2-stars','dd2-tests','dd2-tbest'+SX,'dd2-gifts'].forEach(k=>store.set(k,k==='dd2-stars'?0:/bank|tests|gifts/.test(k)?[]:{}));stars=0;resetArm=false;t.textContent='Đã xóa';render()}}
 });
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
@@ -1224,7 +1309,7 @@ $('#plan').innerHTML=LV.map((l,i)=>`<div class="pl" style="--c:${l.c}"><i>${i+1}
 
 addEventListener('message',e=>{const m=e.data||{};if(m.dd==='stop')stopAll();if(m.dd==='voice'){voiceOn=!!m.on;store.set('dd2-voice',voiceOn);voiceUI();if(!voiceOn)stopAll()}});
 try{document.fonts&&document.fonts.ready.then(()=>syncPills(true))}catch(e){}
-function start(d){if(d&&d.S&&d.S.qs){S=d.S;if(S.mode==='test'&&S.phase==='play')startTimer();render()}else if(view==='test')showIntro();else if(view==='lesson')startLesson();else{const run=store.get('dd2-run',null);if(run&&Array.isArray(run.qs)&&run.res&&run.res.length<run.qs.length&&LV[run.lv]){S={lv:run.lv,df:run.df,qs:run.qs,i:run.res.length,tries:run.tries||0,typed:'',res:run.res,phase:'play',done:false,mode:run.mode||'normal'};render()}else startRound(pref.lv,pref.df)}}
+function start(d){if(d&&d.S&&d.S.qs){S=d.S;if(S.mode==='test'&&S.phase==='play')startTimer();render()}else if(view==='test')showIntro();else if(view==='lesson')startLesson();else{const run=store.get('dd2-run'+SX,null);if(run&&Array.isArray(run.qs)&&run.res&&run.res.length<run.qs.length&&LV[run.lv]){S={lv:run.lv,df:run.df,qs:run.qs,i:run.res.length,tries:run.tries||0,typed:'',res:run.res,phase:'play',done:false,mode:run.mode||'normal'};render()}else startRound(pref.lv,pref.df)}}
 window.claude?.hot?.snapshot(()=>({S}));
 /* inside the adventure app nobody answers hot.ready(), so start at once; elsewhere never wait for long */
 {let begun=false;const begin=d=>{if(begun)return;begun=true;start(d)};

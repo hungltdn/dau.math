@@ -1,6 +1,13 @@
 {
   "name": "dau-phieu-luu",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "FAMILY", "class_name": "Family" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Family"] }],
+  "ratelimits": [
+    { "name": "RL", "namespace_id": "7301", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_NEW", "namespace_id": "7302", "simple": { "limit": 10, "period": 60 } }
+  ],
   "routes": [{ "pattern": "dau.bunchuyenthanhly.com", "custom_domain": true }]
 }
