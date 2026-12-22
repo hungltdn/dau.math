@@ -200,6 +200,7 @@ header p{margin:2px 0 0;color:var(--soft)}
 .lv small{display:block;color:var(--soft);font-size:14px}
 .lv em{font-style:normal;font-size:14px;letter-spacing:2px;color:var(--soft)}
 .lv em b{color:#f5a300}
+.diff[hidden],.lvbox[hidden]{display:none!important}
 .diff{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-block:6px 14px}
 .diff button{background:var(--card);border-radius:999px;padding:8px 18px;font-weight:800;min-height:46px;border:3px solid transparent;box-shadow:0 3px 0 var(--line)}
 .diff button span{color:#f5a300;margin-left:4px}
@@ -314,7 +315,7 @@ header p{margin:2px 0 0;color:var(--soft)}
 .hint summary{cursor:pointer;color:var(--soft);font-weight:600;min-height:32px}
 .hint li{transition:background .2s;border-radius:6px;padding:0 4px}
 .hint li.on{background:color-mix(in srgb,var(--c) 28%,transparent)}
-.parts{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.parts{display:flex;justify-content:center;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 .parts button{flex:none;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--c) 10%,var(--card));min-height:38px}
 .parts button[aria-pressed=true]{background:var(--c);color:#fff}
 .lbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:2px 0 10px}
@@ -925,6 +926,8 @@ function readSteps(list,pre){
 
 /* ---------- lesson: phép chia ---------- */
 let L={i:Math.max(0,store.get('dd2-les',0)),act:null,given:0};
+/* the three levels of the lesson: what sharing is, the shortcut, then on your own */
+const lTier=p=>p<2?0:p<4?1:2;
 const PARTS=['Chia đều','Chia nhóm','Nhân ngược','Ví dụ','Tự làm'];
 const KC=['#ff6b4a','#3a86ff','#f5a300','#ec4899','#16a36a','#8b5cf6'];
 const cds=(n,col)=>Array.from({length:n},(_,i)=>`<i class="cd" style="--k:${col||KC[i%6]}"></i>`).join('');
@@ -960,7 +963,7 @@ function renderLesson(g){
   const st=LES[L.i];clearInterval(L.iv);
   L.act=null;L.done=!st.act;L.given=0;L.actFin=0;L.ans=null;
   g.innerHTML=`<div class="top"><span class="tag">Học phép chia</span><span class="tag">${L.i+1}/${LES.length}</span><button class="spk" data-a="lreplay" aria-label="Nghe lại">${SPK}</button></div>
-  <div class="parts">${PARTS.map((p,k)=>`<button data-lpart="${k}" aria-pressed="${st.p===k}">${k+1}. ${p}</button>`).join('')}</div>
+  <div class="parts">${PARTS.map((p,k)=>lTier(k)!==lTier(st.p)?'':`<button data-lpart="${k}" aria-pressed="${st.p===k}">${k+1}. ${p}</button>`).join('')}</div>
   <div class="lbar"><i style="width:${(L.i+1)/LES.length*100}%"></i></div>
   <h2 class="lt">${st.t}</h2><div class="stage" id="stage">${st.scene?st.scene():''}</div><p class="cap" id="cap"></p><div id="lact"></div>
   <div class="row lnav"><button class="btn ghost" data-a="lprev" ${L.i?'':'disabled'}>◀ Quay lại</button><button class="btn" data-a="lnext" id="lnext">${st.final?'Học lại từ đầu':'Tiếp ▶'}</button></div>`;
@@ -1154,8 +1157,8 @@ function updateTabs(){document.querySelectorAll('#tabs [data-view]').forEach(b=>
 function cardIn(){const g=$('#game');if(reduce)return;g.classList.remove('bin');void g.offsetWidth;g.classList.add('bin')}
 function renderPick(){
   updateTabs();
-  const les=view==='lesson';$('#lvBox').hidden=les;$('#diff').hidden=les;
-  if(les){syncPills();return}
+  const les=view==='lesson';$('#lvBox').hidden=les;
+  if(les){const n=lTier(LES[Math.min(L.i,LES.length-1)].p);setHTML('#segBtns',DF.map((d,i)=>`<button data-ldf="${i}" aria-pressed="${n===i}">${d}<span>${'★'.repeat(i+1)}</span></button>`).join(''));setHTML('#revBox','');syncPills();return}
   if(view==='test'){
     const tb=store.get('dd2-tbest'+SX,{});
     const tile=(lv,t,ex,c)=>{const b=tb[lv+'-'+T.df];return `<button class="lv${lv<0?' all':''}" data-tlv="${lv}" style="--c:${c};--i:${lv+1}" aria-pressed="${T.lv===lv}"><i>${lv<0?'★':lv+1}</i><strong>${t}</strong><small>${ex}</small><small>${b!=null?'Cao nhất: <b>'+fmt(b)+' điểm</b>':'Chưa làm đề này'}</small></button>`};
@@ -1301,6 +1304,7 @@ document.addEventListener('click',e=>{
   if(S&&S.mode==='lesson'&&e.target.closest('#pile')&&L.act&&/deal|group/.test(L.act.type)&&!L.actFin){ctx();if(dealOne(L.act.type,L.act.g)&&L.given>=L.act.n){L.actFin=1;setTimeout(actDone,700)}return}
   const t=e.target.closest('button');if(!t)return;ctx();
   if(t.dataset.lk!=null)return lkey(t.dataset.lk);
+  if(t.dataset.ldf!=null){const n=+t.dataset.ldf;sfx('sel');pillTo($('#segPill'),t);return lgo(LES.findIndex(s=>lTier(s.p)===n))}
   if(t.dataset.lpart!=null)return lgo(LES.findIndex(s=>s.p===+t.dataset.lpart));
   if(t.dataset.lpick!=null){const a=L.act,i=+t.dataset.lpick;if(L.done)return;if(i===a.ans){t.classList.add('right');L.done=true;setNext();sfx('ok');face('happy');$('#cap').textContent=a.right;say(a.right)}else{t.classList.remove('wrong');void t.offsetWidth;t.classList.add('wrong');sfx('no');$('#cap').textContent=a.wrong;say(a.wrong)}return}
   if(t.dataset.a==='lnext'){LES[L.i].final?lgo(0):lgo(L.i+1);return}
