@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hạt Đậu học toán</title>
 <script src="vo.js"></script>
+<script src="gifts.js"></script>
 <script>if(/^#embed/.test(location.hash)){document.documentElement.classList.add("emb");document.documentElement.dataset.theme="light"}</script>
 <link rel="stylesheet" href="fonts.css">
 <style>
@@ -514,7 +515,7 @@ html.emb .rev{background:#ffd27a!important;color:#7a4313!important}
 @media (max-height:420px) and (orientation:portrait){html.emb .game.qcard{--fv:7.4vh;--kv:8.6vh}html.emb .qcard .eggs{display:none}html.emb .qcard .top .spk{width:36px;height:36px}html.emb .qcard .pad{gap:5px}html.emb .qcard .pad button{min-height:33px}.pal em,.npb em{display:none!important}}
 /* ===== same look as the rest of the app ===== */
 html.emb .tag{border:0;background:#fff0d9;color:#8a4f1c}html.emb .btn.ghost{border:0;background:#fff0d9;color:#8a4f1c}
-@media (max-width:350px){html.emb .tabs button{padding:8px 11px;font-size:15px}html.emb .seg button,html.emb .diff .seg button{padding:8px 7px;font-size:13.500px}}html.emb .btn{border:0}html.emb .dots i{border:0}.cd{width:20px;height:20px;margin:5px 12px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 3px,transparent 3px 7px),var(--k)}.cd::before,.cd::after{top:3px;border-top-width:7px;border-bottom-width:7px}.cd::before{left:-9px;border-right:0;border-left:10px solid var(--k)}.cd::after{right:-9px;border-left:0;border-right:10px solid var(--k)}.pin .cd{width:15px;height:15px;margin:3px 9px}.pin .cd::before,.pin .cd::after{top:2px;border-top-width:5.500px;border-bottom-width:5.500px}.pin .cd::before{left:-6px;border-right:0;border-left-width:7px}.pin .cd::after{right:-6px;border-left:0;border-right-width:7px}html.emb .pick{border:0;border-radius:26px;background:#f8f2e7}
+@media (max-width:350px){html.emb .tabs button{padding:8px 11px;font-size:15px}html.emb .seg button,html.emb .diff .seg button{padding:8px 7px;font-size:13.500px}}html.emb .btn{border:0}html.emb .dots i{border:0}.gt{display:block;overflow:hidden;border-radius:30%;padding:11%}.gt svg{display:block;width:100%;height:auto;overflow:visible}html.emb .tiers{display:flex;justify-content:center;gap:10px}html.emb .tiers div{flex:0 1 118px;min-width:0;display:grid;justify-items:center;align-content:start;gap:4px;padding:0;background:none;text-align:center}html.emb .tiers .gt{width:min(100%,112px);box-sizing:border-box}html.emb .tiers b{margin-top:-14px;padding:3px 11px;border-radius:999px;background:#ff8a1f;color:#fff;font-size:14px;position:relative}html.emb .tiers span{font-size:15px;font-weight:700;line-height:1.25;text-wrap:balance}.gwin{width:170px;margin:4px auto 8px}.gwin .gt{animation:gwin .7s cubic-bezier(.3,1.6,.5,1)}@keyframes gwin{0%{transform:scale(.2) rotate(-14deg)}}.cd{width:20px;height:20px;margin:5px 12px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 3px,transparent 3px 7px),var(--k)}.cd::before,.cd::after{top:3px;border-top-width:7px;border-bottom-width:7px}.cd::before{left:-9px;border-right:0;border-left:10px solid var(--k)}.cd::after{right:-9px;border-left:0;border-right:10px solid var(--k)}.pin .cd{width:15px;height:15px;margin:3px 9px}.pin .cd::before,.pin .cd::after{top:2px;border-top-width:5.500px;border-bottom-width:5.500px}.pin .cd::before{left:-6px;border-right:0;border-left-width:7px}.pin .cd::after{right:-6px;border-left:0;border-right-width:7px}html.emb .pick{border:0;border-radius:26px;background:#f8f2e7}
 .pal .bub{left:64%;bottom:calc(100% - 46px)}
 </style>
 <script>
@@ -803,7 +804,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=x=>String(x).replace('.',',');
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const today=()=>new Date().toLocaleDateString('vi-VN');
-const getRW=()=>store.get('dd2-rw',['Một chuyến đi chơi cuối tuần','Một cây kem','Một tấm sticker']);
+const getRW=()=>{const a=store.get('dd2-rw',null)||ddGifts.def;return[0,1,2].map(i=>ddGifts.name(a[i]))};
+addEventListener('storage',e=>{if(e.key==='dd2-rw')try{if(S&&S.phase==='intro')renderIntro($('#game'))}catch(_){}});
 const testName=(lv,df)=>`Đề ${lv<0?'tổng hợp':(lv+1)+'. '+LV[lv].t} · ${DF[df]}`;
 const GIFT=`<svg viewBox="0 0 160 150" aria-hidden="true"><rect x="22" y="64" width="116" height="78" rx="8" fill="var(--c)"/><rect x="22" y="64" width="116" height="10" fill="#000" opacity=".12"/><rect x="72" y="64" width="16" height="78" fill="#ffd23f"/><g class="lid"><rect x="14" y="44" width="132" height="24" rx="6" fill="var(--c)"/><rect x="14" y="44" width="132" height="24" rx="6" fill="#fff" opacity=".18"/><rect x="72" y="44" width="16" height="24" fill="#ffd23f"/><path d="M80 44C64 16 42 24 54 40Q66 47 80 44ZM80 44C96 16 118 24 106 40Q94 47 80 44Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/></g></svg>`;
 function startTimer(){clearInterval(timerId);timerId=setInterval(()=>{const el=$('#timer');if(el&&S.mode==='test'&&S.phase==='play')el.textContent=mmss((Date.now()-S.start)/1000)},1000)}
@@ -824,7 +826,7 @@ function finishTest(){
 }
 function renderIntro(g){
   const rw=getRW(),n=S.lv<0?LV.length*2:10;
-  const tiers=[10,9,8].map((m,i)=>(rw[i]||'').trim()?`<div><b>${m===10?'10 điểm':'Từ '+m+' điểm'}</b><span>${esc(rw[i])}</span></div>`:'').join('');
+  const tiers=[10,9,8].map((m,i)=>(rw[i]||'').trim()?`<div>${ddGifts.tile(rw[i])}<b>${m===10?'10 điểm':'Từ '+m+' điểm'}</b><span>${esc(rw[i])}</span></div>`:'').join('');
   g.innerHTML=`<div class="intro"><span class="tag">${testName(S.lv,S.df)}</span><h2>Bài kiểm tra ${n} câu</h2><ul class="rules"><li>Mỗi câu chỉ được trả lời 1 lần, không có gợi ý.</li><li>Làm xong sẽ chấm điểm theo thang 10.</li>${tiers?'<li>Đạt điểm cao sẽ được mở hộp quà!</li>':''}</ul>${tiers?`<div class="tiers">${tiers}</div>`:''}<div class="row"><button class="btn" data-a="startTest">Bắt đầu làm bài</button></div></div>`;
 }
 /* ---------- voice & pictures ---------- */
@@ -1258,7 +1260,7 @@ function renderEnd(g){
     const wr=S.qs.map((q,i)=>[q,S.res[i]]).filter(([,x])=>!x.ok);
     const gv=(q,v)=>q.choice?(v===1?'Bằng nhau':v===0?q.choice[0]:q.choice[1]):v;
     face(S.score>=8?'happy':'normal');
-    const gift=S.gift?(S.giftOpen?`<div class="gift open">${GIFT}</div><p class="prize">Quà của ${hE(ME.n)}: ${esc(S.gift)}</p><p class="big">Bố mẹ nhớ trao quà cho bé nhé!</p>`:`<button class="gift closed" data-a="gift" aria-label="Mở hộp quà">${GIFT}</button><p class="big"><b>Bấm vào hộp quà để mở!</b></p>`):`<p class="big">${S.score>=5?'Cố lên! Đạt từ 8 điểm là được mở hộp quà.':'Mình luyện thêm rồi làm lại nhé!'}</p>`;
+    const gift=S.gift?(S.giftOpen?`<div class="gwin">${ddGifts.tile(S.gift)}</div><p class="prize">${esc(S.gift)}</p><p class="big">Bố mẹ nhớ trao quà cho bé nhé!</p>`:`<button class="gift closed" data-a="gift" aria-label="Mở hộp quà">${GIFT}</button><p class="big"><b>Bấm vào hộp quà để mở!</b></p>`):`<p class="big">${S.score>=5?'Cố lên! Đạt từ 8 điểm là được mở hộp quà.':'Mình luyện thêm rồi làm lại nhé!'}</p>`;
     g.innerHTML=`<div class="end"><span class="tag">${testName(S.lv,S.df)}</span><img class="endava" src="${hE(ME.a)}" alt=""><div class="score">${fmt(S.score)}</div><p class="big">điểm · đúng ${S.ok}/${n} câu · làm trong ${mmss(S.secs)}</p>${gift}${wr.length?`<b>Các câu sai:</b><ul>${wr.map(([q,x])=>`<li><span>${show(q)}<br><small>Bé trả lời: ${gv(q,x.given)}</small></span><span>${ans(q)}</span></li>`).join('')}</ul>`:'<p class="big">Không sai câu nào. Xuất sắc!</p>'}<div class="row">${wr.length?'<button class="btn" data-a="retry">Luyện lại câu sai</button>':''}<button class="btn ghost" data-a="newTest">Làm đề mới</button></div></div>`;
     const el=g.querySelector('.score'),steps=Math.round(S.score*2);
     if(!S.counted&&!reduce&&steps>0){S.counted=1;let k=0;el.textContent='0';const iv=setInterval(()=>{k++;el.textContent=fmt(k/2);sfx('tick');if(k>=steps){clearInterval(iv);el.classList.add('pop2');sfx('star')}},Math.max(35,900/steps))}
