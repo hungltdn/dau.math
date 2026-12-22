@@ -9,7 +9,12 @@ const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const CODE = /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{12}$/;
 const KEY = /^(profiles|prof_[a-z0-9-]{1,40})$/;
 const MAX_BODY = 160 * 1024;
-const MAX_DOCS = 13; // the profile list plus 12 children
+const MAX_DOCS = 14; // the profile list, the media index and 12 children
+/** Photos, videos and birthdays arrive already encrypted by the app with a key made from the family code. */
+const SLUG = /^[a-z0-9-]{1,40}$/;
+const KINDS = { av: 400 * 1024, pic: 6 * 1024 * 1024, vid: 16 * 1024 * 1024, bd: 1024 };
+const FAMILY_MEDIA = 120 * 1024 * 1024;
+const PIECE = 1024 * 1024;
 const KEEP_MS = 400 * 24 * 60 * 60 * 1000; // removed after about 13 months without use
 
 export class Family extends DurableObject {
@@ -44,6 +49,43 @@ export class Family extends DurableObject {
     await this.ctx.storage.put({ ["d:" + key]: { ver, data }, meta: { ...meta, rev } });
     await this.touch();
     return { status: 200, ver, rev };
+  }
+  /** Stores one file in pieces, then points the index at it, so a reader never meets a half-written file. */
+  async putMedia(slug, kind, base, buf) {
+    const meta = await this.ctx.storage.get("meta");
+    if (!meta) return { status: 404 };
+    const doc = (await this.ctx.storage.get("d:media")) || { ver: 0, data: {} };
+    const id = slug + "." + kind, old = doc.data[id];
+    if ((old ? old.v : 0) !== base) return { status: 409, cur: old || null };
+    if (!old && Object.keys(doc.data).length >= 48) return { status: 413 };
+    const total = Object.entries(doc.data).reduce((a, [k, x]) => a + (k === id ? 0 : x.n || 0), 0);
+    if (total + (buf ? buf.byteLength : 0) > FAMILY_MEDIA) return { status: 413 };
+    const v = base + 1, rev = meta.rev + 1, pieces = buf ? Math.ceil(buf.byteLength / PIECE) : 0;
+    for (let i = 0; i < pieces; i++) await this.ctx.storage.put(`m:${id}:${v}:${i}`, new Uint8Array(buf.slice(i * PIECE, (i + 1) * PIECE)));
+    const now = (await this.ctx.storage.get("d:media")) || { ver: 0, data: {} };
+    if ((now.data[id] ? now.data[id].v : 0) !== base) {
+      for (let i = 0; i < pieces; i++) await this.ctx.storage.delete(`m:${id}:${v}:${i}`);
+      return { status: 409, cur: now.data[id] || null };
+    }
+    const m2 = await this.ctx.storage.get("meta");
+    if (!m2) return { status: 404 };
+    now.data[id] = { v, n: buf ? buf.byteLength : 0 };
+    await this.ctx.storage.put({ "d:media": { ver: now.ver + 1, data: now.data }, meta: { ...m2, rev: Math.max(rev, m2.rev + 1) } });
+    if (old && old.n) for (let i = 0; i < Math.ceil(old.n / PIECE); i++) await this.ctx.storage.delete(`m:${id}:${old.v}:${i}`);
+    await this.touch();
+    return { status: 200, v };
+  }
+  async getMedia(slug, kind) {
+    const doc = await this.ctx.storage.get("d:media"), id = slug + "." + kind, x = doc && doc.data[id];
+    if (!x || !x.n) return null;
+    const out = new Uint8Array(x.n);
+    for (let i = 0, at = 0; at < x.n; i++) {
+      const p = await this.ctx.storage.get(`m:${id}:${x.v}:${i}`);
+      if (!p) return null;
+      out.set(p, at);
+      at += p.byteLength;
+    }
+    return { v: x.v, body: out.buffer };
   }
   async wipe() {
     await this.ctx.storage.deleteAll();
@@ -112,6 +154,27 @@ async function api(req, env, url) {
     if (!b || !KEY.test(b.key) || !Number.isInteger(b.base) || b.base < 0 || typeof b.data !== "object" || !b.data || Array.isArray(b.data)) return json({ error: "body" }, 400);
     const { status, ...rest } = await fam.write(b.key, b.base, b.data);
     return json(rest, status);
+  }
+  if (url.pathname === "/api/family/media") {
+    const slug = url.searchParams.get("s") || "", kind = url.searchParams.get("k") || "";
+    if (!SLUG.test(slug) || !Object.hasOwn(KINDS, kind)) return json({ error: "body" }, 400);
+    if (req.method === "GET") {
+      const f = await fam.getMedia(slug, kind);
+      if (!f) return json({ error: "none" }, 404);
+      return new Response(f.body, { headers: { "content-type": "application/octet-stream", "cache-control": "no-store", "x-content-type-options": "nosniff", "x-media-v": String(f.v) } });
+    }
+    if (req.method === "PUT" || req.method === "DELETE") {
+      const base = Number(url.searchParams.get("base"));
+      if (!Number.isInteger(base) || base < 0) return json({ error: "body" }, 400);
+      let buf = null;
+      if (req.method === "PUT") {
+        if (Number(req.headers.get("content-length") || 0) > KINDS[kind]) return json({ error: "too_big" }, 413);
+        buf = await req.arrayBuffer();
+        if (!buf.byteLength || buf.byteLength > KINDS[kind]) return json({ error: "too_big" }, 413);
+      }
+      const { status, ...rest } = await fam.putMedia(slug, kind, base, buf);
+      return json(rest, status);
+    }
   }
   return json({ error: "not_found" }, 404);
 }
