@@ -318,7 +318,7 @@ float terr(vec2 p){vec2 q=p-vec2(-385.,235.);return 84.*exp(-dot(q,q)/25088.)/13
 void main(){vec2 p=vW.xz;vec4 m=lay(p);float cd=length(cameraPosition-vW);
  vec4 a=texture2D(uG1,p/46.),a2=texture2D(uG1,vec2(p.y,-p.x)/131.+.21);float w=texture2D(uG2,p/88.).r,w2=texture2D(uG2,p/330.+.6).r;
  vec3 n=normalize(vN);float dry;vec3 mc=grassCol(p,dry);vec3 lawn=pow(texture2D(uCo,p/176.).rgb,vec3(2.2)),lawn2=pow(texture2D(uCo,vec2(p.y,-p.x)/251.+.3).rgb,vec3(2.2));
- lawn=mix(lawn,lawn2,smoothstep(.42,.58,w2)*.85);vec3 g=lawn*mc*1.18;float tf=clamp(lawn.g*2.6,0.,1.);
+ lawn=mix(lawn,lawn2,smoothstep(.42,.58,w2)*.85);lawn=mix(lawn,vec3(.108,.222,.021),.42);vec3 g=lawn*mc*1.2;float tf=clamp(lawn.g*2.6,0.,1.);
  float bh=tf*1.5;
  /* trodden path: bare earth, pebbles, worn grass beside it */
  float e=m.a+(w-.5)*8.+(tf-.5)*2.5;float pa=1.-smoothstep(-2.4,1.4,e);
@@ -338,7 +338,7 @@ void main(){vec2 p=vW.xz;vec4 m=lay(p);float cd=length(cameraPosition-vW);
  /* steep places show stone */
  float ro=smoothstep(.80,.62,n.y+(a.a-.5)*.2)*(1.-smoothstep(.3,.6,R)*land);c=mix(c,mix(${TN.hx('#5c5d57')},${TN.hx('#b9b4a6')},a.a),ro*.8);
  /* season on the ground */
- if(uSnow>0.){float s=smoothstep(.70,.80,w2*.74+w*.24+tf*.14+n.y*.02)*smoothstep(12.,30.,m.b)*smoothstep(3.,10.,m.g);vec3 sn=mix(vec3(.70,.79,.93),vec3(.93,.95,.98),a.b*.4+w*.6);c=mix(c,sn,s*uSnow*.96);bh=mix(bh,w*7.,s);c=mix(c,sn,uSnow*(1.-s)*smoothstep(.7,.95,tf)*.10*(1.-be));}
+ if(uSnow>0.){float s=smoothstep(.735,.785,w2*.80+w*.24+tf*.03+n.y*.02)*smoothstep(12.,30.,m.b)*smoothstep(3.,10.,m.g);vec3 sn=mix(vec3(.70,.79,.93),vec3(.93,.95,.98),a.b*.4+w*.6);c=mix(c,sn,s*uSnow*.96);bh=mix(bh,w*7.,s);}
  if(uPetal.r+uPetal.g>.01){float s=smoothstep(.5,.62,w2*.6+w*.4)*smoothstep(.62,.7,a.r)*(1.-wet);c=mix(c,uPetal*(.7+.4*a2.r),s*.85);}
  n=bump(n,vW,bh*FOOT(p/46.)*.8);
  float nl=max(dot(n,uSun),0.),sh=shade(vW+vec3(0.,.6,0.)+normalize(vN)*1.2)*cloudSh(p);
@@ -473,7 +473,7 @@ void main(){vec3 n=normalize(vN);vec2 u=abs(n.x)>abs(n.z)?vW.zy:vW.xy;float r=te
     if (ce) ce.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
     ce = new t.Scene(); vt = []; ct = []; je = []; Dt = []; dt = []; fe = null; blobs = null;
     const th = s.th(), snow = s.TH[th].snow ? 1 : 0, U4 = TN.U; TN.sunlight(ce, ve, 720); U4.uSnow.value = snow; U4.uPetal.value.set(0, 0, 0); if (th === 'tet') U4.uPetal.value.copy(TN.lin('#f7a8bf'));
-    m.toneMappingExposure = ve ? .95 : .72; { const f = new t.DirectionalLight(0xfff1dd, ve ? .5 : .75); f.position.set(.15, .5, 1); ce.add(f); figL = f; }
+    m.toneMappingExposure = ve ? .95 : .80; { const f = new t.DirectionalLight(0xfff1dd, ve ? .5 : .75); f.position.set(.15, .5, 1); ce.add(f); figL = f; }
     let b = /* @__PURE__ */ (() => { let $ = 77; return () => ($ = ($ * 16807 + 11) % 2147483647, $ / 2147483647); })();
     if (!uMap.value) uMap.value = TN.map(MAPN, (i, j) => { const x = -WR + 2 * WR * i / (MAPN - 1), z = -WR + 2 * WR * j / (MAPN - 1); return [tn(x, z), Ye(en(x, z) - 6, -60, 60), Ye(Ot(x, z) - Math.hypot(x, z) - 34, -120, 200), Ye(pathD(x, z), -20, 60)]; });
     ce.add(TN.sky()); groundG = groundG || groundMesh(); ce.add(groundG);
