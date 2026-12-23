@@ -28,6 +28,7 @@ jobs:
         if: always()
         with: { name: vo-tivi, retention-days: 14, path: "tv-shell/app/build/outputs/apk/**/*.apk\ntv-shell/app/build/reports/**" }
   tv:
+    strategy: { fail-fast: false, matrix: { api: [34, 28] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults: { run: { working-directory: tv-shell } }
@@ -39,14 +40,13 @@ jobs:
       - run: ./gradlew --no-daemon assembleDebug -PdauUrl=http://10.0.2.2:8787/ < /dev/null
       - name: TV emulator (fails if a licence is asked for)
         run: |
-          S=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); IMG='system-images;android-34;android-tv;x86'
+          S=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); IMG='system-images;android-${{ matrix.api }};android-tv;x86'
           $S/sdkmanager 'emulator' "$IMG" < /dev/null | grep -v '%' | tail -15
-          test -d "$ANDROID_HOME/system-images/android-34/android-tv/x86"
+          test -d "$ANDROID_HOME/system-images/android-${{ matrix.api }}/android-tv/x86"
           mkdir -p $ANDROID_AVD_HOME; echo no | $S/avdmanager create avd -n tv -k "$IMG" -d tv_1080p
           sudo chmod 666 /dev/kvm
       - name: Try it with the remote's keys
         run: |
-          python3 -m http.server 8787 --directory kiem-tra/trang-thu > /tmp/web.log 2>&1 &
           $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > /tmp/emu.log 2>&1 &
           sleep 8; pgrep -f 'avd tv' > /dev/null || { cat /tmp/emu.log; exit 1; }
           export PATH=$PATH:$ANDROID_HOME/platform-tools
@@ -56,4 +56,4 @@ jobs:
           adb logcat -d > /tmp/shots/log.txt; exit $r
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: may-ao, path: /tmp/shots, retention-days: 14 }
+        with: { name: 'may-ao-${{ matrix.api }}', path: /tmp/shots, retention-days: 14 }
