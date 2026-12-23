@@ -2465,9 +2465,10 @@ const PRO=(()=>{
   const canon=d=>{const o={};Object.keys(d||{}).filter(k=>KEYS(k)&&typeof d[k]==='string').sort().forEach(k=>o[k]=d[k]);return o};
   const J=s=>{try{return JSON.parse(s)||{}}catch(e){return{}}};
   /* newer copy is the base; stations, stars and friends earned on the other device are always kept */
-  /* the travel world (du-lich/): a stop done on either device stays done, also when the parents clear the young children's game.
+  /* the travel world (du-lich/): a stop done or a thing found on either device stays (done, bag), a level keeps its highest (best), also when the parents clear the young children's game.
      Keys are written in one order (as du-lich/app.js does), so two devices never keep answering each other. */
-  const trips=(o,base,oth)=>{if(!oth['ddp-dl'])return o;const a=J(base['ddp-dl']),b=J(oth['ddp-dl']),d=Object.assign({},b.done,a.done),done={};Object.keys(d).sort().forEach(k=>done[k]=d[k]);o['ddp-dl']=JSON.stringify({city:a.city||b.city,done,grade:a.grade||b.grade});return canon(o)};
+  const trips=(o,base,oth)=>{if(!oth['ddp-dl'])return o;const a=J(base['ddp-dl']),b=J(oth['ddp-dl']),all=(x,y,big)=>{const d=Object.assign({},y,x),r={};Object.keys(d).sort().forEach(k=>r[k]=big?Math.max((x||{})[k]||0,(y||{})[k]||0):d[k]);return r},some=r=>Object.keys(r).length?r:undefined;
+    o['ddp-dl']=JSON.stringify({bag:some(all(a.bag,b.bag)),best:some(all(a.best,b.best,1)),city:a.city||b.city,done:all(a.done,b.done),grade:a.grade||b.grade});return canon(o)};
   const merge=(base,oth)=>{base=canon(base);oth=canon(oth);
     const eb=+base['dd-epoch']||0,eo=+oth['dd-epoch']||0;if(eb!==eo)return eb>eo?trips(base,base,oth):trips(oth,oth,base);
     const out=trips(canon(Object.assign({},oth,base)),base,oth);
@@ -2770,7 +2771,7 @@ addEventListener('resize',()=>pillTo($('#tabPill'),$(`#tabbar [data-view="${view
 </script>
 <script>
 (()=>{
-window.__ver='23/12 · 16:30';
+window.__ver='23/12 · 16:45';
 /* a new version takes over by itself at the first calm moment; until then a small button offers it */
 const calm=()=>!document.querySelector('#modal.open,#ov.open,#land,#khoi')&&!(window.ddTravel&&ddTravel.busy)&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');let due=0,gone=0;
 const swapNow=()=>{if(!gone){gone=1;location.reload()}},offer=()=>{if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.type='button';b.textContent='Có bản mới, chạm để mở';b.onclick=swapNow;document.body.appendChild(b)};

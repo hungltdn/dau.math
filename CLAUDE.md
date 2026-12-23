@@ -11,4 +11,4 @@
   (`h1`, `.btn`), so nothing of it may be loaded into `index.html`. After any change there, or to add a city, run
   `node tools/du-lich/dong-goi.mjs [path/to/c/<city>]`: it takes the folder in and writes the city list and the versions.
   Travel files are never added to `CORE` in `sw.js`: a phone gets a city when it is opened.
-- Progress there is `ddp-dl`: `{city, done: {"<city>/<activity>": 1}, grade}`. Never rename a city or activity id.
+- Progress there is `ddp-dl`: `{city, done, grade, bag, best}`. Never rename a city or activity id. What the page must provide: `tools/du-lich/HOOKS.md`.

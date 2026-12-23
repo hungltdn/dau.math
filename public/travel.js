@@ -1,7 +1,7 @@
 /* The world for 11 to 14: maths on a trip around big cities. It is a page of its own (du-lich/) shown in a frame over the
    welcome screen, because its styles are general ones and must never meet the young children's. This file opens and closes it;
    du-lich/app.js is its other half and talks to ddTravel.host. Progress is `ddp-dl` in the child's own data:
-   {city, done: {"da-nang/vom": 1}, grade}. du-lich/ writes it, the app's sync carries it to the family's other devices. */
+   {city, done: {"da-nang/cau": 1}, grade, bag: {found things}, best: {levels}}. du-lich/ writes it, the app's sync carries it to the family's other devices. */
 window.ddTravel=(()=>{
 const CSS=`
 #dlBox{position:fixed;inset:0;z-index:97;background:#0f2d3a;color:#fff;font-family:Nunito,system-ui,sans-serif}
@@ -37,5 +37,5 @@ const host={
 };
 return{init(a){A=a},open,close,host,get isOpen(){return!!box},get wasOpen(){return flag()},
   /* true while a new version of the app must not reload the page: an activity, a reward or the first questions are on screen */
-  get busy(){if(!box)return false;try{const t=inner().TRAVEL;return!t||!/^(home|trip|pass)$/.test(t.G.tab)||!!fr.contentDocument.querySelector('#dlHello,.ab')}catch(e){return true}}}
+  get busy(){if(!box)return false;try{const t=inner().TRAVEL;if(t&&'busy'in t)return!!t.busy;return!t||!/^(home|trip|pass)$/.test(t.G.tab)||!!fr.contentDocument.querySelector('#dlHello,.ab')}catch(e){return true}}}
 })();

@@ -1,6 +1,6 @@
 // Travel world: takes in cities and stamps versions. Run it after every change under public/du-lich/.
 //   node tools/du-lich/dong-goi.mjs                          stamp what is there
-//   node tools/du-lich/dong-goi.mjs path/to/c/tokyo [...]    copy these city folders in first (city.js + .webp), then stamp
+//   node tools/du-lich/dong-goi.mjs path/to/c/tokyo [...]    copy these city folders in first (city.js + pictures, sounds, models), then stamp
 // A city is open when its folder is in public/du-lich/c/. The list and the versions in cities.js are written here, never by hand.
 // Then give public/sw.js a new V and set __ver in public/index.html, as for any change (see CLAUDE.md).
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ const die = m => { console.error(m); process.exit(1); };
 for (const from of process.argv.slice(2)) {
   const id = path.basename(path.resolve(from));
   if (!ORDER.includes(id)) die(`"${id}" is not a stop in journey.js`);
-  const files = fs.readdirSync(from).filter(f => f === 'city.js' || /^[\w-]+\.webp$/.test(f));
+  const files = fs.readdirSync(from).filter(f => f === 'city.js' || /^[\w-]+\.(webp|mp3|glb|json|svg)$/.test(f));
   if (!files.includes('city.js')) die(`${from}: no city.js`);
   const to = path.join(ROOT, 'c', id); fs.mkdirSync(to, { recursive: true });
   for (const f of fs.readdirSync(to)) if (!files.includes(f)) fs.unlinkSync(path.join(to, f));
@@ -47,7 +47,9 @@ for (const id of ids) {
   F[id] = { v: h.digest('hex').slice(0, 10), f };
   console.log(id.padEnd(12), (size / 1048576).toFixed(1) + ' MB', F[id].v);
 }
-fs.writeFileSync(path.join(ROOT, 'cities.js'), `// written by tools/du-lich/dong-goi.mjs: the open cities in school-year order, their version and files\nwindow.CITIES = ${JSON.stringify(ids)};\nwindow.CITY_FILES = {\n${ids.map(i => `  ${JSON.stringify(i)}: ${JSON.stringify(F[i])}`).join(',\n')}\n};\n`);
+/* pictures, sounds and models of the page itself, not of a city: du-lich/a/ */
+const A = path.join(ROOT, 'a'), S = Object.fromEntries(fs.existsSync(A) ? fs.readdirSync(A).sort().map(f => [f, hash(fs.readFileSync(path.join(A, f)))]) : []);
+fs.writeFileSync(path.join(ROOT, 'cities.js'), `// written by tools/du-lich/dong-goi.mjs: the open cities in school-year order, their version and files\nwindow.CITIES = ${JSON.stringify(ids)};\nwindow.CITY_FILES = {\n${ids.map(i => `  ${JSON.stringify(i)}: ${JSON.stringify(F[i])}`).join(',\n')}\n};\nwindow.SHELL_FILES = ${JSON.stringify(S)};\n`);
 
 /* every script and style is asked for by version, so a phone never mixes two of them */
 const page = path.join(ROOT, 'index.html');

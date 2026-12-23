@@ -4,7 +4,8 @@ const KEY = 'ddp-dl', FILES = window.CITY_FILES || {};
 const app = (() => { try { return parent !== window && parent.ddTravel && parent.ddTravel.isOpen ? parent.ddTravel.host : null; } catch (e) { return null; } })();
 const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && typeof d === 'object' ? d : null; } catch (e) { return null; } };
 /* same order every time, so two devices never see a difference where there is none (the app's sync does the same) */
-const write = d => { const done = {}; Object.keys(d.done || {}).sort().forEach(k => { done[k] = d.done[k]; }); try { localStorage.setItem(KEY, JSON.stringify({city: d.city, done, grade: d.grade})); } catch (e) {} };
+const unite = (x, y, big) => { const d = {...y, ...x}, r = {}; Object.keys(d).sort().forEach(k => { r[k] = big ? Math.max((x || {})[k] || 0, (y || {})[k] || 0) : d[k]; }); return r; }, some = r => Object.keys(r).length ? r : undefined;
+const write = (d, o = {}) => { try { localStorage.setItem(KEY, JSON.stringify({bag: some(unite(d.bag, o.bag)), best: some(unite(d.best, o.best, 1)), city: d.city, done: unite(d.done, o.done), grade: d.grade})); } catch (e) {} };
 const saved = read(), out = to => app ? app.exit(to) : location.assign('../');
 const openIn = g => JOURNEY[g].filter(j => CITIES.includes(j[1])).length;
 const el = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
@@ -12,8 +13,9 @@ const el = h => { const t = document.createElement('template'); t.innerHTML = h.
 window.TRAVEL_HOST = {
   load: read,
   /* what is on the device may be newer than what this page knows: never lose a stop */
-  save: d => { const now = read() || {}; write({...d, done: {...now.done, ...d.done}}); },
+  save: d => write(d, read() || {}),
   src: (c, f) => `c/${c}/${f}${FILES[c] ? '?v=' + FILES[c].v : ''}`,
+  asset: f => `a/${f}${(window.SHELL_FILES || {})[f] ? '?v=' + window.SHELL_FILES[f] : ''}`,
   /* a student whose grade has no open stop yet starts at its journey, which says so */
   start: () => { if (app) app.ready(); if (!saved) hello(); if (!saved || !saved.grade || openIn(saved.grade)) return 'home'; TRAVEL.G.grade = saved.grade; return 'trip'; },
   who: () => app ? app.name() : '',
