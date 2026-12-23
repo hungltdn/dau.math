@@ -21,8 +21,9 @@ const C={
     for(let f=0;f<F;f++)s+=`<rect x="2" y="${f*82+2}" width="184" height="76" rx="12" fill="#fffaf0" stroke="${CL}" stroke-width="2.500"/>`;
     for(let i=0;i<F*10;i++){const f=Math.floor(i/10),x=22+(i%5)*cell,y=f*82+22+Math.floor(i%10/5)*cell,sn=o.so&&i+1>=o.so[0]&&i+1<=o.so[1]?i+1:null;
       s+=i<T?dot(x,y,14,i<a?CO:CB,{x:o.x&&i>=T-o.x,so:sn,moi:o.moi&&i===T-1}):`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="${o.dich&&i<o.dich?'#e5383b':CG}" stroke-width="${o.dich&&i<o.dich?3:2}" ${o.dich&&i<o.dich?'stroke-dasharray="5 5"':''}/>`}
-    if(o.le!=null){const n=o.le,x0=W/2-(Math.max(1,o.leMax||n)-1)*16;s+=range(n).map(i=>dot(x0+i*32,H0+22,13,CB)).join('')}
-    return svg(W,o.le!=null?H0+40:H0,s)},
+    /* loose ones stand in fives, like the frame above them */
+    const lm=Math.max(1,o.leMax||o.le||1);if(o.le!=null){const c=Math.min(5,lm);s+=range(o.le).map(i=>dot(W/2-(c-1)*16+(i%5)*32,H0+22+Math.floor(i/5)*31,13,CB)).join('')}
+    return svg(W,o.le!=null?H0+9+Math.ceil(lm/5)*31:H0,s)},
   /* bundles of ten and loose sticks. o.xB, o.xL: crossed out from the end, o.moi: so many of the last loose ones are new, o.moiB: the last bundle is new */
   bo(t,u,o={}){const bw=32,cols=Math.min(10,Math.max(t,1)),rows=Math.ceil(u/10)||0,W=Math.max(cols*bw,Math.min(u,10)*22,170)+12,hB=t?82:0;let s='';
     const x0=(W-t*bw)/2;for(let i=0;i<t;i++){const x=x0+i*bw+5,cut=o.xB&&i>=t-o.xB;s+=`<g class="${o.moiB&&i===t-1?'bh-moi':''}" ${cut?'opacity=".28"':''}><g fill="#f0b24a" stroke="#b8741f" stroke-width="1">${[0,1,2,3,4].map(j=>`<rect x="${x+j*4.4}" y="${j%2?4:7}" width="4.400" height="66" rx="2"/>`).join('')}</g><rect x="${x-2}" y="32" width="26" height="9" rx="3" fill="#e5484d"/></g>${cut?`<path d="M${x-2} 70L${x+24} 8" stroke="#e5383b" stroke-width="4" stroke-linecap="round"/>`:''}`}
