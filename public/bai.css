@@ -39,3 +39,4 @@
 .tv .bh-bai{--bhs:300px;display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,1fr);gap:0 34px;align-items:center;align-content:center;min-height:430px}.tv .bh-bai h3{grid-column:1/-1;font-size:34px;align-self:start}.tv .bh-bai .bh-o{grid-row:2/5;min-height:310px}.tv .bh-bai>:is(.bh-cap,.bh-ch,.bh-row){grid-column:2}.tv .bh-bai .bh-cap{font-size:29px}.tv .bh-ch button{min-height:92px;font-size:42px}.tv .bh-ch.chu button{min-height:70px;font-size:29px}.tv .bh-tap{min-height:300px}
 .tv .qcard .choices[class*=bh-c] button{font-size:32px;padding:26px 12px}
 @media(max-width:380px){.bh-dy>span{min-width:36px;padding:0 4px;font-size:20px}.bh-dy>em{min-width:24px;padding:0 2px;font-size:14px}}
+.bh-v{overflow:visible}
