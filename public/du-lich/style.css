@@ -67,3 +67,4 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 .op .qs{font-size:17px;padding:6px 4px}
 .ly{position:absolute;inset:0;overflow:hidden}
 .pn{grid-auto-rows:max-content}.hd p{text-wrap:balance}
+.op.t button.m{font-size:20px}

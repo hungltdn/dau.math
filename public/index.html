@@ -2443,7 +2443,7 @@ const FAM=(()=>{
       store.set('dd-fam','');store.set('dd-famoff',1);toast(a==='wipe'?'Đã xóa dữ liệu trên mạng':'Đã ngừng lưu trên máy này');setTimeout(()=>location.reload(),900)}},true);
   document.addEventListener('submit',async e=>{if(e.target.id!=='famF')return;e.preventDefault();e.stopPropagation();const i=$('#famI'),m=$('#famM'),b=e.target.querySelector('button');i.blur();b.disabled=true;m.textContent='Đang tìm…';const err=await join(i.value);b.disabled=false;if(err){m.textContent=err;sfx('no');return}sfx('win');closeModal();renderWho();toast(PRO.isNew?'Con là ai? Chọn tên con nhé':'Đã vào gia đình. Chào '+PRO.name()+'!')},true);
   document.addEventListener('input',e=>{if(e.target.id!=='famI')return;const i=e.target,v=norm(i.value).slice(0,12);i.value=pretty(v)});
-  const h=/[#&]gd=([A-Za-z0-9-]+)/.exec(location.hash);if(h){history.replaceState(null,'',location.pathname);const c=norm(h[1]);if(CODE.test(c)&&c!==code)setTimeout(()=>joinSheet(c,code?'Máy này đang dùng mã khác. Bấm Vào để đổi.':'Bấm Vào để lấy tiến độ của bé về máy này.'),900)}
+  const h=/[#&]gd=([A-Za-z0-9-]+)/.exec(location.hash);if(h){window.__ddJoin=1;history.replaceState(null,'',location.pathname);const c=norm(h[1]);if(CODE.test(c)&&c!==code)setTimeout(()=>joinSheet(c,code?'Máy này đang dùng mã khác. Bấm Vào để đổi.':'Bấm Vào để lấy tiến độ của bé về máy này.'),900)}
   /* photos, videos and birthdays travel separately, locked with a key made from the family code */
   let mk=null;const mkey=()=>mk&&mk.c===code?mk.k:(mk={c:code,k:crypto.subtle.digest('SHA-256',new TextEncoder().encode('hat-dau-media:'+code)).then(h=>crypto.subtle.importKey('raw',h,'AES-GCM',false,['encrypt','decrypt']))}).k;
   const mreq=(m,id,q,body)=>{const[s,k]=id.split('.'),c=new AbortController(),t=setTimeout(()=>c.abort(),180000);return fetch(`/api/family/media?s=${s}&k=${k}${q}`,{method:m,signal:c.signal,cache:'no-store',headers:{'x-family':code},body}).finally(()=>clearTimeout(t))};
@@ -2605,7 +2605,7 @@ if(window.ddTravel)ddTravel.init({name:()=>PRO.name(),isNew:()=>PRO.isNew,setNam
   opened(){stopAll();document.activeElement&&document.activeElement.blur&&document.activeElement.blur();try{$('#introV').pause()}catch(e){}},closed(){try{const v=$('#introV');v&&!v.hidden&&v.play().catch(()=>{})}catch(e){}renderWho();setTimeout(m3Load,300)},
   age(){ddAge.open({mode:'change',after:()=>{const w=ddAge.world();w&&w.start&&w.start()}})},save(){kidSheet(PRO.active)}});
 /* a student of that age goes straight there; where several children share the device, the welcome screen asks who plays */
-const travelBoot=()=>{const w=window.ddTravel&&window.ddAge&&ddAge.world();if(w&&w.id==='11-14'&&$('#intro')&&(ddTravel.wasOpen||hereKids().length<2&&!/[#&]gd=/.test(location.hash)&&!$('#modal').classList.contains('open')))w.start()};
+const travelBoot=()=>{const w=window.ddTravel&&window.ddAge&&ddAge.world();if(w&&w.id==='11-14'&&$('#intro')&&(ddTravel.wasOpen||hereKids().length<2&&!window.__ddJoin&&!$('#modal').classList.contains('open')))w.start()};
 function renderWho(){const w=$('#who');if(!w)return;const L=hereKids();
   const chips=`<div class="who-k" role="group" aria-label="Ai chơi hôm nay?">${L.map(p=>`<button type="button" data-who="${escH(p.s)}" aria-pressed="${p.s===PRO.active}"><img src="${escH(avOf(p))}" alt=""><span>${escH(p.n)}</span></button>`).join('')}</div>`;
   w.innerHTML=PRO.isNew?(L.length?`<p class="who-q">Con là ai?</p>${chips}`:`<form class="who-f" id="whoF"><input id="whoIn" maxlength="24" placeholder="Con tên gì?" autocomplete="off" aria-label="Tên của bé"><button class="btn" type="submit">Lưu</button></form><div class="who-r">${window.ddAge?'<button type="button" class="who-j" id="ageBtn">Đổi tuổi</button>':''}${FAM&&!FAM.on?'<button type="button" class="who-j" data-fam="join">Đã có mã gia đình?</button>':''}</div>`):L.length>1?chips:'';
@@ -2763,7 +2763,7 @@ addEventListener('resize',()=>pillTo($('#tabPill'),$(`#tabbar [data-view="${view
 </script>
 <script>
 (()=>{
-window.__ver='23/12 · 15:25';
+window.__ver='23/12 · 15:45';
 /* a new version takes over by itself at the first calm moment; until then a small button offers it */
 const calm=()=>!document.querySelector('#modal.open,#ov.open,#land,#khoi')&&!(window.ddTravel&&ddTravel.busy)&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');let due=0,gone=0;
 const swapNow=()=>{if(!gone){gone=1;location.reload()}},offer=()=>{if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.type='button';b.textContent='Có bản mới, chạm để mở';b.onclick=swapNow;document.body.appendChild(b)};

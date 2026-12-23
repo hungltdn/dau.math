@@ -4,12 +4,12 @@
    {city, done: {"da-nang/vom": 1}, grade}. du-lich/ writes it, the app's sync carries it to the family's other devices. */
 window.ddTravel=(()=>{
 const CSS=`
-#dlBox{position:fixed;inset:0;z-index:97;background:#0f2d3a;color:#fff;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+#dlBox{position:fixed;inset:0;z-index:97;background:#0f2d3a;color:#fff;font-family:"Be Vietnam Pro",Nunito,system-ui,sans-serif}
 #dlBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;visibility:hidden}
 #dlBox.dl-ok iframe{opacity:1;visibility:visible;transition:opacity .25s}
 .dl-w{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center}
 .dl-w b{font-size:22px;font-weight:700;line-height:1.3}.dl-w p{margin:0 0 8px;max-width:34ch;font-size:16px;font-weight:500;line-height:1.5;color:#c8dbe2}
-.dl-w button{width:min(300px,78vw);min-height:52px;padding:8px 20px;border:0;border-radius:8px;background:#ffb400;color:#221700;font:700 17px/1.3 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.dl-w button{width:min(300px,78vw);min-height:52px;padding:8px 20px;border:0;border-radius:8px;background:#ffb400;color:#221700;font:700 17px/1.3 "Be Vietnam Pro",Nunito,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .dl-w button+button{border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff}
 #dlBox.dl-ok .dl-w{display:none}
 #dlIn{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
