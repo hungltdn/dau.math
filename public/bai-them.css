@@ -64,7 +64,7 @@
 .bt-de{font-size:18px!important}.tv .bt-de{font-size:26px!important}
 /* the words of the question stand between the friend and the note pad, the picture gets the whole width */
 html:not(.tv) .qs:has(.bh-hoi)>.qb{display:contents}html:not(.tv) .qs:has(.bh-hoi) .bh-hoi{grid-column:2;grid-row:1;align-self:center;margin:0!important}html:not(.tv) .qs:has(.bh-hoi) .fig{grid-column:1/-1;grid-row:2;margin:6px 0 10px}html:not(.tv) .qs :is(.bh-rg,.choices[class*=bh-c]){grid-column:1/-1;grid-row:3;margin-top:8px}
-.qs.g:not(:has(.bh-hoi)):has(.fig>[class^=bt-])>.qb,.tv .qs.g:has(.fig>[class^=bt-])>.qb{display:block;grid-column:1/-1;grid-row:2;min-width:0}.qs.g:has(.fig>[class^=bt-]) .fig{width:100%}
+.qs.g:not(:has(.bh-hoi,.bt-de)):has(.fig>[class^=bt-])>.qb,.tv .qs.g:has(.fig>[class^=bt-])>.qb{display:block;grid-column:1/-1;grid-row:2;min-width:0}.qs.g:has(.fig>[class^=bt-]) .fig{width:100%}
 html:not(.tv) .qs.g:has(.bt-de)>.qb,html:not(.tv) .qs.g .fig:has(.bt-de){display:contents}html:not(.tv) .qs.g .bt-de{grid-column:2;grid-row:1;align-self:center;margin:0;font-size:20px!important;font-weight:700}html:not(.tv) .qs.g .fig:has(.bt-de)>:not(.bt-de){grid-column:1/-1;grid-row:2;margin-top:8px}html:not(.tv) .qs.g .fig:has(.bt-de)>.figp:not(.bt-de){grid-row:3}html:not(.tv) .qs.g:has(.bt-de)>.qb>.expr{grid-column:1/-1;grid-row:4;margin:6px 0}
 /* the friend's words float above it, not over the question */
 html:not(.tv) .qs:has(.bh-hoi,.bt-de) .pal .bub{left:0!important;right:auto;top:auto!important;bottom:calc(100% + 2px)!important;width:max-content;max-width:96px;padding:5px 8px;border-radius:14px 14px 14px 5px;font-size:13px;line-height:1.2;white-space:normal;text-align:center;transform-origin:0 100%}
