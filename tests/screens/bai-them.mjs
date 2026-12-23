@@ -57,7 +57,7 @@ async function run(sz) {
         await tap('[data-bh=tiep]'); await p.waitForTimeout(60);
       }
       /* the question, then the question half done */
-      await p.waitForSelector('#qa', { timeout: 3000 }); await p.waitForTimeout(120); await look('cau', k, true);
+      await p.waitForSelector('#qa', { timeout: 3000 }); await p.evaluate(() => document.querySelectorAll('.bub.on').forEach(e => e.classList.remove('on'))); await p.waitForTimeout(120); await look('cau', k, true);
       if (await p.$('#bhRg')) {
         let works = 0; for (let j = 0; j < 7; j++) { const x = await p.evaluate(press); if (!x) break; if (x[1]) works++; }
         if (!works) add('no button of the hands-on part does anything', k, sz);
@@ -67,7 +67,8 @@ async function run(sz) {
       for (const [name, s] of [['goi1', '[data-a=hint]'], ['goi2', '[data-bh=them]'], ['goi3', '[data-bh=them]']]) { await tap(s); await p.waitForTimeout(40); await look(name, k, true); }
       await tap('[data-bh=lam]'); if (await p.$('.bh-goi')) add('the hint does not close', k, sz);
       await p.evaluate(() => { for (let i = 0; i < 3 && !__t.P.done; i++) answer(null); }); await p.waitForTimeout(60);
-      /* the friend's words float over the top for two seconds */
+      /* the friend's words float over the top for two seconds: they must not lie on the question */
+      await p.waitForTimeout(250); await look('loi-ban', k, true);
       await p.evaluate(() => document.querySelectorAll('.bub.on').forEach(e => e.classList.remove('on')));
       if (!await p.$('#hintBox .bh-gi')) { add('no solution after three misses', k, sz); continue; }
       const m = await p.evaluate(() => { stopAll(); return ddBai.parts(__t.P.qs[0]).giai.length; });
