@@ -39,6 +39,7 @@ final class Inside {
     private static WebResourceResponse reply(int code, String why, String type, InputStream in) {
         Map<String, String> h = new HashMap<>();
         h.put("Cache-Control", "no-store");
+        h.put("X-Dau-Den", "file");
         boolean words = type.startsWith("text/") || type.endsWith("json") || type.endsWith("manifest+json");
         return new WebResourceResponse(type, words ? "utf-8" : null, code, why, h, in);
     }

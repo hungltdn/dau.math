@@ -50,7 +50,7 @@ jobs:
       - run: OUT=/tmp/shots bash kiem-tra/may-ao.sh
   game:
     needs: build
-    strategy: { fail-fast: false, matrix: { net: [file, site] } }
+    strategy: { fail-fast: false, matrix: { net: [file, site, stand-in] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults: { run: { working-directory: tv-shell } }
@@ -64,7 +64,8 @@ jobs:
         with: { node-version: '22' }
       - uses: actions/download-artifact@v4
         with: { name: dau-den-tivi, path: /tmp/file }
-      - run: ./gradlew --no-daemon assembleDebug -PwebDir=$GITHUB_WORKSPACE/game/public < /dev/null
+      # stand-in: main's own files served as if they were the live site, to try "site first, offline copy after" before or after a deploy
+      - run: ./gradlew --no-daemon assembleDebug -PwebDir=$GITHUB_WORKSPACE/game/public ${{ matrix.net == 'stand-in' && '-PdauUrl=http://localhost:8787/tv/' || '' }} < /dev/null
       - name: TV emulator (for 'file' it can't look up any site)
         run: NODNS=${{ matrix.net == 'file' && '1' || '' }} bash kiem-tra/mo-may-ao.sh
       - name: Play with arrows, OK and Back
@@ -72,16 +73,20 @@ jobs:
           set +e; export PATH=$PATH:$ANDROID_HOME/platform-tools
           adb shell ping -c1 -W3 dau.bunchuyenthanhly.com 2>&1 | head -1
           adb install -r app/build/outputs/apk/debug/app-debug.apk
-          MODE=${{ matrix.net }} node kiem-tra/tro-choi.mjs; r=$?
+          if [ ${{ matrix.net }} = stand-in ]; then
+            nohup python3 kiem-tra/may-chu.py $GITHUB_WORKSPACE/game/public > /tmp/web.log 2>&1 & sleep 1; adb reverse tcp:8787 tcp:8787
+            MODE=site WANT=site node kiem-tra/tro-choi.mjs; r=$?
+          else MODE=${{ matrix.net }} node kiem-tra/tro-choi.mjs; r=$?; fi
           adb logcat -d -s DauTV:I | tail -3
           for u in tv/ sw.js; do curl -s -m 20 -o /tmp/x -w "live /$u %{http_code} " https://dau.bunchuyenthanhly.com/$u; grep -o "hatdau-[0-9a-f]*" /tmp/x | head -1; echo; done
           adb logcat -d | grep -E 'CONSOLE.*(rror|ailed)|FATAL|ANR in|lowmemory|renderer' | cut -c1-260 | sort | uniq -c | tail -20
           adb shell dumpsys meminfo com.bunchuyenthanhly.dautv.thu | grep -E 'TOTAL' ; exit $r
       - name: The same TV, switched off and on, now with no internet
-        if: matrix.net == 'site'
+        if: matrix.net != 'file'
         run: |
+          pkill -f may-chu.py || true
           AGAIN=1 NODNS=1 bash kiem-tra/mo-may-ao.sh
-          MODE=again node kiem-tra/tro-choi.mjs
+          MODE=again WANT=${{ matrix.net == 'stand-in' && 'site' || '' }} node kiem-tra/tro-choi.mjs
       - name: The very file for the TV
         run: |
           set +e; export PATH=$PATH:$ANDROID_HOME/platform-tools; A=com.bunchuyenthanhly.dautv.thu; adb uninstall $A; adb install /tmp/file/dau-den-tivi.apk; adb logcat -c

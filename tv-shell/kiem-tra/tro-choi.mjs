@@ -38,11 +38,12 @@ const saved = () => ev('JSON.stringify(Object.keys(localStorage).sort())');
 const label = async () => JSON.stringify(await at());
 
 const MODE = process.env.MODE || 'file';
-const source = () => ev('fetch("tv.js").then(r=>r.headers.get("cache-control")==="no-store"?"file":"site").catch(()=>"none")');
+const source = () => ev('fetch("tv.js").then(r=>r.headers.get("x-dau-den")==="file"?"file":"site").catch(()=>"none")');
 await T.start();
 if (MODE === 'again') {
   ok('opens after a restart with no internet, no age question', await until(async () => ['intro', 'page'].includes((await at()).top)), await label());
-  console.log('      played from the ' + await source());
+  const from = await source(); console.log('      played from the ' + from);
+  if (process.env.WANT) ok('played from the ' + process.env.WANT, from === process.env.WANT);
   if ((await at()).top === 'intro') await T.key('O', 2500);
   ok('the map is there', await is('page'), await label());
   ok('the child\'s progress is still there', JSON.parse(await saved()).length > 2, await saved());
@@ -52,6 +53,7 @@ ok('opens on the age question', await is('age'), await label());
 console.log('      screen', await ev('innerWidth+"x"+innerHeight+" "+(navigator.userAgent.match(/Chrome\\S+/)||[])[0]+" gl:"+!!document.createElement("canvas").getContext("webgl")'));
 const from = await source(); console.log('      played from the ' + from + ', version ' + await ev('window.__ver||""'));
 if (MODE === 'file') ok('played from the file', from === 'file');
+if (process.env.WANT) ok('played from the ' + process.env.WANT, from === process.env.WANT);
 ok('no file is missing', !(await ev('performance.getEntriesByType("resource").filter(r=>r.responseStatus>=400&&!/sw\\.js/.test(r.name)).map(r=>r.name).join()')));
 if (from === 'file') ok('no offline worker beside the file', await ev('navigator.serviceWorker.getRegistrations().then(r=>r.length===0)'));
 await T.key('O'); ok('OK chooses the age', await is('intro'), await label());
