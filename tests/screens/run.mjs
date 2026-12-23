@@ -3,6 +3,7 @@
 //   node run.mjs --size iphone-11      one size (comma separated for more)
 //   node run.mjs --only "quà"          screens whose name matches
 //   node run.mjs --no-travel           without the world for 11 to 14 (--only "du lịch" --no-questions for only that)
+//   node run.mjs --part 1/4            a quarter of the questions and lessons, to run four at the same time
 //   node run.mjs --shots out           also save a picture of every screen
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +11,7 @@ import { serve, browser, audit, SIZES } from './lib.mjs';
 import { screens, questions, trips, student, seed, allow } from './screens.mjs';
 
 const arg = n => { const i = process.argv.indexOf('--' + n); return i < 0 ? '' : process.argv[i + 1] || ''; };
-const sizes = arg('size') ? arg('size').split(',') : Object.keys(SIZES), only = arg('only') && new RegExp(arg('only'), 'i'), shots = arg('shots');
+const sizes = arg('size') ? arg('size').split(',') : Object.keys(SIZES), only = arg('only') && new RegExp(arg('only'), 'i'), shots = arg('shots'), part = arg('part') && arg('part').split('/').map(Number);
 sizes.forEach(s => { if (!SIZES[s]) { console.error(`No size "${s}". Known: ${Object.keys(SIZES).join(', ')}`); process.exit(2); } });
 const QUESTION_SIZES = ['iphone-se', 'iphone-11', 'ipad-mini', 'iphone-se-ngang', 'ipad-mini-ngang', 'tivi'];
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -52,7 +53,7 @@ async function size(sz) {
   const sd = seed();
   for (const s of L) { await p.evaluate(([r, sd]) => { eval(r); for (const k of ['dd2-gifts', 'dd2-rw', 'dd2-tests', 'ddp-placed']) localStorage.setItem(k, JSON.stringify(sd[k])); }, [RESET, sd]).catch(() => {}); await p.waitForTimeout(450); await one(p, sz, s); }
   if (p) await p.context().close();
-  if (QUESTION_SIZES.includes(sz) && !process.argv.includes('--no-questions')) { p = await page(sz); const Q = pick(questions(await p.evaluate('Object.keys(__t.G)'))); for (const q of Q) await one(p, sz, q); await p.context().close(); }
+  if (QUESTION_SIZES.includes(sz) && !process.argv.includes('--no-questions')) { p = await page(sz); const Q = pick(questions(await p.evaluate('Object.keys(__t.G)'), await p.evaluate(`Object.values(ddBai.ds().reduce((o,k)=>{const d=ddBai.get(k);if(d.day&&!o[d.ho])o[d.ho]=[k,d.day(d.vd?d.vd():null).length];return o},{}))`))).filter((_, i) => !part || i % part[1] === part[0] - 1); /* away from the map, so that nothing is painted behind the questions */ await p.evaluate(`go('quest',true)`); for (const q of Q) { await p.evaluate(`closeModal();window.__t.P=null`); await one(p, sz, q); } await p.context().close(); }
   const R = process.argv.includes('--no-travel') || sz === 'tivi' ? [] : pick(trips()); if (R.length) { p = await page(sz, { travel: true, intro: true }); for (const t of R) await one(p, sz, t); await p.context().close(); }
 }
 const queue = [...sizes], n = Math.min(+arg('jobs') || 4, queue.length);
