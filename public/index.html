@@ -1616,7 +1616,7 @@ function learnOpen(){const f=$('#learn');if(!f.getAttribute('src'))f.src='hoc-to
 let warmed=false;
 function warm(){if(warmed)return;warmed=true;const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:4000}):f=>setTimeout(f,600);
   idle(()=>{const f=$('#learn');if(!f.getAttribute('src')){f.dataset.early='1';f.addEventListener('load',()=>{f.dataset.ok='1'},{once:true});f.src='hoc-toan.html#embed'}
-    idle(()=>{if(M3&&!m3Off&&!G3&&!g3Off)try{g3New();G3.prep(g3Beans())}catch(e){}})})}
+    idle(()=>{if(M3&&!m3Off&&vuonOK&&!G3&&!g3Off)try{g3New();G3.prep(g3Beans())}catch(e){}})})}
 
 /* map */
 function seeded(s){return()=>{s=(s*1103515245+12345)>>>0;return s/4294967296}}
@@ -1814,8 +1814,10 @@ function m3Fail(){m3Off=true;if(M3){M3.stop();M3.canvas.remove()}const m=$('#map
 function m3Load(){if(m3Off||M3||window.__m3)return;window.__m3=1;
   try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl'))){m3Off=true;return}}catch(e){m3Off=true;return}
   const js=(s,f)=>{const e=document.createElement('script');e.src=s;e.onload=f;e.onerror=()=>{m3Off=true};document.head.appendChild(e)};
-  js('g3d.min.js',()=>{try{M3=makeMap3D({reduce,act:(o,t)=>G3&&G3.act(o,t),paused:()=>document.hidden||$('#ov').classList.contains('open')||$('#modal').classList.contains('open')||!!$('#intro:not(.out)')||dancing||ddLand.isOpen||ddKhoi.isOpen});M3.lost(m3Fail);ddKhoi.theme(M3.kit);M3.theme(curTh);m3Mount();g3Mount()}catch(e){m3Fail()}})}
-let G3=null,g3Off=false;
+  js('g3d.min.js',()=>{try{M3=makeMap3D({reduce,act:(o,t)=>G3&&G3.act(o,t),paused:()=>document.hidden||$('#ov').classList.contains('open')||$('#modal').classList.contains('open')||!!$('#intro:not(.out)')||dancing||ddLand.isOpen||ddKhoi.isOpen});M3.lost(m3Fail);ddKhoi.theme(M3.kit);M3.theme(curTh);m3Mount();
+    /* the garden's nature kit comes after the map; without it the old garden opens */
+    let on=0;const go=()=>{if(on++)return;vuonOK=true;if(view==='garden')renderView()};const kit=(s,f)=>{const e=document.createElement('script');e.src=s;e.onload=f;e.onerror=go;document.head.appendChild(e)};setTimeout(go,9000);kit('tn.js',()=>kit('vuon.js',()=>TN.ready.then(go,go)))}catch(e){m3Fail()}})}
+let G3=null,g3Off=false,vuonOK=false;
 function g3Beans(){const l=ST.chars.map(id=>CH.find(c=>c.id===id)).filter(Boolean),b=buddyC();return l.some(c=>c.id===b.id)?l:[b,...l]}
 /* shop pictures move too: only the ones on screen are drawn */
 let shopRaf=0;
@@ -1839,7 +1841,7 @@ function khoiOpen(b,mode){if(ddKhoi.isOpen||ddLand.isOpen)return;sfx('pop');cons
     fail(){toast('Chưa mở được Làng Khối. Bố mẹ kiểm tra mạng rồi thử lại nhé.');sfx('no')},closed(){stopAll()}})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kh]');if(!b)return;e.stopPropagation();ctx();khoiOpen(b,b.dataset.kh)},true);
 
-function g3Mount(){if(view!=='garden'||g3Off||!M3||!window.makeGarden3D)return;try{
+function g3Mount(){if(view!=='garden'||g3Off||!M3||!vuonOK)return;try{
   if(!G3)g3New();
   shopStart();
   const sc=$('#scene');sizeGar();clearInterval(wander);const gxb=$('#gx');G3.mount(sc,{garden:()=>ST.garden,chars:g3Beans,

@@ -38,8 +38,8 @@ function spray(n,L,W,h,kind,o={}){const T=[];const m=o.twigs||9;
         leaf(x,y,LL,W*rr(.8,1.12),an,h+rr(-9,9),d,kind)}})}}
 /* a few leaves over the knot in the middle, so no spray shows its centre */
 const middle=(n,L,W,h,kind)=>{for(let i=0;i<n;i++){const a=rr(0,TAU),q=rr(10,95);leaf(512+Math.cos(a)*q-Math.cos(a+2)*L*.4,512+Math.sin(a)*q-Math.sin(a+2)*L*.4,L*rr(.8,1.1),W,a+2+rr(-.5,.5),h+rr(-9,9),rr(.45,1),kind)}};
-cell(0,()=>{spray(8,118,70,95,'oval',{twigs:10});middle(26,118,70,95,'oval')});
-cell(1,()=>{spray(8,104,56,90,'drop',{twigs:11});middle(26,104,56,90,'drop')});
+cell(0,()=>{spray(10,92,52,101,'oval',{twigs:12});middle(34,92,52,101,'oval')});
+cell(1,()=>{spray(11,82,42,96,'drop',{twigs:13});middle(34,82,42,96,'drop')});
 cell(2,()=>{spray(6,215,50,97,'lance',{twigs:9,droop:.45,r:.92});middle(14,190,48,97,'lance')});
 /* bamboo: fans of thin blades hanging from thin canes */
 cell(3,()=>{for(let p=0;p<4;p++)for(let i=0;i<13;i++){const a=rr(0,TAU),r=rr(20,300),x=512+Math.cos(a)*r,y=470+Math.sin(a)*r*.9;twig(512,512,(512+x)/2,(512+y)/2-30,x,y,5-p*.7,'#7d8a3e');

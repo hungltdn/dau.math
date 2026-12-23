@@ -1,10 +1,11 @@
 /* Nature kit for the 3D worlds (garden now, map later): one sun, painted leaves, ground, water, sky, trees and things made of real materials.
-   Pictures: tn-la.webp (leaf sheet, 4 x 4 cells) and tn-dat.webp (grey ground sheet, 4 x 2 seamless cells), both painted by tools/thien-nhien.
+   Pictures: tn-la.webp (leaf sheet, 4 x 4 cells) and tn-dat.webp (grey ground sheet, 4 x 2 seamless cells), painted by tools/thien-nhien;
+   tn-co.webp is the meadow tile of the journey map (cap 1 map and garden share one lawn).
    Works with the three.js r128 inside g3d.min.js (window.THREE, only some classes are there). Everything here is our own drawing and code. */
 (()=>{'use strict';
 const TN=window.TN={},base=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
-const pic=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=base+n});
-let imgs=null;TN.ready=Promise.all([pic('tn-la.webp'),pic('tn-dat.webp')]).then(a=>{imgs=a});
+const pic=n=>fetch(base+n).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(b);i.onload=()=>{ok(i);URL.revokeObjectURL(u)};i.onerror=no;i.src=u}));
+let imgs=null;TN.ready=Promise.all([pic('tn-la.webp'),pic('tn-dat.webp'),pic('tn-co.webp')]).then(a=>{imgs=a;TN.ok=1});
 /* 'nhe' = lighter drawing for weak devices and the television */
 TN.level=()=>window.TN_LEVEL||(/DauDenTV|Android TV|BRAVIA|MiTV|AFT/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<3)||(navigator.hardwareConcurrency||4)<4?'nhe':'cao');
 
@@ -15,13 +16,13 @@ const half=(()=>{const f=new Float32Array(1),i=new Int32Array(f.buffer);return v
 TN.map=(n,fn)=>{const d=new Uint16Array(n*n*4);for(let j=0,k=0;j<n;j++)for(let i=0;i<n;i++)for(const v of fn(i,j))d[k++]=half(v);return dataTex(d,n,n,1016,false)};
 
 /* ---------- light and shared shader text ---------- */
-const DAY={sun:[-.68,.66,.14],sunC:['#ffe6c4',3.0],sky:['#a6c8ee',.95],gnd:['#93a060',.42],top:'#3f8cd4',mid:'#9accf0',haze:'#d8e8ee',night:0},
+const DAY={sun:[-.68,.66,.14],sunC:['#ffe9cc',3.25],sky:['#a6c8ee',.90],gnd:['#8a9a5c',.34],top:'#3f8cd4',mid:'#9accf0',haze:'#cfe2f0',night:0},
  NIGHT={sun:[-.5,.75,-.42],sunC:['#a9c0ff',.95],sky:['#7c90d8',.62],gnd:['#4a5a78',.3],top:'#141c4e',mid:'#3a4c96',haze:'#6d80bd',night:1};
 const COMMON=`
 #define FOOT(u) (1.-smoothstep(.5,2.2,max(length(dFdx(u)),length(dFdy(u)))*512.))
-#define TNSAT(c) (max(mix(vec3(dot(c,vec3(.25,.65,.10))),c,1.06),0.))
+#define TNSAT(c) (max(mix(vec3(dot(c,vec3(.25,.65,.10))),c,1.0),0.))
 #include <packing>
-uniform vec3 uSun,uSunC,uSky,uGnd,uTop,uMid,uHaze;uniform sampler2D uSh,uG1,uG2;uniform mat4 uShM;uniform float uT,uNight,uFog,uShN,uSnow;uniform vec3 uPetal;
+uniform vec3 uSun,uSunC,uSky,uGnd,uTop,uMid,uHaze;uniform sampler2D uSh,uG1,uG2;uniform mat4 uShM;uniform float uT,uNight,uFog,uShN,uSnow;uniform vec3 uPetal;uniform vec4 uBal[3];
 float shTap(vec2 u,float z){return step(z,unpackRGBAToDepth(texture2D(uSh,u)))+0.;}
 float shade(vec3 w){vec4 c=uShM*vec4(w,1.);vec2 u=c.xy;if(c.z>=1.||u.x<.002||u.y<.002||u.x>.998||u.y>.998)return 1.;
  vec2 q=u*uShN-.5,f=fract(q),b=(floor(q)+.5)/uShN;float s=1./uShN;
@@ -32,9 +33,9 @@ float shade(vec3 w){vec4 c=uShM*vec4(w,1.);vec2 u=c.xy;if(c.z>=1.||u.x<.002||u.y
  return mix(mix(shTap(b,c.z),shTap(b+vec2(s,0.),c.z),f.x),mix(shTap(b+vec2(0.,s),c.z),shTap(b+vec2(s),c.z),f.x),f.y);
  #endif
 }
-float cloudSh(vec2 p){return mix(1.,.72,smoothstep(.52,.75,texture2D(uG2,p/2300.+uT*vec2(.0016,.0007)).r))*1.;}
+float cloudSh(vec2 p){return mix(1.,.72,smoothstep(.52,.75,texture2D(uG2,p/2300.+uT*vec2(.0016,.0007)).r))*(1.-uBal[0].w*smoothstep(uBal[0].z,uBal[0].z*.55,distance(p,uBal[0].xy)))*(1.-uBal[1].w*smoothstep(uBal[1].z,uBal[1].z*.55,distance(p,uBal[1].xy)))*(1.-uBal[2].w*smoothstep(uBal[2].z,uBal[2].z*.55,distance(p,uBal[2].xy)));}
 vec3 skyCol(vec3 d){float h=max(d.y,0.);vec3 c=mix(uHaze,uMid,smoothstep(0.,.2,h));c=mix(c,uTop,smoothstep(.1,.75,h));float s=max(dot(d,uSun),0.);return c+uSunC*(.05*pow(s,8.)+.10*pow(s,64.));}
-vec3 airy(vec3 c,vec3 w){vec3 e=w-cameraPosition;float l=length(e);float f=1.-exp(-pow(max(l-650.,0.)*uFog,1.35));f*=mix(1.,.55,smoothstep(0.,300.,w.y));return mix(c,skyCol(normalize(vec3(e.x,abs(e.y)*.15,e.z))),f);}
+vec3 airy(vec3 c,vec3 w){vec3 e=w-cameraPosition;float l=length(e);float f=1.-exp(-pow(max(l-980.,0.)*uFog,1.35));f*=mix(1.,.55,smoothstep(0.,300.,w.y));return mix(c,skyCol(normalize(vec3(e.x,abs(e.y)*.15,e.z))),f);}
 vec3 amb(vec3 n){return mix(uGnd,uSky,n.y*.5+.5);}
 vec3 bump(vec3 n,vec3 p,float h){vec3 dx=dFdx(p),dy=dFdy(p);vec3 r1=cross(dy,n),r2=cross(n,dx);float d=dot(dx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}
 `,END=`
@@ -49,8 +50,8 @@ function mat(o){const m=new T.ShaderMaterial(Object.assign({uniforms:Object.assi
 TN.init=function(three){if(made)return TN;made=true;T=TN.T=three;const lv=TN.level();TN.light=lv==='nhe';
   const la=new T.Texture(imgs[0]);la.magFilter=1006;la.minFilter=1008;la.generateMipmaps=true;la.anisotropy=TN.light?1:4;la.flipY=false;la.needsUpdate=true;
   const c=document.createElement('canvas');c.width=2048;c.height=1024;const x=c.getContext('2d');x.drawImage(imgs[1],0,0);const g=[0,1].map(r=>{const cs=[0,1,2,3].map(i=>x.getImageData(i*512,r*512,512,512).data),d=new Uint8Array(512*512*4);for(let k=0;k<512*512*4;k++)d[k]=cs[k&3][k&~3];const t=dataTex(d,512,512,1009,true);t.anisotropy=TN.light?1:4;return t});
-  const wv=x.getImageData(0,512,512,512).data,wd=new Uint8Array(512*512*4),wh=(i,j)=>wv[((j&511)*512+(i&511))*4];for(let j=0,k=0;j<512;j++)for(let i=0;i<512;i++,k+=4){const s=q=>Math.max(0,Math.min(255,128+q*6));wd[k]=wh(i,j);wd[k+1]=s(wh(i+1,j)-wh(i-1,j));wd[k+2]=s(wh(i,j+1)-wh(i,j-1));wd[k+3]=255}const wt=dataTex(wd,512,512,1009,true);wt.anisotropy=TN.light?1:4;
-  U=TN.U={uWv:{value:wt},uSun:{value:V(0,1,0)},uSunC:{value:lin('#fff')},uSky:{value:lin('#fff')},uGnd:{value:lin('#fff')},uTop:{value:lin('#fff')},uMid:{value:lin('#fff')},uHaze:{value:lin('#fff')},uPetal:{value:lin('#fff')},uSh:{value:null},uShM:{value:new T.Matrix4()},uShN:{value:2048},uT:{value:0},uNight:{value:0},uFog:{value:1/1900},uSnow:{value:0},uLa:{value:la},uG1:{value:g[0]},uG2:{value:g[1]}};
+  const co=new T.Texture(imgs[2]);co.wrapS=co.wrapT=1000;co.magFilter=1006;co.minFilter=1008;co.anisotropy=TN.light?2:8;co.flipY=false;co.needsUpdate=true;const wv=x.getImageData(0,512,512,512).data,wd=new Uint8Array(512*512*4),wh=(i,j)=>wv[((j&511)*512+(i&511))*4];for(let j=0,k=0;j<512;j++)for(let i=0;i<512;i++,k+=4){const s=q=>Math.max(0,Math.min(255,128+q*6));wd[k]=wh(i,j);wd[k+1]=s(wh(i+1,j)-wh(i-1,j));wd[k+2]=s(wh(i,j+1)-wh(i,j-1));wd[k+3]=255}const wt=dataTex(wd,512,512,1009,true);wt.anisotropy=TN.light?1:4;
+  U=TN.U={uCo:{value:co},uWv:{value:wt},uSun:{value:V(0,1,0)},uSunC:{value:lin('#fff')},uSky:{value:lin('#fff')},uGnd:{value:lin('#fff')},uTop:{value:lin('#fff')},uMid:{value:lin('#fff')},uHaze:{value:lin('#fff')},uPetal:{value:lin('#fff')},uSh:{value:null},uShM:{value:new T.Matrix4()},uShN:{value:2048},uT:{value:0},uBal:{value:[0,1,2].map(()=>new T.Vector4(0,0,1,0))},uNight:{value:0},uFog:{value:1/1900},uSnow:{value:0},uLa:{value:la},uG1:{value:g[0]},uG2:{value:g[1]}};
   const soft=TN.light?{}:{SOFT:1};
   /* leaves: cards from the leaf sheet, lit as one round crown */
   const leafV=(depth)=>`attribute vec3 aux;varying vec2 vU;varying vec3 vN,vW,vX,vC;uniform float uT;${WIND}
@@ -65,13 +66,16 @@ TN.init=function(three){if(made)return TN;made=true;T=TN.T=three;const lv=TN.lev
   M.leaf=mat({side:2,a2c:1,d:{},v:leafV(0),f:`varying vec2 vU;varying vec3 vN,vW,vX,vC;uniform sampler2D uLa;${COMMON}
   void main(){vec4 t=texture2D(uLa,vU);vec2 s=vU*2048.;float l=max(0.,.5*log2(max(dot(dFdx(s),dFdx(s)),dot(dFdy(s),dFdy(s)))));float a=t.a*(1.+l*.22);a=(a-.5)/max(fwidth(a),.0001)+.5;if(a<.25)discard;
   vec3 c=pow(t.rgb,vec3(2.2));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float white=1.-smoothstep(.12,.3,(mx-mn)/max(mx,.001));
-  c=mix(c*mix(vec3(1.),vC,step(vX.z,1.5)),c*vC*1.15,white);c=mix(c,c*vec3(1.16,1.04,.72),clamp(vX.z,0.,1.)*(1.-white));c*=mix(vec3(.86,.93,.92),vec3(1.),white);
+  c=mix(c*mix(vec3(1.),vC,step(vX.z,1.5)),c*vC*1.15,white);c=mix(c,c*vec3(1.16,1.04,.72),clamp(vX.z,0.,1.)*(1.-white));c*=mix(vec3(.68,.74,.74),vec3(1.),white);
   vec3 n=normalize(vN),v=normalize(cameraPosition-vW);
-  if(uSnow>0.){float k=texture2D(uG1,vW.xz/34.+vW.y/50.).b;float q=smoothstep(.62,.8,n.y*.75+k*.35+t.g*.12)*uSnow*(1.-white)*vX.x;c=mix(c,vec3(.8,.86,.95),q*.85);}
+  #ifdef SNOW
+  if(uSnow>0.){float k=texture2D(uG2,vW.xz/40.+vW.y/31.).r;float q=smoothstep(.62,.80,k*.55+t.g*.5+vX.x*.14)*smoothstep(.3,.8,vX.x);c=mix(c,vec3(.80,.86,.95),q*.9*uSnow);}
+  #endif
   float nl=dot(n,uSun),sh=mix(.30,1.,shade(vW+uSun*7.+n*4.))*cloudSh(vW.xz);float d=clamp((nl+.3)/1.3,0.,1.);
   float back=pow(clamp(dot(-v,uSun)*.5+.5,0.,1.),3.)*clamp(.6-nl*.6,0.,1.);
-  vec3 o=c*(uSunC*sh*(d*mix(.45,1.,vX.x)+0.)+amb(n)*mix(.28,1.05,vX.x*vX.x));o+=c*vec3(1.15,1.25,.4)*uSunC*sh*(.08+.55*back)*vX.x*(1.-white*.5);
+  vec3 o=c*(uSunC*sh*(d*mix(.45,1.,vX.x)+0.)+amb(n)*mix(.28,1.05,vX.x*vX.x));o+=c*vec3(1.15,1.25,.4)*uSunC*sh*(.06+.42*back)*vX.x*(1.-white*.5);
   gl_FragColor=vec4(airy(o,vW),clamp(a,0.,1.));${END}}`});
+  M.leafS=mat({side:2,a2c:1,d:{SNOW:1},v:M.leaf.vertexShader,f:M.leaf.fragmentShader});
   M.leafD=mat({side:2,v:leafV(1),f:`varying vec2 vU;varying vec3 vN,vW,vX,vC;uniform sampler2D uLa;\n#include <packing>\nvoid main(){if(texture2D(uLa,vU).a<.45)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`});
   /* things made of wood, straw, stone, lime wall, cloth: colour per corner, grain from the ground sheet. aT = [material, light of its own] */
   const propV=`attribute vec3 color;attribute vec2 aT;varying vec2 vU,vT;varying vec3 vN,vW,vC;
@@ -85,10 +89,10 @@ TN.init=function(three){if(made)return TN;made=true;T=TN.T=three;const lv=TN.lev
   vec4 w=modelMatrix*p;vW=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
   M.prop=mat({d:soft,v:propV,f:`varying vec2 vU,vT;varying vec3 vN,vW,vC;${COMMON}
   void main(){vec4 a=texture2D(uG1,vU),b=texture2D(uG2,vU);float m=floor(vT.x+.5),h=.5,k=0.,lo=.8,hi=1.2;
-  if(m<.5){h=b.r*.45+a.b*.55;k=.35;lo=.82;hi=1.14;}else if(m<1.5){h=b.g;k=.7;lo=.62;hi=1.25;}else if(m<2.5){h=b.b;k=.8;lo=.55;hi=1.32;}else if(m<3.5){h=a.a*.45+b.r*.55;k=1.6;lo=.62;hi=1.28;}else if(m<4.5){h=b.a;k=1.1;lo=.66;hi=1.22;}else if(m<5.5){h=a.b;k=.12;lo=.95;hi=1.05;}else if(m<6.5){h=b.r*.6+a.b*.4;k=.22;lo=.86;hi=1.12;}else{h=a.r;k=.7;lo=.72;hi=1.2;}
-  vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vC*mix(lo,hi,h);
+  if(m<.5){h=b.r*.45+a.b*.55;k=.35;lo=.82;hi=1.14;}else if(m<1.5){h=b.g;k=.6;lo=.72;hi=1.18;}else if(m<2.5){h=b.b;k=.8;lo=.68;hi=1.24;}else if(m<3.5){h=a.a*.45+b.r*.55;k=1.6;lo=.62;hi=1.28;}else if(m<4.5){h=b.a;k=1.1;lo=.66;hi=1.22;}else if(m<5.5){h=a.b;k=.12;lo=.95;hi=1.05;}else if(m<6.5){h=b.r*.6+a.b*.4;k=.22;lo=.86;hi=1.12;}else{h=a.r;k=.7;lo=.72;hi=1.2;}
+  vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float pale=smoothstep(.25,.8,dot(vC,vec3(.33)));vec3 c=vC*mix(1.,mix(lo,hi,h),1.-pale*.55);
   float moss=step(2.5,m)*step(m,4.5)*smoothstep(.42,.75,b.r+n.y*.22-.08)*.7;c=mix(c,${hx('#66783a')}*(.6+.8*a.r),moss);
-  if(uSnow>0.&&vT.y<.05){float q=smoothstep(.7,.86,n.y+(b.r-.5)*.5)*uSnow;c=mix(c,vec3(.8,.86,.95),q);}
+  if(uSnow>0.&&vT.y<.05&&(m==2.||m==3.)&&vW.y<170.){float q=smoothstep(.60,.70,n.y*.42+texture2D(uG2,vW.xz/120.).r*.5+(b.r-.5)*.1)*uSnow;c=mix(c,vec3(.8,.86,.95),q);}
   n=bump(n,vW,h*k*.75*FOOT(vU));vec3 v=normalize(cameraPosition-vW);float nl=max(dot(n,uSun),0.),sh=shade(vW+normalize(vN)*1.4+uSun*1.2)*cloudSh(vW.xz);
   vec3 o=c*(uSunC*nl*sh+amb(n));float f=pow(1.-max(dot(n,v),0.),4.);float gl=m>4.5&&m<5.5?1.:.25;vec3 hh=normalize(v+uSun);o+=gl*(uSunC*sh*nl*pow(max(dot(n,hh),0.),48.)*.35+uSky*f*.12);
   o+=vC*vT.y*(1.+uNight*1.6);gl_FragColor=vec4(airy(o,vW),1.);${END}}`});
@@ -154,7 +158,7 @@ const wrap=(leaf,part)=>({leaf:leaf&&!leaf.empty?leaf.geo():null,part:part&&!par
 TN.group=(s,two)=>{const g=new T.Group();if(s.part){const m=new T.Mesh(s.part,two?M.prop2:M.prop);m.castShadow=true;m.customDepthMaterial=M.propD;g.add(m)}if(s.leaf){const m=new T.Mesh(s.leaf,M.leaf);m.castShadow=true;m.customDepthMaterial=M.leafD;g.add(m)}return g};
 TN.mesh=(b,two,cast=true)=>{const m=new T.Mesh(b.geo(),b instanceof Leaves?M.leaf:two?M.prop2:M.prop);m.castShadow=cast;m.customDepthMaterial=b instanceof Leaves?M.leafD:M.propD;return m};
 /* many copies: list of [x, z, size, turn, y]; tint(i) gives a colour for the leaves */
-TN.many=(parent,s,list,y,tint,cast=true)=>{if(!list.length)return;const m4=new T.Matrix4(),q=new T.Quaternion(),up=V(0,1,0),out=[];for(const k of['part','leaf']){if(!s[k])continue;const im=new T.InstancedMesh(s[k],M[k==='part'?'prop':'leaf'],list.length);list.forEach((e,i)=>{const z=e[2]||1;m4.compose(V(e[0],(e[4]===undefined?y(e[0],e[1])-.6:e[4]),e[1]),q.setFromAxisAngle(up,e[3]||0),V(z,z*(e[5]||1),z));im.setMatrixAt(i,m4);if(k==='leaf')im.setColorAt(i,tint?tint(i):TN.vary(i))});im.frustumCulled=false;im.castShadow=cast;im.customDepthMaterial=M[k==='part'?'propD':'leafD'];parent.add(im);out.push(im)}return out};
+TN.many=(parent,s,list,y,tint,cast=true)=>{if(!list.length)return;const m4=new T.Matrix4(),q=new T.Quaternion(),up=V(0,1,0),out=[];for(const k of['part','leaf']){if(!s[k])continue;const im=new T.InstancedMesh(s[k],M[k==='part'?'prop':s.snow?'leafS':'leaf'],list.length);list.forEach((e,i)=>{const z=e[2]||1;m4.compose(V(e[0],(e[4]===undefined?y(e[0],e[1])-.6:e[4]),e[1]),q.setFromAxisAngle(up,e[3]||0),V(z,z*(e[5]||1),z));im.setMatrixAt(i,m4);if(k==='leaf')im.setColorAt(i,tint?tint(i):TN.vary(i))});im.frustumCulled=false;im.castShadow=cast;im.customDepthMaterial=M[k==='part'?'propD':'leafD'];parent.add(im);out.push(im)}return out};
 TN.vary=i=>{const a=Math.sin(i*12.9898)*43758.5453%1,b=Math.sin(i*78.233)*12543.123%1;return new T.Color(1+a*.16+b*.05,1+a*.1,1-a*.12+b*.06)};
 
 /* ---------- plants ---------- */
@@ -175,7 +179,7 @@ const K=TN.kinds={
   fir:()=>once('fir',()=>{const r=rnd(8),L=new Leaves(),P=new Parts();P.tube([[0,-1.5,0],[0,20,0],[.4,40,0],[0,63,0]],t=>3.6*(1-t)+.3+2*Math.pow(1-t,10),'#6d5440',4,8,{v:1.6});const lv=15;for(let i=0;i<lv;i++){const t=i/(lv-1),y=8+t*51,R=23*Math.pow(1-t,.86)+2.4,n=Math.round(9-t*4.5);for(let k=0;k<n;k++){const a=k/n*6.283+i*1.1+r()*.3,Rr=R*(.88+r()*.2),c=Math.cos(a),s=Math.sin(a),dr=.34-t*.75+r()*.08,W=Rr*.86,ao=.42+t*.3,warm=.05+r()*.12,tip=[c*Rr,y-dr*Rr,s*Rr],mid=[c*Rr*.5,y-dr*Rr*.2,s*Rr*.5],N=(o)=>V(c*.75-s*o,.75,s*.75+c*o).normalize().toArray(),uv=cellUV(4),mu=(uv[0][0]+uv[1][0])/2,sw=.4+t*.4;
       const e=(p,o,d)=>[p[0]-s*W*.5*o,p[1]-d,p[2]+c*W*.5*o];/* bough: two bent halves with drooping sides */
       const A=[0,y+.6,0],cv=(uv[0][1]+uv[2][1])/2;for(const o of[-1,1]){const v=o>0?uv[0][1]:uv[2][1];L.quad([A,mid,e(mid,o,W*.1),e(A,o,W*.1)],[N(0),N(0),N(o*.6),N(o*.6)],[[uv[0][0],cv],[mu,cv],[mu,v],[uv[0][0],v]],[[ao*.35,0,warm],[ao+.2,sw*.4,warm],[ao+.15,sw*.4,warm],[ao*.35,0,warm]]);L.quad([mid,tip,e(tip,o,W*.14),e(mid,o,W*.1)],[N(0),N(0),N(o*.6),N(o*.6)],[[mu,cv],[uv[1][0],cv],[uv[1][0],v],[mu,v]],[[ao+.2,sw*.4,warm],[Math.min(1,ao+.5),sw,warm+.15],[Math.min(1,ao+.42),sw,warm+.1],[ao+.15,sw*.4,warm]])}}}
-    for(let k=0;k<3;k++)L.card([0,60,0],[Math.cos(k*1.05),0,Math.sin(k*1.05)],1.5708,17,9,4,[Math.cos(k),.7,Math.sin(k)],[1,.6,.2]);return wrap(L,P)}),
+    for(let k=0;k<3;k++)L.card([0,60,0],[Math.cos(k*1.05),0,Math.sin(k*1.05)],1.5708,17,9,4,[Math.cos(k),.7,Math.sin(k)],[1,.6,.2]);return Object.assign(wrap(L,P),{snow:1})}),
   /* Christmas dress for a fir: small lights, balls, star */
   dress:()=>once('dress',()=>{const P=new Parts(),C=['#e0333a','#f4c33a','#3a8fe0','#e96fa6','#f3f0e6'];for(let i=0;i<34;i++){const t=(i+.5)/34,y=13+t*45,R=23*Math.pow(1-(y-8)/51,.86)+1.6,a=i*2.4;i%2?P.ball(Math.cos(a)*R,y-R*(.3-.7*(y-8)/51),Math.sin(a)*R,1.7,1.7,1.7,C[i%5],5,[0,0,0],{w:10,h:7}):P.ball(Math.cos(a)*R,y-R*(.28-.7*(y-8)/51),Math.sin(a)*R,.95,.95,.95,'#ffd98a',5,[0,0,0],{glow:2.2,w:6,h:5})}
     const s=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,q=i%2?2.5:5.6;s[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}const g=new T.ExtrudeGeometry(s,{depth:.8,bevelEnabled:true,bevelSize:.7,bevelThickness:.9,bevelSegments:2});g.translate(0,0,-.4);P.add(g,'#f6c445',5,P.at(0,67.5,0),{glow:.55});return wrap(null,P)}),
