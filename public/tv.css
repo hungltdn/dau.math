@@ -139,3 +139,10 @@ html[data-tv=modal]:has(#modal.open .pgt) .tvt{display:none}
 html[data-tv=page]:has(.tb[data-view=garden][aria-selected=true]) .tvb{top:104px;bottom:auto;left:var(--rail);justify-content:center}
 .tv .s3u.sp{pointer-events:none}.tv .s3u.sp>*{pointer-events:auto}
 .tv #land.s3 .sp button{width:max-content;min-width:98px;padding:0 5px}
+/* the map: a strip of its own at the bottom for the daily lesson and the keys, so nothing on the map is ever under them */
+.tv:has(#map) body::after{content:"";position:fixed;z-index:33;left:calc(var(--rail) - 40px);right:0;bottom:0;height:86px;background:#8fd3ff;pointer-events:none}
+.tv:has(#map) body::before{content:"";position:fixed;z-index:33;left:calc(var(--rail) - 40px);right:0;bottom:85px;height:14px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cpath d='M0 14h40v-4c-6 0-8-8-14-8S18 10 12 10 6 2 0 2z' fill='%238fd3ff'/%3E%3C/svg%3E") 0 0/40px 14px repeat-x}
+.tv #view:has(>#map){padding-bottom:98px!important}
+.tv #dayBtn{bottom:5px;min-height:76px;padding:5px 24px 5px 12px;z-index:35}.tv #dayBtn img{width:58px}
+.tv:has(#map) .tvb{bottom:20px}
+.tv #thBtn{bottom:106px}.tv #lvBtn{bottom:194px}.tv #khBtn{bottom:302px}
