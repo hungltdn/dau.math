@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hạt Đậu học toán</title>
 <script src="vo.js"></script>
+<script src="bai.js"></script>
+<script src="bai-them.js"></script>
 <script src="gifts.js"></script>
 <script src="friends.js"></script>
 <script>if(/^#embed/.test(location.hash)){document.documentElement.classList.add("emb");document.documentElement.dataset.theme="light"}</script>
@@ -522,6 +524,7 @@ html.emb .tag{border:0;background:#fff0d9;color:#8a4f1c}html.emb .btn.ghost{bord
 /* a phone held sideways: the friend, the switch and the small carry box shrink with the sum */
 @media (orientation:landscape) and (max-height:500px){.qs .pal,.qs.h .pal{width:clamp(48px,8vw,62px)}html.emb .qcard .vtog button{padding:6px 9px;font-size:12px}.vcol .vc{left:-10px;top:-6px;width:15px;height:15px;font-size:11px;border-width:1.5px}.qs .picq:has(b) .pg,.qs.g .picq:has(b) .pg{width:74px;max-width:none}.qs .picq:has(b) .pg i,.qs.g .picq:has(b) .pg i{width:22px}.qs .picq b{font-size:26px}}
 </style>
+<link rel="stylesheet" href="bai.css"><link rel="stylesheet" href="bai-them.css">
 <script>
 {
 const ME=(()=>{let m=null;try{m=JSON.parse(localStorage.getItem('dd-me'))}catch(e){}return m&&m.n&&m.a?m:{n:'Bé',a:''}})(),hE=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -690,10 +693,7 @@ Object.assign(KL,{xc1:'Xem giờ đúng',xc2:'Xem giờ rưỡi',xc3:'Xem giờ 
 const XK={de:['xc1','xs1','xm1','xp1'],vua:['xc2','xs2','xm2','xp2'],kho:['xc3','xs3','xm3','xp3']};
 /* what the child did each day, and when each skill should come back (1, 2, 4, 8, 16 days) */
 const dayS=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let ansAt=0;
-function learnLog(k,first){const t=dayS(),sk=store.get('ddp-sk',{}),s=sk[k]||(sk[k]={b:0});if(!first)s.b=0;else if(s.l!==t)s.b=Math.min(5,s.b+1);s.l=t;s.d=dayS([0,1,2,4,8,16][s.b]);store.set('ddp-sk',sk);
-  const L=store.get('ddp-log',{}),d=L[t]||(L[t]={q:0,ok:0,s:0,k:{}}),now=Date.now();d.q++;if(first)d.ok++;d.s+=ansAt&&now-ansAt<9e4?Math.round((now-ansAt)/1000):12;ansAt=now;const e=d.k[k]||(d.k[k]=[0,0]);e[0]++;if(!first)e[1]++;
-  const old=dayS(-42);Object.keys(L).forEach(x=>{if(x<old)delete L[x]});store.set('ddp-log',L)}
+
 const LVID=(()=>{try{const x=JSON.parse(localStorage.getItem('ddp-v1'));return x&&/^(de|vua)$/.test(x.lv)?x.lv:'kho'}catch(e){return'kho'}})(),SX=LVID==='kho'?'':'-'+LVID;
 const LVS={
  de:[{t:'Đếm',ex:'Có mấy bạn?',d:[['e1'],['e2'],['e2','e15']]},{t:'Cộng',ex:'3 + 2',d:[['e3'],['e4'],['e10']]},{t:'Trừ',ex:'5 − 2',d:[['e5'],['e6'],['e11']]},{t:'So sánh, liền kề',ex:'7 hay 9',d:[['e7'],['e8'],['e7','e8']]},{t:'Cộng trừ qua 10',ex:'8 + 5',d:[['e12'],['e13'],['e12','e13']]},{t:'Tìm số, lời văn',ex:'3 + ? = 7',d:[['e9'],['e16'],['e9','e16']]},{t:'Tròn chục, đếm cách',ex:'10, 20, 30',d:[['e14'],['e15'],['e14','e15']]},{t:'Quanh bé',ex:'Đồng hồ, hình, tiền',d:[['xs1','xc1'],['xm1','xp1'],['xc1','xs1','xm1','xp1']]}],
@@ -873,58 +873,6 @@ function sayDev(text,cb){
 function stopAll(){seq++;ttsTok++;const V=ddVO();V&&V.stop();try{const T=ddT();T&&T.stop()}catch(e){}clearTimeout(vizTimer);if(hasTTS)try{speechSynthesis.cancel()}catch(e){}}
 function sayQ(q){if(q.say){say(q.say);return}say(q.story?q.story:q.choice?`${q.choice[0]}, hay ${q.choice[1]}. Bên nào lớn hơn, hay hai bên bằng nhau?`:q.expr)}
 const SPK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
-const BUNDLE='<svg class="bd" viewBox="0 0 26 70" aria-hidden="true"><g fill="#f0b24a" stroke="#b8741f"><rect x="1" y="3" width="5" height="65" rx="2"/><rect x="6" y="1" width="5" height="68" rx="2"/><rect x="11" y="3" width="5" height="65" rx="2"/><rect x="16" y="1" width="5" height="68" rx="2"/><rect x="20" y="3" width="5" height="65" rx="2"/></g><rect x="0" y="31" width="26" height="8" rx="2" fill="#e5484d"/></svg>';
-function sticks({B,L,newL=0,xB=0,xL=0,fin=0,label=1}){
-  let h='<div class="sticks">';
-  for(let i=0;i<B;i++)h+=`<span class="it ${i>=B-xB?'x':fin?'keep':''}">${BUNDLE}</span>`;
-  h+='<span class="gap"></span>';
-  for(let i=0;i<L;i++)h+=`<span class="it ${i>=L-xL?'x':i>=L-newL?'new':fin?'keep':''}"><i class="stk"></i></span>`;
-  h+='</div>';
-  if(label)h+=`<div class="cnt"><b>${B-xB}</b> bó chục · <b>${L-xL}</b> que rời</div>`;
-  return h;
-}
-function vizSub(a,b,full){
-  const t=Math.floor(a/10),u=a%10,bt=Math.floor(b/10),bu=b%10;let B=t,L=u;
-  const st=[{html:sticks({B,L}),say:`Đây là ${a} que tính: ${t} bó chục và ${u} que rời.`}];
-  if(u<bu){B=t-1;L=u+10;st.push({html:sticks({B,L,newL:10}),say:`Cần bớt ${bu} que rời mà chỉ có ${u} que. Mình tháo 1 bó ra thành 10 que rời. Bây giờ có ${B} bó và ${L} que rời.`})}
-  if(bu)st.push({html:sticks({B,L,xL:bu,label:0}),say:`Bớt đi ${bu} que rời.`});
-  if(bt)st.push({html:sticks({B,L,xL:bu,xB:bt,label:0}),say:`Bớt đi ${bt} bó chục.`});
-  st.push(full?{html:sticks({B,L,xL:bu,xB:bt,fin:1}),say:`Còn lại ${B-bt} bó và ${L-bu} que rời. Vậy ${a} trừ ${b} bằng ${a-b}.`}:{html:sticks({B,L,xL:bu,xB:bt,fin:1,label:0}),say:'Con đếm xem còn lại bao nhiêu que tính nhé!'});
-  return st;
-}
-const plates=(n,per,on,dim)=>`<div class="plates">${Array.from({length:n},(_,i)=>`<div class="plate ${i<on?'on':dim?'dim':''}">${'<i class="dot"></i>'.repeat(per)}</div>`).join('')}</div>`;
-function vizMul(d,q,full){
-  const st=[{html:plates(q,d,0,false),say:`${d} nhân ${q} là ${q} nhóm, mỗi nhóm ${d}. Mình cùng đếm nhé!`}];
-  for(let k=1;k<=(full?q:q-1);k++)st.push({html:plates(q,d,k,true),say:String(d*k)});
-  st.push(full?{html:plates(q,d,q,false),say:`Vậy ${d} nhân ${q} bằng ${d*q}.`}:{html:plates(q,d,q-1,true),say:'Con đếm tiếp nhóm cuối cùng xem được bao nhiêu nhé!'});
-  return st;
-}
-function vizDiv(n,d,full){
-  const q=n/d,pile=k=>`<div class="pile">${'<i class="dot"></i>'.repeat(n-k*d)}</div>`;
-  const st=[{html:pile(0)+plates(d,0,0,false),say:`Có ${n} cái kẹo, chia đều cho ${d} bạn. Mỗi lượt, mỗi bạn được 1 cái.`}];
-  for(let k=1;k<=q;k++)st.push({html:pile(k)+plates(d,k,0,false),say:full?`Mỗi bạn ${k} cái.`:''});
-  st.push({html:pile(q)+plates(d,q,d,false),say:full?`Hết kẹo rồi. Mỗi bạn được ${q} cái. Vậy ${n} chia ${d} bằng ${q}.`:'Hết kẹo rồi. Con đếm xem mỗi bạn được mấy cái nhé!'});
-  return st;
-}
-function vizFor(q,full){if(q.fig)return null;
-  if(!q.expr)return null;let m;
-  if((m=/^(\d+) − (\d+) = \?$/.exec(q.expr))&&+m[1]<=100)return vizSub(+m[1],+m[2],full);
-  if((m=/^(\d+) × (\d+) = \?$/.exec(q.expr))&&+m[1]<=10&&+m[2]<=10)return vizMul(+m[1],+m[2],full);
-  if((m=/^(\d+) : (\d+) = \?$/.exec(q.expr))&&+m[1]/+m[2]<=10)return vizDiv(+m[1],+m[2],full);
-  return null;
-}
-function playViz(steps){
-  stopAll();const s=seq;let i=0;
-  const show=()=>{if(s!==seq)return;const stg=$('#vizStage'),cap=$('#vizCap');if(!stg)return;stg.innerHTML=steps[i].html;if(steps[i].say)cap.textContent=steps[i].say;
-    say(steps[i].say,()=>{if(s!==seq||i>=steps.length-1)return;vizTimer=setTimeout(()=>{i++;show()},steps[i].say?450:150)})};
-  show();
-}
-function readSteps(list,pre){
-  stopAll();const s=seq,items=pre?[pre,...list]:list,off=pre?1:0;let i=0;
-  const hl=()=>document.querySelectorAll('#hsteps li').forEach((l,j)=>l.classList.toggle('on',j===i-off));
-  const nx=()=>{if(s!==seq)return;if(i>=items.length){i=-99;hl();return}hl();say(items[i],()=>{i++;nx()})};
-  nx();
-}
 
 /* ---------- lesson: phép chia ---------- */
 let L={i:Math.max(0,store.get('dd2-les',0)),act:null,given:0};
@@ -1210,25 +1158,18 @@ function render(){
   else{const s=seq;setTimeout(()=>{if(s===seq)sayQ(q)},350)}
 }
 
-function showHint(q,withAns){
-  const a=q.choice?(q.ans===1?'Hai bên bằng nhau':(q.ans===0?q.choice[0]:q.choice[1])+' lớn hơn'):q.ans+(q.unit?' '+q.unit:'');
-  const v=vizFor(q,withAns);S.hintAns=withAns;
-  $('#hintBox').innerHTML=`<div class="hint">${withAns?`<b>Đáp án: ${a}</b>`:''}${v?`<div class="viz"><div id="vizStage"></div><p id="vizCap"></p><div class="row"><button class="btn ghost" data-a="replay">↻ Xem lại</button></div></div>`:''}<details${v?'':' open'}><summary>Cách giải bằng chữ (cho bố mẹ)</summary><ol id="hsteps">${q.hint.map(h=>`<li>${h}</li>`).join('')}</ol></details>${v?'':'<div class="row"><button class="btn ghost" data-a="readHint">Nghe lại cách giải</button></div>'}</div>`;
-  if(v)playViz(v);else readSteps(q.hint,withAns?`Đáp án là ${a}.`:'');
-}
-
 function afterAnswer(ok,restore){$('#qa')?.classList.add('lk');
   const q=S.qs[S.i],fb=$('#fb');
   fb.className='fb '+(ok?'ok':'no');
   fb.textContent=ok?pick(['Đúng rồi! ★','Giỏi quá! ★','Chính xác! ★','Tuyệt vời! ★']):'Mình cùng xem lại nhé.';
-  if(!ok)showHint(q,true);
+  if(!ok){const h=$('#hintBox');ddBai.giai(q,h);h.after($('#row'))}
   if(q.choice)document.querySelectorAll('.choices button').forEach(b=>{b.disabled=true;if(+b.dataset.c===q.ans)b.classList.add('right')});
   $('#row').innerHTML=`<button class="btn" data-a="next">${S.i===S.qs.length-1?'Xem kết quả':'Câu tiếp ➜'}</button>`;
   if(!restore){face(ok?'happy':'sad');sfx(ok?'ok':'no');if(ok){const w=fb.textContent.replace('★','');setTimeout(()=>say(w),250);const rc=fb.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top,36,.8)}}
 }
 
-function record(q,first){
-  const st=store.get('dd2-stats',{}),s=st[q.k]||(st[q.k]={t:0,w:0});s.t++;if(!first)s.w++;store.set('dd2-stats',st);learnLog(q.k,first);
+function record(q,kq,v){
+  const first=kq==='1';ddBai.ghi(q.k,kq,v===undefined?{}:{q,v});
   const bank=bankGet(),key=qkey(q),i=bank.findIndex(b=>b.key===key);
   if(!first){if(i<0){const{again,...clean}=q;bank.unshift({key,q:clean,lv:KLV[q.k],df:S.mode==='normal'?S.df:(bank[i]?.df??0)})}}
   else if(i>=0&&(q.again||S.mode!=='normal'))bank.splice(i,1);
@@ -1237,13 +1178,14 @@ function record(q,first){
 
 function answer(v){
   const q=S.qs[S.i];if(S.done)return;
-  if(S.mode==='test'){const ok=v===q.ans;S.res.push({ok,first:ok,given:v});if(ok){if(window.parent!==window)try{parent.postMessage({dd:'correct'},'*')}catch(e){}}S.done=true;record(q,ok);sfx('tap');const d=document.querySelectorAll('.dots i')[S.i];if(d)d.classList.add('dn');setTimeout(next,280);return}
-  if(v===q.ans){const first=S.tries===0;S.res.push({ok:true,first});S.done=true;record(q,first);stars++;store.set('dd2-stars',stars);if(window.parent!==window)try{parent.postMessage({dd:'correct'},'*')}catch(e){};$('#stars').textContent=stars;const sb=$('#starBox');sb.classList.remove('pop');void sb.offsetWidth;sb.classList.add('pop');markDot();lock();afterAnswer(true)}
-  else if(++S.tries<2){const fb=$('#fb');fb.className='fb no';fb.textContent=pick(['Chưa đúng. Thử lại nhé!','Gần rồi, thử lần nữa!']);S.typed='';const b=$('#box');if(b)b.innerHTML='&nbsp;';if($('.vcol'))vClear();const qa=$('#qa');qa.classList.remove('shake');void qa.offsetWidth;qa.classList.add('shake');face('sad');sfx('no');setTimeout(()=>say('Chưa đúng rồi. Con thử lại nhé!'),300)}
-  else{S.res.push({ok:false});S.done=true;record(q,false);markDot();lock();afterAnswer(false)}
+  if(S.mode==='test'){const ok=v===q.ans;S.res.push({ok,first:ok,given:v});if(ok){if(window.parent!==window)try{parent.postMessage({dd:'correct'},'*')}catch(e){}}S.done=true;record(q,ok?'1':'0',ok?undefined:v);sfx('tap');const d=document.querySelectorAll('.dots i')[S.i];if(d)d.classList.add('dn');setTimeout(next,280);return}
+  if(v===q.ans){const first=S.tries===0&&!(S.h>1);S.res.push({ok:true,first});S.done=true;record(q,first?'1':'g',S.wv);stars++;store.set('dd2-stars',stars);if(window.parent!==window)try{parent.postMessage({dd:'correct'},'*')}catch(e){};$('#stars').textContent=stars;const sb=$('#starBox');sb.classList.remove('pop');void sb.offsetWidth;sb.classList.add('pop');markDot();lock();afterAnswer(true)}
+  else if(++S.tries<3){const m=ddBai.loi(q,v),t=m||'Chưa đúng rồi. Con thử lại nhé!',fb=$('#fb');if(S.tries===1)S.wv=v;fb.className='fb no';fb.textContent=t;S.typed='';const b=$('#box');if(b)b.innerHTML='&nbsp;';if($('.vcol'))vClear();const qa=$('#qa');qa.classList.remove('shake');void qa.offsetWidth;qa.classList.add('shake');face('sad');sfx('no');
+    if(S.tries===2&&(S.h||0)<3)setTimeout(()=>{if(S&&!S.done&&S.qs[S.i]===q&&$('#qa'))ddBai.goi(q,S,$('#qa'))},m?1900:900);if(S.tries<2||m)setTimeout(()=>say(t),300)}
+  else{S.res.push({ok:false});S.done=true;record(q,'0',S.wv);markDot();lock();afterAnswer(false)}
   keepRun();renderWeak();
 }
-function lock(){const p=$('.pad');if(p)p.remove();const h=$('#row');if(h)h.innerHTML=''}
+function lock(){const a=$('#qa');if(a){a.classList.remove('bh-on');a.querySelectorAll('.bh-goi').forEach(e=>e.remove())}const p=$('.pad');if(p)p.remove();const h=$('#row');if(h)h.innerHTML=''}
 function markDot(){const d=document.querySelectorAll('.dots i')[S.i];if(d)d.classList.add(S.res[S.i].ok?'ok':'no')}
 
 function next(){
@@ -1252,7 +1194,7 @@ function next(){
   doNext();
 }
 function doNext(){
-  S.i++;S.tries=0;S.typed='';S.done=false;face('normal');keepRun();
+  S.i++;S.tries=0;S.h=0;S.wv=undefined;S.typed='';S.done=false;face('normal');keepRun();
   if(S.i>=S.qs.length){S.phase='end';store.set('dd2-run'+SX,null);if(S.mode==='test')finishTest();if(S.mode==='normal'){const best=store.get('dd2-best'+SX,{}),k=S.lv+'-'+S.df,sc=S.res.filter(x=>x.first).length;if(!(best[k]>=sc)){best[k]=sc;store.set('dd2-best'+SX,best)}}}
   render();if(S.phase==='end')cardIn();
 }
@@ -1292,7 +1234,7 @@ function renderWeak(){
 }
 
 function type(k){
-  if(!S||S.phase!=='play'||S.done||S.qs[S.i].choice)return;
+  if(!S||S.phase!=='play'||S.done||S.qs[S.i].choice||$('#qa').classList.contains('bh-on'))return;
   sfx('tap');
   const vv=$('.vcol')&&vParse(S.qs[S.i]);
   if(vv){if(k==='go'){if(vFull(S.typed))answer(parseInt(S.typed,10));else buddy('think','Còn ô trống nè!');return}S.typed=vKey(S.typed,k);vFill(S.typed);return}
@@ -1320,7 +1262,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.c!=null)return answer(+t.dataset.c);
   const a=t.dataset.a;
   if(a==='vtog'){const on=t.dataset.v==='1';if(on!==vertOn){vertOn=on;try{localStorage.setItem('dd-vert',on?'1':'0')}catch(e){}sfx('sel');if(S&&S.phase==='play'&&!S.done){S.typed='';render()}}return}
-  if(a==='hint'&&S&&S.qs&&!S.done)showHint(S.qs[S.i],false);
+  if(a==='hint'&&S&&S.qs&&!S.done){const qa=$('#qa');if(qa.querySelector('.bh-goi')){if((S.h||0)>=3)return}else if(S.h)S.h--;ddBai.goi(S.qs[S.i],S,qa)}
   if(a==='next')next();
   if(t.dataset.view){if(t.dataset.view===view)return;view=t.dataset.view;store.set('dd2-view',view);clearInterval(timerId);stopAll();sfx('swish');updateTabs();
     swap(()=>{view==='test'?showIntro():view==='lesson'?startLesson():startRound(pref.lv,pref.df);syncPills(true);const lv=$('#levels');lv.classList.add('anim');setTimeout(()=>lv.classList.remove('anim'),900)},['#game','#levels','#diff']);return}
@@ -1331,8 +1273,6 @@ document.addEventListener('click',e=>{
   if(a==='newTest')showIntro();
   if(a==='gift'&&!S.giftOpen){t.classList.remove('closed');t.classList.add('open');t.disabled=true;sfx('win');const rc=t.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+30,100,1.3);face('happy');S.giftOpen=true;const gs=store.get('dd2-gifts',[]);gs.unshift({d:today(),s:S.score,g:S.gift,name:testName(S.lv,S.df),given:false});store.set('dd2-gifts',gs.slice(0,30));setTimeout(()=>{render();say(`Quà của con là: ${S.gift}. Chúc mừng con!`)},1200)}
   if(a==='readQ')sayQ(S.qs[S.i]);
-  if(a==='replay'){const v=vizFor(S.qs[S.i],S.hintAns);if(v)playViz(v)}
-  if(a==='readHint')readSteps(S.qs[S.i].hint);
   if(t.id==='voiceBtn'){if(!viVoice){$('#voiceNote').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}voiceOn=!voiceOn;store.set('dd2-voice',voiceOn);voiceUI();if(voiceOn)say('Đã bật giọng đọc');else stopAll()}
   if(a==='again'){if(S.mode==='normal')startRound(S.lv,S.df);else if(view==='test')showIntro();else startRound(pref.lv,pref.df)}
   if(a==='harder')startRound(S.lv,S.df+1);
@@ -1356,6 +1296,7 @@ document.addEventListener('input',e=>{const m=/^rw(\d)$/.exec(e.target.id);if(!m
 $('#sfxBtn').setAttribute('aria-pressed',sfxOn);$('#sfxBtn').textContent='Âm báo: '+(sfxOn?'bật':'tắt');
 $('#plan').innerHTML=LV.map((l,i)=>`<div class="pl" style="--c:${l.c}"><i>${i+1}</i><span><b>${l.t}</b> · ${l.ex}</span></div>`).join('');
 
+ddBai.init({G,KL,SHP,say,stop:()=>stopAll(),sfx,ban:i=>{const T=ddFriends.cur();return T.list?T.list[(i||0)%25].svg:`<img src="in-${['green','yellow','purple'][(i||0)%3]}.webp" alt="" style="width:100%">`},clock:clockSVG,notes:notesHTML,shapes:shapesSVG,picHTML,reduce});
 addEventListener('message',e=>{const m=e.data||{};if(m.dd==='stop')stopAll();if(m.dd==='voice'){voiceOn=!!m.on;store.set('dd2-voice',voiceOn);voiceUI();if(!voiceOn)stopAll()}});
 try{document.fonts&&document.fonts.ready.then(()=>syncPills(true))}catch(e){}
 function start(d){if(d&&d.S&&d.S.qs){S=d.S;if(S.mode==='test'&&S.phase==='play')startTimer();render()}else if(view==='test')showIntro();else if(view==='lesson')startLesson();else{const run=store.get('dd2-run'+SX,null);if(run&&Array.isArray(run.qs)&&run.res&&run.res.length<run.qs.length&&LV[run.lv]){S={lv:run.lv,df:run.df,qs:run.qs,i:run.res.length,tries:run.tries||0,typed:'',res:run.res,phase:'play',done:false,mode:run.mode||'normal'};render()}else startRound(pref.lv,pref.df)}}

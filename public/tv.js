@@ -10,6 +10,7 @@ const snd=k=>{try{sfx(k)}catch(e){}},speak=t=>{try{say(t)}catch(e){}};
 /* ---------- words: what a finger does, said for a remote ---------- */
 const WORDS=[
  [/Con chạm vào trứng ba lần để ấp nhé!/,'Con bấm OK ba lần để ấp trứng nhé!'],[/Chạm vào trứng để ấp!/,'Bấm OK để ấp trứng!'],[/Trứng nứt rồi! Chạm nữa đi!/,'Trứng nứt rồi! Bấm OK nữa đi!'],[/Chạm để đóng/,'Bấm OK để đóng'],
+ [/Con chạm tay vào từng bạn, đếm to lên nhé!/,'Con chỉ từng bạn và đếm to lên nhé!'],[/[Cc]on chạm vào từng (bạn|đĩa) để/,'Con bấm OK để'],[/Con chạm để/,'Con bấm OK để'],[/Con chạm cho/,'Con bấm OK cho'],
  [/Chạm vào một bạn để nghe bạn nói nhé\./,'Chọn một bạn rồi bấm OK để nghe bạn nói nhé.'],[/Kéo để đi khắp vườn/,'Bấm mũi tên để đi khắp vườn'],[/Chạm vào món quà để đổi/,'Chọn món quà rồi bấm OK để đổi'],
  [/Chạm vào núi để đào\./,'Chọn chỗ đào rồi bấm OK.'],[/Con chạm vào từng ô để xếp cột nhé!/,'Con chọn từng ô rồi bấm OK để xếp cột nhé!'],[/Con chọn khối rồi chạm vào đất để xây nhé!/,'Con chọn khối, bấm mũi tên lên để ra đảo, rồi bấm OK để xây nhé!'],
  [/Kéo một hàng/,'Đặt một hàng'],[/Kéo một tấm/,'Đặt một tấm'],[/Con chạm vào chỗ có nước nhé!/,'Con chọn chỗ có nước nhé!'],[/Con chạm rồi kéo chéo để đặt cả tấm\./,'Con bấm OK, đi chéo ra, rồi bấm OK lần nữa để đặt cả tấm.'],[/Con chạm rồi kéo để đặt cả hàng\./,'Con bấm OK, đi tới cuối hàng, rồi bấm OK lần nữa.'],
@@ -77,7 +78,7 @@ const first=(t,L)=>{const q=s=>{for(const x of s.split('|')){const f=L.find(f=>f
     case'age':return q('.ag-b|.ag-r button|button');
     case'intro':return q('#whoIn')&&!$1('#introGo')?q('#whoIn'):q('#introGo');
     case'modal':return q('.playbtn|.btn.big|[aria-pressed=true]|[aria-selected=true]|.btn:not(.ghost)')||L.find(f=>f.e&&!f.e.matches('.shx,[data-a=closeModal]'));
-    case'play':return q('[data-a=next]|.egg|[data-a=hatch]|.res .btn.big|.res .btn|.ecard .btn|.pad [data-k="5"]|.choices [data-c="0"]');
+    case'play':return q('[data-a=next]|[data-bh=cham]|[data-bh=tiep]|[data-bhc]|[data-bh=lam]|.egg|[data-a=hatch]|.res .btn.big|.res .btn|.ecard .btn|.pad [data-k="5"]|.choices [data-c="0"]');
     case'quit':return q('[data-a=quitNo]');
     case'parent':return q('.pl|.pk-h|button:not([data-a=closeParent]):not([data-pg=""]):not([data-a^=reset])|[data-pg=""]');
     case'land':{const e=q('.wm-e button');if(e)return e;if(pt.length){if(t.e.classList.contains('s3'))return q('.s3-c button')||pt[0];return pt.length>6?pt[pt.length>>1]:pt[0]}return q('.wm-b .go|.wm-b button|.s3-c button')}
@@ -105,7 +106,7 @@ function settle(force){
   /* it went away: the same button drawn again, else what this screen starts with, else the nearest */
   if(!force&&now()-gone<90)return;if(!gone){gone=now();if(!force)return}
   const L=list(t);if(!L.length){F=null;return}gone=0;
-  if(soon){F=null;return}const s=F&&sig(F),f=s&&L.find(f=>sig(f)===s),pf=first(t,L),go=t.n==='play'&&pf&&pf.e&&pf.e.matches('[data-a=next],.btn');
+  if(soon){F=null;return}const s=F&&sig(F),f=s&&L.find(f=>sig(f)===s),pf=first(t,L),go=t.n==='play'&&pf&&pf.e&&pf.e.matches('[data-a=next],.btn,[data-bh],[data-bhc]');
   set(go?pf:f||(F&&F.p&&lastR?near(L.filter(q=>q.p),{x:lastR.x+lastR.w/2,y:lastR.y+lastR.h/2}):0)||pf||(lastR&&t.n!=='land'&&!soon&&(force||!learnBusy())&&near(L,{x:lastR.x+lastR.w/2,y:lastR.y+lastR.h/2}))||(t.n==='land'||soon||!force&&t.n==='page'&&V()==='learn'&&learnBusy()?null:L[0]));if(t.n==='land'){auto=true;if(!(F&&(F.p||t.e.contains(F.e)&&okEl(F.e))))F=null}help(t)
 }
 let gone=0,wait=0;
@@ -215,7 +216,7 @@ const panStep=()=>{const p=pan;if(!p)return;const c=$1('#scene canvas');if(!c){p
   if(!p.on){p.on=1;p.c=c;p.x=cx;p.y=e.top+8;ev(c,'pointerdown',p.x,p.y)}p.x-=p.vx;p.y-=p.vy;ev(c,'pointermove',p.x,p.y);if(Math.hypot(p.x-cx,p.y-cy)>e.height*2){ev(c,'pointerup',p.x,p.y);p.on=0}};
 
 /* ---------- the parents' card: how to help without giving the answer ---------- */
-const asking=()=>{const P=Pl();return!!(P&&!P.done&&$1('#ov.open #qa'))};
+const asking=()=>{const P=Pl();return!!(P&&!P.done&&$1('#ov.open #qa:not(.bh-on)'))};
 const LANDTIP=[
  ['Mình cần bao nhiêu bông cả thảy? Xe đang có mấy bông rồi?','Tìm bụi lớn trước, rồi tìm bụi nhỏ cho vừa đủ.'],
  ['Suối rộng mấy đốt? Cầu cũ đã che được mấy đốt?','Cho bé đếm từng ô trống trên suối, mỗi ô là một đốt tre.'],
@@ -243,8 +244,8 @@ function mom(user){let t=null;const l=LA();if(l){const z=ddLand._t&&landZ();t=LA
 const learnTip=()=>{try{const d=$1('#learn').contentDocument,e=$1('.expr,.story,.vcol',d);return askTip({expr:(e&&!e.matches('.vcol')?e.textContent:'10 + 10')})}catch(e){return askTip({expr:''})}};
 const landZ=()=>{const n=$1('#land').getAttribute('aria-label');return ddLand.names.indexOf(n)};
 const FAMI='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="13" cy="11" r="6" fill="#ffb45c"/><path d="M3 34c0-9 4-15 10-15s10 6 10 15z" fill="#2f8fe0"/><circle cx="28" cy="18" r="5" fill="#ffb45c"/><path d="M20 34c0-7 3-11 8-11s8 4 8 11z" fill="#ff7a1f"/></svg>';
-/* the second miss shows it without being asked */
-function watchMiss(){let k='',m=0;try{const l=LA();if(l&&!l.classList.contains('s3')){const M=ddLand._t().S._m;m=M.st.miss||0;k='l'+landZ()+M.st.r;if(M.st.ok){card.hidden=true;return}}else if(asking()){const P=Pl();m=P.tries;k='p'+P.k+(P.qs[P.k].expr||P.qs[P.k].story)}else if(!card.hidden&&momK[0]!=='u'&&!(V()==='learn'&&!$1('#ov.open')))card.hidden=true}catch(e){return}
+/* a miss shows it without being asked, until the hint opens */
+function watchMiss(){let k='',m=0;try{const l=LA();if(l&&!l.classList.contains('s3')){const M=ddLand._t().S._m;m=M.st.miss||0;k='l'+landZ()+M.st.r;if(M.st.ok){card.hidden=true;return}}else if(asking()){const P=Pl();m=P.tries;k='p'+P.k+(P.qs[P.k].expr||P.qs[P.k].story)}else if(!card.hidden&&(momK[0]!=='u'||$1('#ov.open .bh-on'))&&!(V()==='learn'&&!$1('#ov.open')))card.hidden=true}catch(e){return}
   if(k&&momK!==k){if(momK)card.hidden=true;momK=k;missed=0}const need=k[0]==='p'||k[0]==='l'&&landZ()===2?1:2;if(k&&m>=need&&!missed){missed=1;mom()}}
 let missed=0;
 

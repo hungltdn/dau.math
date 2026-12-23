@@ -15,6 +15,7 @@ node run.mjs                                   # everything, 10 sizes (about 10 
 node run.mjs --size iphone-11,iphone-15-ngang  # some sizes
 node run.mjs --only "quà"                      # screens whose name matches
 node run.mjs --no-questions                    # skip the 90 kinds of question
+node run.mjs --no-questions & node run.mjs --only "^(câu|bài mới)" --part 1/4   # questions and lessons in parts, side by side
 node run.mjs --shots out                       # also save a picture of every screen (slower)
 ```
 
@@ -23,10 +24,17 @@ Exit code 0 means nothing was found. `COULD NOT CHECK` also counts as a failure.
 
 ## What it covers
 
-Age choice, welcome screen, map and its sheets, every kind of question (flat, in columns, with the worked answer), results, egg, friends,
+Age choice, welcome screen, map and its sheets, every kind of question (flat, in columns, with each step of the hint and the worked answer), every step of the teaching screens, results, egg, friends,
 garden, tasks, dance, scratch pad, the parents' pages, the practice page, the 7 land missions, space, the block village and island.
 Sizes: iPhone SE, 11, 15, Pro Max, iPad mini, iPad Pro upright; iPhone SE, 15, iPad mini, iPad Pro sideways, with notch margins.
 Also a television (`tivi`, 1280 x 720 with the remote layout).
+
+## The lessons themselves
+
+```sh
+node bai.mjs 200     # 200 questions of every kind: hints never show the answer, wrong answers are caught, lessons and speech, the way and the placement
+node giong.mjs w.json  # word groups the recorded voice does not have yet; tools/giong/doc.py records them
+```
 
 ## What it cannot see
 
