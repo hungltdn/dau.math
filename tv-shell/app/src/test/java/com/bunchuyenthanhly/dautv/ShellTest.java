@@ -137,6 +137,15 @@ public class ShellTest {
         assertTrue(page.isEmpty());
     }
 
+    @Test public void thePagesOwnGoodbyeLeavesWithoutASecondQuestion() {
+        loaded();
+        assertTrue(client().shouldOverrideUrlLoading(a.web, to("dautv://nghi", true)));
+        assertFalse(a.panel.isUp());
+        assertFalse("the goodbye is heard first", a.isFinishing());
+        wait(1600);
+        assertTrue(a.isFinishing());
+    }
+
     @Test public void backOnTheQuestionMeansPlayOn() {
         loaded();
         a.askToLeave();

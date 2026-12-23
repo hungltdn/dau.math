@@ -1,4 +1,4 @@
-# Builds the Android TV shell and tries it on a TV emulator. Runs on the tv-shell branch only, holds no keys, publishes nothing.
+# Builds the Android TV app and plays it on a TV emulator. Runs on the tv-shell branch only. Nothing goes to the live app.
 # Google's Android tools come with GitHub's Linux machines. Nothing here accepts a licence: if a tool asks, the job fails.
 name: Vỏ tivi
 on:
@@ -9,6 +9,10 @@ permissions:
 concurrency:
   group: tv-shell
   cancel-in-progress: true
+env:
+  GAME: 071dd4d22839d4c5ac40267af6ea1409d4428988   # the TV version packed into the try-out file (branch tv-remote)
+  ANDROID_AVD_HOME: /tmp/avd
+  IMG: system-images;android-34;android-tv;x86
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -16,44 +20,64 @@ jobs:
     defaults: { run: { working-directory: tv-shell } }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.GAME }}', path: game }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
-      - run: ./gradlew --no-daemon --continue lintDebug testDebugUnitTest assembleDebug assembleRelease < /dev/null
+      # a throwaway key for the try-out file, kept between runs so that a newer try-out file installs over the older one
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: khoa-thu-1 }
+      - run: ./gradlew --no-daemon --continue lintDebug testDebugUnitTest assembleRelease < /dev/null
+      - run: ./gradlew --no-daemon assembleThu -PwebDir=$GITHUB_WORKSPACE/game/public < /dev/null
       - name: What is inside
         run: |
-          B=$(ls -d $ANDROID_HOME/build-tools/35* | tail -1)
-          for f in $(find app/build/outputs/apk -name '*.apk'); do ls -l $f; sha256sum $f; $B/aapt2 dump badging $f | grep -E "^package|sdkVersion|targetSdk|label:|leanback|uses-feature|uses-permission|banner"; done
-          $B/apksigner verify -v --print-certs app/build/outputs/apk/debug/app-debug.apk | head -8
+          B=$(ls -d $ANDROID_HOME/build-tools/35* | tail -1); f=$(ls app/build/outputs/apk/thu/*.apk); mkdir -p /tmp/file; cp $f /tmp/file/dau-den-tivi-ban-thu.apk
+          ls -l $f; sha256sum $f; $B/aapt2 dump badging $f | grep -E "^package|dkVersion|application-label:|leanback|uses-"; unzip -l $f | grep -c assets/web/; unzip -l $f | grep -E "web/(index.html|tv.js|sw.js|vo-)" || true
+          $B/apksigner verify -v --print-certs $f | grep -E "v2|SHA-256" | head -3
       - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: vo-tivi, retention-days: 14, path: "tv-shell/app/build/outputs/apk/**/*.apk\ntv-shell/app/build/reports/**" }
-  tv:
-    strategy: { fail-fast: false, matrix: { api: [34] } }   # older TV images ask for a licence, which is the owner's to accept
+        with: { name: dau-den-tivi-ban-thu, path: /tmp/file, retention-days: 30 }
+  shell:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults: { run: { working-directory: tv-shell } }
-    env: { ANDROID_AVD_HOME: /tmp/avd }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - run: ./gradlew --no-daemon assembleDebug -PdauUrl=http://10.0.2.2:8787/ < /dev/null
-      - name: TV emulator (fails if a licence is asked for)
+      - run: bash kiem-tra/mo-may-ao.sh
+      - run: OUT=/tmp/shots bash kiem-tra/may-ao.sh
+  game:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults: { run: { working-directory: tv-shell } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.GAME }}', path: game }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { name: dau-den-tivi-ban-thu, path: /tmp/file }
+      - run: ./gradlew --no-daemon assembleDebug -PwebDir=$GITHUB_WORKSPACE/game/public < /dev/null
+      - name: TV emulator with no way to look up any site
+        run: NODNS=1 bash kiem-tra/mo-may-ao.sh
+      - name: Play with arrows, OK and Back
         run: |
-          S=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); IMG='system-images;android-${{ matrix.api }};android-tv;x86'
-          $S/sdkmanager 'emulator' "$IMG" < /dev/null | grep -v '%' | tail -15
-          test -d "$ANDROID_HOME/system-images/android-${{ matrix.api }}/android-tv/x86"
-          mkdir -p $ANDROID_AVD_HOME; echo no | $S/avdmanager create avd -n tv -k "$IMG" -d tv_1080p
-          sudo chmod 666 /dev/kvm
-      - name: Try it with the remote's keys
+          adb() { $ANDROID_HOME/platform-tools/adb "$@"; }; export PATH=$PATH:$ANDROID_HOME/platform-tools
+          adb shell ping -c1 -W3 dau.bunchuyenthanhly.com && echo "the site can be reached" || echo "ok    the TV has no internet"
+          adb install -r app/build/outputs/apk/debug/app-debug.apk
+          node kiem-tra/tro-choi.mjs; r=$?
+          adb logcat -d | grep -E 'CONSOLE.*(rror|ailed)|FATAL|ANR in|lowmemory|renderer' | cut -c1-260 | sort | uniq -c | tail -20
+          adb shell dumpsys meminfo com.bunchuyenthanhly.dautv.thu | grep -E 'TOTAL PSS|TOTAL:' ; exit $r
+      - name: The very file for the TV
         run: |
-          $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > /tmp/emu.log 2>&1 &
-          sleep 8; pgrep -f 'avd tv' > /dev/null || { cat /tmp/emu.log; exit 1; }
-          export PATH=$PATH:$ANDROID_HOME/platform-tools
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 /tmp/emu.log; exit 1; }
-          sleep 15; adb shell dumpsys webviewupdate | grep -A2 -m1 'Current WebView'
-          OUT=/tmp/shots bash kiem-tra/may-ao.sh; r=$?
-          adb logcat -d > /tmp/shots/log.txt; exit $r
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'may-ao-${{ matrix.api }}', path: /tmp/shots, retention-days: 14 }
+          export PATH=$PATH:$ANDROID_HOME/platform-tools; A=com.bunchuyenthanhly.dautv.thu; adb uninstall $A; adb install /tmp/file/dau-den-tivi-ban-thu.apk; adb logcat -c
+          adb shell monkey -p $A -c android.intent.category.LEANBACK_LAUNCHER 1 > /dev/null; sleep 12
+          k() { adb shell input keyevent KEYCODE_$1; sleep ${2:-2}; }; top() { adb shell dumpsys window | grep mCurrentFocus | grep -q $A; }
+          says() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "$1"; }
+          top && echo "ok    opens"; k DPAD_CENTER; k DPAD_CENTER 4; k BACK 3; says "Con muốn nghỉ chơi" && echo "ok    plays up to the map, Back asks"
+          k DPAD_RIGHT; k DPAD_CENTER 3; ! top && echo "ok    leaves"

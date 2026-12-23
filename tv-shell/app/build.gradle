@@ -4,6 +4,17 @@ plugins { id 'com.android.application' }
    DAUTV_KEYSTORE, DAUTV_STORE_PASS, DAUTV_KEY_ALIAS, DAUTV_KEY_PASS. Without them the release file is left unsigned. */
 def ks = System.getenv('DAUTV_KEYSTORE')
 
+/* -PwebDir=<folder>: the try-out file. The game's own files (public/) are packed inside, so it needs no live version. */
+def webDir = project.findProperty('webDir')
+def packed = layout.buildDirectory.dir('packed')
+if (webDir) {
+    def pack = tasks.register('packGame', Sync) {
+        from(webDir) { exclude '_headers', 'sw.js', 'CREDITS.txt' }
+        into packed.map { it.dir('web') }
+    }
+    tasks.named('preBuild') { dependsOn pack }
+}
+
 android {
     namespace 'com.bunchuyenthanhly.dautv'
     compileSdk 35
@@ -14,7 +25,10 @@ android {
         targetSdk 35
         versionCode 1
         versionName '1.0'
+        resValue 'bool', 'carries_game', webDir ? 'true' : 'false'
     }
+    if (webDir) sourceSets.main.assets.srcDir packed
+    androidResources { noCompress 'mp3', 'webp', 'png', 'woff2' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     signingConfigs {
         if (ks) release {
@@ -29,12 +43,17 @@ android {
             applicationIdSuffix '.thu'
             /* a page on the computer that runs the emulator: ./gradlew assembleDebug -PdauUrl=http://10.0.2.2:8787/tv/ */
             if (project.hasProperty('dauUrl')) resValue 'string', 'start_url', project.property('dauUrl')
-            else resValue 'string', 'start_url', 'https://dau.bunchuyenthanhly.com/tv/'
+            else resValue 'string', 'start_url', 'https://dau.bunchuyenthanhly.com/?tv'
         }
         release {
             minifyEnabled false
-            resValue 'string', 'start_url', 'https://dau.bunchuyenthanhly.com/tv/'
+            resValue 'string', 'start_url', 'https://dau.bunchuyenthanhly.com/?tv'
             if (ks) signingConfig signingConfigs.release
+        }
+        thu {                                        // the file to try on a TV: its own name and data, a throwaway key
+            initWith release
+            applicationIdSuffix '.thu'
+            signingConfig signingConfigs.debug
         }
     }
     testOptions { unitTests { includeAndroidResources = true } }

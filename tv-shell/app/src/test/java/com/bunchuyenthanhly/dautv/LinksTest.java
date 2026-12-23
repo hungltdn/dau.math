@@ -26,6 +26,21 @@ public class LinksTest {
         assertEquals(Links.Go.ASK_TO_LEAVE, Links.decide(HOME, "dautv://thoat/"));
     }
 
+    @Test public void afterThePagesOwnQuestionItLeaves() {
+        assertEquals(Links.Go.LEAVE, Links.decide(HOME, "dautv://nghi"));
+    }
+
+    @Test public void findsTheGameInTheFile() {
+        assertEquals("index.html", Links.file("/"));
+        assertEquals("index.html", Links.file(null));
+        assertEquals("tv.js", Links.file("/tv.js"));
+        assertEquals("fonts/a.woff2", Links.file("/fonts/a.woff2"));
+        assertEquals("hoc-toan.html", Links.file("/hoc-toan"));
+        assertNull("the family sync goes to the network", Links.file("/api/family"));
+        assertEquals("the live app's offline copy is never fetched", "-", Links.file("/sw.js"));
+        assertEquals("audio/mpeg", Links.type("vo-1.mp3"));
+    }
+
     @Test public void readsTheEngineVersion() {
         String ua = "Mozilla/5.0 (Linux; Android 11; MiTV; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/%s Mobile Safari/537.36";
         assertEquals(66, Links.engine(String.format(ua, "66.0.3359.158")));

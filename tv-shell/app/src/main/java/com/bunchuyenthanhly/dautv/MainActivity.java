@@ -15,6 +15,8 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ServiceWorkerClient;
+import android.webkit.ServiceWorkerController;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -33,12 +35,17 @@ public class MainActivity extends Activity {
     /** A first load that has shown nothing for this long gets the "try again" panel. */
     static final long SLOW = 30000;
 
+    /** What the page finds in the shell: a way out, for after its own "stop playing?" question. */
+    static final String HELLO = "window.DauTV={exit:function(){location.href='" + Links.LEAVE_NOW + "'}}";
+
     private final Handler clock = new Handler(Looper.getMainLooper());
     private FrameLayout root;
     private TextView splash;
     WebView web;
     Panel panel;
     private String start;
+    /** the game carried in the file, or null when it comes from the site */
+    private Inside inside;
     /** the page is on screen; until then Back asks to leave at once */
     boolean ready;
     /** the panel on screen is about a page that did not open */
@@ -51,6 +58,12 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         start = getString(R.string.start_url);
+        if (carriesGame()) {
+            inside = new Inside(getAssets());
+            ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+                @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest r) { return Inside.none(); }
+            });
+        }
         root = new FrameLayout(this);
         root.setBackgroundResource(R.color.nen);
         setContentView(root);
@@ -90,6 +103,8 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- the page
 
     String engineName() { return web.getSettings().getUserAgentString(); }
+
+    boolean carriesGame() { return getResources().getBoolean(R.bool.carries_game); }
 
     WebView newWeb() { return new WebView(this); }
 
@@ -186,9 +201,16 @@ public class MainActivity extends Activity {
 
     final class Client extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-            Links.Go go = Links.decide(start, r.getUrl().toString());
+            String to = r.getUrl().toString();
+            if (!r.isForMainFrame() && to.matches("(about|blob|data):.*")) return false;     // the page's own inner frames
+            Links.Go go = Links.decide(start, to);
             if (go == Links.Go.ASK_TO_LEAVE) askToLeave();
+            if (go == Links.Go.LEAVE) clock.postDelayed(leave, 1500);      // time for the goodbye to be heard
             return go != Links.Go.STAY;
+        }
+
+        @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+            return inside == null ? null : inside.answer(start, r.getUrl());
         }
 
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -203,7 +225,11 @@ public class MainActivity extends Activity {
             broken(R.string.web_hoi, R.string.web_them);
         }
 
-        @Override public void onPageFinished(WebView v, String url) { if (!failed) shown(); }
+        @Override public void onPageFinished(WebView v, String url) {
+            if (failed) return;
+            v.evaluateJavascript(HELLO, null);
+            shown();
+        }
 
         /** The TV ran out of memory and took the page. The app stays, with a fresh page; progress is on disk. */
         @TargetApi(26)
