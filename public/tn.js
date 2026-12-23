@@ -7,7 +7,10 @@ const TN=window.TN={},base=(document.currentScript&&document.currentScript.src||
 const pic=n=>fetch(base+n).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(b);i.onload=()=>{ok(i);URL.revokeObjectURL(u)};i.onerror=no;i.src=u}));
 let imgs=null;TN.ready=Promise.all([pic('tn-la.webp'),pic('tn-dat.webp'),pic('tn-co.webp')]).then(a=>{imgs=a;TN.ok=1});
 /* 'nhe' = lighter drawing for weak devices and the television */
-TN.level=()=>window.TN_LEVEL||(/DauDenTV|Android TV|BRAVIA|MiTV|AFT/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<3)||(navigator.hardwareConcurrency||4)<4?'nhe':'cao');
+TN.level=()=>{if(window.TN_LEVEL)return window.TN_LEVEL;let k=0;try{k=+localStorage.getItem('tn-nhe')||0}catch(e){}
+  return Date.now()-k<12096e5||/[?&]tv\b/.test(location.search)||/DauDenTV|Android TV|BRAVIA|MiTV|AFT/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<3)||(navigator.hardwareConcurrency||4)<4?'nhe':'cao'};
+/* this device was slow even with fewer pixels and little grass: open light for the next two weeks */
+TN.slow=()=>{try{localStorage.setItem('tn-nhe',Date.now())}catch(e){}};
 
 let T,U,M={},made=false;
 const lin=h=>new T.Color(h).convertSRGBToLinear(),V=(x,y,z)=>new T.Vector3(x,y,z),hx=h=>{const c=lin(h);return`vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`};

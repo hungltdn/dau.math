@@ -305,16 +305,17 @@ window.makeGarden3D = function(s, e) {
   const RING = de([[0, 205], [-150, 190], [-245, 70], [-235, -100], [-130, -190], [10, -190], [112, -150], [160, -50], [150, 70], [100, 165]], 110, 1),
     PATHS = [[RING, 11], [de([[0, 205], [6, 300], [-10, 420], [4, 560]], 60), 13], [de([[112, -150], [124, -152]], 4), 9], [de([[190, -207], [260, -262], [330, -255], [372, -300], [392, -340]], 60), 9], [de([[-235, -100], [-285, -150], [-330, -180], [-350, -250]], 50), 9], [de([[-245, 70], [-300, 120], [-320, 170]], 30), 8], [de([[150, 70], [165, 120], [172, 150]], 20), 9]];
   function pathD(x, z) { let r = 1e9; for (const [L, w] of PATHS) { let q = 1e9; for (let i = 0; i < L.length; i++) { const dx = x - L[i][0], dz = z - L[i][1], e = dx * dx + dz * dz; if (e < q) q = e; } r = Math.min(r, Math.sqrt(q) - w); } return r; }
-  let mapTex = null, TM = null, uC = { value: null }, uMap = { value: null }, grass = null, blobs = null, shT = 0, dirty = 2;
+  let mapTex = null, TM = null, uC = { value: null }, uMap = { value: null }, grass = null, blobs = null, shT = 0, dirty = 2, uSn = { value: null }, snowAt = [];
   const GL = `uniform sampler2D uMap,uCo;vec2 mUV(vec2 p){return ((p+${WR}.)/${2 * WR}.*${MAPN - 1}.+.5)/${MAPN}.;}
 vec4 lay(vec2 p){vec2 u=mUV(p);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec4(-40.,60.,-60.,60.);return texture2D(uMap,u);}
+`, SNW = `uniform sampler2D uSn;float drift(vec2 p,float w,float w2){vec2 u=p/1240.+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 0.;return texture2D(uSn,u).r*1.25+(w2-.5)*.30+(w-.5)*.10;}
 `, GC = `vec3 grassCol(vec2 p,out float dry){float a=texture2D(uG2,p/870.).r,b=texture2D(uG2,p/210.+.37).r;vec3 c=mix(vec3(.80,.86,.82),vec3(1.02,1.02,.95),smoothstep(.25,.6,a*.5+b*.5));c=mix(c,vec3(1.20,1.13,1.04),smoothstep(.5,.85,b)*.75);dry=smoothstep(.6,.92,a);return c*vec3(1.08,.98,1.)*mix(vec3(1.),vec3(1.12,1.02,.9),dry);}
 float terr(vec2 p){vec2 q=p-vec2(-385.,235.);return 84.*exp(-dot(q,q)/25088.)/13.;}
 `;
   function mats() {
-    if (TM) return TM; const { COMMON, END, WIND } = TN.glsl, u = { uMap, uC }, soft = TN.light ? {} : { SOFT: 1 };
+    if (TM) return TM; const { COMMON, END, WIND } = TN.glsl, u = { uMap, uC, uSn }, soft = TN.light ? {} : { SOFT: 1 };
     TM = {};
-    TM.ground = TN.mat({ u, d: soft, v: `varying vec3 vN,vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`, f: `varying vec3 vN,vW;${COMMON}${GL}${GC}
+    TM.ground = TN.mat({ u, d: soft, v: `varying vec3 vN,vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`, f: `varying vec3 vN,vW;${COMMON}${GL}${GC}${SNW}
 void main(){vec2 p=vW.xz;vec4 m=lay(p);float cd=length(cameraPosition-vW);
  vec4 a=texture2D(uG1,p/46.),a2=texture2D(uG1,vec2(p.y,-p.x)/131.+.21);float w=texture2D(uG2,p/88.).r,w2=texture2D(uG2,p/330.+.6).r;
  vec3 n=normalize(vN);float dry;vec3 mc=grassCol(p,dry);vec3 lawn=pow(texture2D(uCo,p/176.).rgb,vec3(2.2)),lawn2=pow(texture2D(uCo,vec2(p.y,-p.x)/251.+.3).rgb,vec3(2.2));
@@ -338,7 +339,8 @@ void main(){vec2 p=vW.xz;vec4 m=lay(p);float cd=length(cameraPosition-vW);
  /* steep places show stone */
  float ro=smoothstep(.80,.62,n.y+(a.a-.5)*.2)*(1.-smoothstep(.3,.6,R)*land);c=mix(c,mix(${TN.hx('#5c5d57')},${TN.hx('#b9b4a6')},a.a),ro*.8);
  /* season on the ground */
- if(uSnow>0.){float s=smoothstep(.735,.757,texture2D(uG2,p/330.+.13,1.5).r+(w-.5)*.01)*smoothstep(12.,30.,m.b)*smoothstep(3.,10.,m.g);vec3 sn=mix(vec3(.70,.79,.93),vec3(.93,.95,.98),a.b*.4+w*.6);c=mix(c,sn,s*uSnow*.96);bh=mix(bh,w*7.,s);}
+ float sno=0.;if(uSnow>0.){float d=drift(p,w,w2)*smoothstep(8.,26.,m.b)*smoothstep(1.,9.,m.g);float tip=(clamp(lawn.g*3.2,0.,1.)-.45)*.13*(1.-pa);sno=smoothstep(.34,.40,d-tip)*uSnow;float th=smoothstep(.34,.82,d);
+  c*=1.-.30*smoothstep(.18,.36,d)*(1.-sno);vec3 sn=mix(vec3(.50,.64,.86),vec3(.90,.94,.99),smoothstep(.05,.75,th));c=mix(c,sn,sno*.97);bh*=1.-sno;n=bump(n,vW,(1.-(1.-th)*(1.-th))*9.*sno);}
  if(uPetal.r+uPetal.g>.01){float s=smoothstep(.5,.62,w2*.6+w*.4)*smoothstep(.62,.7,a.r)*(1.-wet);c=mix(c,uPetal*(.7+.4*a2.r),s*.85);}
  n=bump(n,vW,bh*FOOT(p/46.)*.8);
  float nl=max(dot(n,uSun),0.),sh=shade(vW+vec3(0.,.6,0.)+normalize(vN)*1.2)*cloudSh(p);
@@ -365,10 +367,10 @@ void main(){vec2 p=vW.xz;vec3 E=cameraPosition-vW;float l=length(E);vec3 v=E/l;
  #endif
  gl_FragColor=vec4(airy(c,vW),al);${END}}` });
     TM.water = water(false); TM.pool = water(true);
-    TM.grass = TN.mat({ u, side: 2, a2c: 1, v: `varying vec2 vU;varying vec3 vC,vW;varying float vY;uniform sampler2D uG2;uniform vec3 uC;uniform float uT;uniform float uSnow;${GL}${GC}${WIND}
+    TM.grass = TN.mat({ u, side: 2, a2c: 1, v: `varying vec2 vU;varying vec3 vC,vW;varying float vY;uniform sampler2D uG2;uniform vec3 uC;uniform float uT;uniform float uSnow;${GL}${GC}${SNW}${WIND}
 void main(){vU=uv;float S=${TN.light ? '520.' : '680.'};vec2 o=vec2(instanceMatrix[3].x,instanceMatrix[3].z);vec2 q=mod(o-uC.xy,S)-S*.5+uC.xy;vec4 m=lay(q);float w=texture2D(uG2,q/88.).r,w2=texture2D(uG2,q/330.+.6).r;
  float k=(1.-smoothstep(S*.36,S*.49,length(q-uC.xy)))*smoothstep(1.,7.,m.a+(w-.5)*8.)*smoothstep(7.,13.,m.g)*smoothstep(20.,30.,m.b)*uC.z;float R=terr(q);k*=1.-smoothstep(.85,1.,R)*step(fract(R),.62);vec2 e=q-vec2(300.,-198.);if(e.x>0.&&e.x<258.&&e.y>0.&&e.y<152.)k*=.0;
- k*=1.-uSnow*smoothstep(.705,.735,texture2D(uG2,q/330.+.13).r)*.95;
+ if(uSnow>0.)k*=1.-smoothstep(.38,.62,drift(q,w,w2))*.95;
  float tk=fract(sin(dot(o,vec2(12.9898,78.233)))*43758.5453);k*=step(1.-(.05+.26*smoothstep(.52,.74,w)*smoothstep(120.,200.,length(q-vec2(5.,10.)))+.45*smoothstep(16.,3.,m.a)*step(m.a,18.)+.5*smoothstep(30.,14.,m.g)),tk);k*=.62+.55*fract(tk*7.3);float dry;vC=grassCol(q,dry)*vec3(.100,.246,.032);vec3 p=mat3(instanceMatrix)*position*k;vY=clamp(position.y/9.,0.,1.);vec4 W=vec4(q.x+p.x,m.r-.5+p.y,q.y+p.z,1.);W.xyz+=wind(W.xyz,vY*vY*1.1*k);vW=W.xyz;if(k<.12)W.y-=400.;gl_Position=projectionMatrix*viewMatrix*W;}`, f: `varying vec2 vU;varying vec3 vC,vW;varying float vY;uniform sampler2D uLa;${COMMON}
 void main(){vec4 t=texture2D(uLa,vU);vec2 s=vU*2048.;float l=max(0.,.5*log2(max(dot(dFdx(s),dFdx(s)),dot(dFdy(s),dFdy(s)))));float a=t.a*(1.+l*.2);a=(a-.5)/max(fwidth(a),.0001)+.5;a=min(a,smoothstep(-.02,.10,vY+(t.g-.3)*.12));if(a<.2)discard;float g=pow(t.g,2.2);vec3 c=vC*(.80+g*1.15)*mix(.86,1.12,vY);c=mix(c,c*vec3(1.18,1.08,.7),vY*.3);
  float sh=shade(vW+vec3(0.,2.,0.))*cloudSh(vW.xz);vec3 v=normalize(cameraPosition-vW);vec3 o=c*(uSunC*sh*uSun.y+amb(vec3(0.,1.,0.))*(.72+.28*sh));o+=c*vec3(1.1,1.2,.4)*uSunC*sh*vY*(.05+.32*pow(clamp(dot(-v,uSun)*.5+.5,0.,1.),3.));
@@ -476,13 +478,13 @@ void main(){vec3 n=normalize(vN);vec2 u=abs(n.x)>abs(n.z)?vW.zy:vW.xy;float r=te
   function w() {
     if (ce) ce.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
     ce = new t.Scene(); vt = []; ct = []; je = []; Dt = []; dt = []; fe = null; blobs = null;
-    const th = s.th(), snow = s.TH[th].snow ? 1 : 0, U4 = TN.U; TN.sunlight(ce, ve, 720); U4.uSnow.value = snow; U4.uPetal.value.set(0, 0, 0); if (th === 'tet') U4.uPetal.value.copy(TN.lin('#f7a8bf'));
+    const th = s.th(), snow = s.TH[th].snow ? 1 : 0, U4 = TN.U; snowAt = []; TN.sunlight(ce, ve, 720); U4.uSnow.value = snow; U4.uPetal.value.set(0, 0, 0); if (th === 'tet') U4.uPetal.value.copy(TN.lin('#f7a8bf'));
     m.toneMappingExposure = ve ? .95 : .86; { const f = new t.DirectionalLight(0xfff1dd, ve ? .55 : .95); f.position.set(.15, .5, 1); ce.add(f); figL = f; }
     let b = /* @__PURE__ */ (() => { let $ = 77; return () => ($ = ($ * 16807 + 11) % 2147483647, $ / 2147483647); })();
     if (!uMap.value) uMap.value = TN.map(MAPN, (i, j) => { const x = -WR + 2 * WR * i / (MAPN - 1), z = -WR + 2 * WR * j / (MAPN - 1); return [tn(x, z), Ye(en(x, z) - 6, -60, 60), Ye(Ot(x, z) - Math.hypot(x, z) - 34, -120, 200), Ye(pathD(x, z), -20, 60)]; });
     ce.add(TN.sky()); groundG = groundG || groundMesh(); ce.add(groundG);
     { const g = new t.CircleGeometry(5000, 64); g.rotateX(-Math.PI / 2); const o = new t.Mesh(g, mats().water); o.frustumCulled = false; o.renderOrder = 2; ce.add(o); }
-    const free = (x, z, bank, pd = 9) => en(x, z) > bank && Ot(x, z) - Math.hypot(x, z) > 60 && xn(x, z) < 4 && pathD(x, z) > pd, Y = tn, many = (g, l, tint, cast) => TN.many(ce, g, l, Y, tint, cast);
+    const free = (x, z, bank, pd = 9) => en(x, z) > bank && Ot(x, z) - Math.hypot(x, z) > 60 && xn(x, z) < 4 && pathD(x, z) > pd, Y = tn, many = (g, l, tint, cast) => { if (snow && cast !== false) l.forEach(e => snowAt.push([e[0], e[1], 25 * e[2]])); return TN.many(ce, g, l, Y, tint, cast); };
     const FL = ['#ff5f86', '#ffd24a', '#ff9a52', '#b58be8', '#ffffff', '#ff9ec6', '#ee4a4a', '#8db4f0'].map(TN.lin), lite = TN.light;
     /* tulips in rows */
     { const l = [], c = []; for (let r = 0; r < 9; r++) for (let i = 0; i < (lite ? 24 : 38); i++) { const x = 306 + i * (lite ? 10.4 : 6.6) + b() * 3, z = -190 + r * 17 + b() * 4 - 2; if (en(x, z) < 18 || Ot(x, z) - Math.hypot(x, z) < 60) continue; l.push([x, z, .82 + b() * .3, b() * 6]); c.push(FL[r % 8]); } many(KD.tulip(), l, i => c[i], false); }
@@ -536,12 +538,37 @@ void main(){vec3 n=normalize(vN);vec2 u=abs(n.x)>abs(n.z)?vW.zy:vW.xy;float r=te
     let bi = 0; dt.forEach(z => { if (!z.r) return; const p = z.o.position; if (z.r > 0) put(p.x + 4, p.z + 3, Math.max(0, tn(p.x, p.z)) + .7, z.r, .5); else { const h = p.y, L = TN.U.uSun.value, x = p.x - L.x / L.y * h, q = p.z - L.z / L.y * h, g = Math.max(0, tn(x, q)); TN.U.uBal.value[bi++].set(p.x - L.x / L.y * (h - g), p.z - L.z / L.y * (h - g), -z.r * 1.15, z.o.visible ? .42 : 0); } });
     mt.forEach(z => { const g = Math.max(1, tn(z.x, z.y)), h = z.o.position.y - g; put(z.x + 3 + h * .5, z.y + 3 + h * .3, g + .7, 24 + h * .15, Math.max(.16, .74 - h * .014)); }); Dt.forEach(z => put(z.o.position.x + 1, z.o.position.z + 1, z.o.position.y + .5, 7, .3));
     blobs.count = k; blobs.instanceMatrix.needsUpdate = true; if (blobs.instanceColor) blobs.instanceColor.needsUpdate = true; }
+  /* shop pictures: each thing is drawn once, by day, just before the garden's own picture; the shop then moves the drawing */
+  const pics = {}, picQ = []; let picS = null, picC = null;
+  function pic(id, px, f) { if (pics[id]) return f(pics[id]); if (NEW[id]) picQ.push([id, px, f]); }
+  function drawPics() {
+    if (!picQ.length) return; const U = TN.U, KEEP = ['uSun', 'uSunC', 'uSky', 'uGnd', 'uTop', 'uMid', 'uHaze'], was = KEEP.map(k => U[k].value.clone()), nt0 = U.uNight.value, sn = U.uSnow.value, pe0 = U.uPetal.value.clone(), sun = TN.sun, ex = m.toneMappingExposure, X0 = 9000;
+    if (!picS) { picC = new t.OrthographicCamera(-1, 1, 1, -1, 1, 1200); }
+    picS = new t.Scene(); TN.sunlight(picS, false, 60).castShadow = false; U.uSnow.value = 0; U.uPetal.value.set(0, 0, 0); m.toneMappingExposure = 1; m.setScissorTest(true);
+    for (let n = 0; n < 2 && picQ.length; n++) {
+      const [id, want, f] = picQ.shift(); if (pics[id]) { f(pics[id]); n--; continue; } const px = Math.min(want, v.width, v.height), o = NEW[id](), g = new t.Group(); o.rotation.y = -.42; g.add(o); g.position.set(X0, 0, 0); picS.add(g); g.updateMatrixWorld(true);
+      const bx = new t.Box3().setFromObject(g), s3 = bx.getSize(new t.Vector3()), c = bx.getCenter(new t.Vector3()), r = Math.max(s3.x, s3.y * .95 + s3.z * .4) * .5; picC.left = picC.bottom = -r; picC.right = picC.top = r; picC.updateProjectionMatrix(); picC.position.set(c.x, c.y + 500 * Math.sin(.36), c.z + 500 * Math.cos(.36)); picC.lookAt(c);
+      const q = px / m.getPixelRatio(); m.setViewport(0, 0, q, q); m.setScissor(0, 0, q, q); m.render(picS, picC); const e = document.createElement('canvas'); e.width = e.height = want; e.getContext('2d').drawImage(v, 0, v.height - px, px, px, 0, 0, want, want); picS.remove(g); f(pics[id] = e);
+    }
+    m.setScissorTest(false); m.setViewport(0, 0, De, Ce); m.setScissor(0, 0, De, Ce); KEEP.forEach((k, i) => U[k].value.copy(was[i])); U.uNight.value = nt0; U.uSnow.value = sn; U.uPetal.value.copy(pe0); TN.sun = sun; if (sun) U.uShN.value = sun.shadow.mapSize.x; m.toneMappingExposure = ex;
+  }
   /* one picture: the big shadow is drawn again only when something was put down or moved */
   function draw(R, S) {
     TN.U.uT.value = e.reduce ? 3 : R % 3600; const q = _e.d * .13; uC.value.set(_e.x + Math.sin(_e.yaw) * q, _e.z + Math.cos(_e.yaw) * q, 1 - Ae(640, 980, _e.d)); grass.visible = uC.value.z > .02; softShadows();
     ce.children[0].isMesh; skyM = skyM && skyM.parent === ce ? skyM : ce.children.find(o => o.material === TN.M.sky); skyM.position.copy(Me.position); figL.position.set(Math.sin(_e.yaw), .55, Math.cos(_e.yaw)); shT += S; const mv = Tt.some(z => z.hold || z.b < 1 || z.lift > .3 || z.wig > 0); if (mv && shT > .1) dirty = Math.max(dirty, 1);
+    drawPics(); if (dirty && !mv && TN.U.uSnow.value) paintSnow();
     if (dirty) { const two = dirty > 1; dirty = mv ? 1 : dirty > 2 ? 1 : 0; shT = 0; m.shadowMap.needsUpdate = true; if (two) { m.render(ce, Me); TN.syncShadow(); } }
     m.render(ce, Me); TN.syncShadow();
+  }
+  /* snow lies where wind and shade leave it: round trunks, along fences and walls; the open lawn stays green */
+  let snC = null;
+  function paintSnow() {
+    const N = 512, S = N / 1240; if (!snC) { snC = document.createElement('canvas'); snC.width = snC.height = N; uSn.value = new t.CanvasTexture(snC); uSn.value.flipY = false; uSn.value.generateMipmaps = false; uSn.value.minFilter = t.LinearFilter; }
+    const g = snC.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.globalCompositeOperation = 'lighter';
+    const L = TN.U.uSun.value, l = Math.hypot(L.x, L.z) || 1, sx = -L.x / l, sz = -L.z / l, puff = (x, z, r, a) => { const X = (x + 620) * S, Z = (z + 620) * S, R = r * S, q = g.createRadialGradient(X, Z, 0, X, Z, R); q.addColorStop(0, `rgba(255,255,255,${a})`); q.addColorStop(.45, `rgba(255,255,255,${a * .72})`); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(X - R, Z - R, 2 * R, 2 * R); };
+    snowAt.forEach(([x, z, r], i) => { if (i % 5 === 3) return; const k = .8 + (i * 37 % 11) * .05; { const q = i * 2.4; puff(x + sx * r * .35, z + sz * r * .35, r * 1.4 * k, .6); puff(x + sx * r + Math.cos(q) * r * .7, z + sz * r + Math.sin(q) * r * .7, r * .9 * k, .42); } });
+    Tt.forEach(e => { if (e.mv) return; const id = e.k && (e.k.i || e.k.id); if (id === 'rao') for (let i = -3; i < 4; i++) { const c = Math.cos(e.o.rotation.y), s = Math.sin(e.o.rotation.y); puff(e.o.position.x + c * i * 11 + sx * 5, e.o.position.z - s * i * 11 + sz * 5, 19 + (i & 1) * 5, .5); } else puff(e.o.position.x + sx * 12, e.o.position.z + sz * 12, 27, .5); });
+    uSn.value.needsUpdate = true;
   }
   let skyM = null;
   function E(b, S) {
@@ -745,11 +772,17 @@ void main(){vec3 n=normalize(vN);vec2 u=abs(n.x)>abs(n.z)?vW.zy:vW.xy;float r=te
       return z.l > 14.5 ? (ce.remove(z.o), false) : (z.o.scale.setScalar(z.s * Math.max(0.01, Le)), z.o.rotation.z = Math.sin(R * 2 + z.s) * 0.1, true);
     }), draw(R, S);
   }
+  function lighter(ms) {
+    if (ms <= 24) return; const low = TN.light ? .75 : 1;
+    if (Ze > low) Ze = Math.max(low, Ze - (ms > 40 ? .5 : .25)), m.setPixelRatio(Ze), m.setSize(De, Ce, false);
+    else if (grass && grass.count > 500) grass.count >>= 1;
+    else if (!TN.light) TN.slow();
+  }
   function _n(b) {
     if (!nt) return;
     He = requestAnimationFrame(_n);
     let S = Math.max(0, Math.min(0.05, (b - pe) / 1e3)), R = b - pe;
-    pe = b, !(!Re || !Re.isConnected || e.paused()) && (Ft(b, S), R < 200 && (Ie += R, ++Pe === 45 && (Ie / 45 > 24 && Ze > 1 && (Ze = Math.max(1, Ze - 0.25), m.setPixelRatio(Ze), m.setSize(De, Ce, false)), (Ie / 45 > 24 && Ze <= 1 && grass && grass.count > 500 && (grass.count = grass.count >> 1)), Pe = 0, Ie = 0)));
+    pe = b, !(!Re || !Re.isConnected || e.paused()) && (Ft(b, S), R < 200 && (Ie += R, ++Pe === 45 && (lighter(Ie / 45), Pe = 0, Ie = 0)));
   }
   function Se(b, S) {
     let R = new t.Group(), q = ["#ff5a8a", "#ffd23f", "#9b6bff", "#ff8a3d", "#ffffff"][Math.random() * 5 | 0];
@@ -779,9 +812,9 @@ void main(){vec3 n=normalize(vN);vec2 u=abs(n.x)>abs(n.z)?vW.zy:vW.xy;float r=te
     nt || (nt = true, pe = performance.now(), He = requestAnimationFrame(_n));
   }, stop() {
     nt = false, cancelAnimationFrame(He);
-  }, canvas: v, wiggle: Ge, spot: Mt, fly: it, touring: () => !!P, unsel() {
+  }, canvas: v, pic, wiggle: Ge, spot: Mt, fly: it, touring: () => !!P, unsel() {
     I = -1;
-  }, turn(b) {
+  }, at: (b, S) => ae(b, S), turn(b) {
     P = W = null, _t.yaw += b;
   }, zoom(b) {
     P = W = null, _t.d = Ye(_t.d * b, 170, maxD());
