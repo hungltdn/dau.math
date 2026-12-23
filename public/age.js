@@ -8,7 +8,7 @@ const WORLDS=[
   {id:'8-10',t:'8 đến 10',g:'Lớp 3, lớp 4, lớp 5',img:'age-vu-tru.webp',start:null,
     p:'Thế giới cho lớp 3 đến lớp 5 đang được làm, chưa mở.',q:'Trong lúc chờ, bạn chơi thế giới Đậu Đen nhé. Bài ở đó dành cho 5 đến 7 tuổi, hợp để ôn lại.'},
   {id:'11-14',t:'11 đến 14',g:'Lớp 6 đến lớp 9',img:'age-da-nang.webp',start:null,
-    p:'Học Toán qua những chuyến đi, chặng đầu là Đà Nẵng. Thế giới này đang được làm, chưa mở.',q:'Trong lúc chờ, bạn xem thử thế giới Đậu Đen nhé. Bài ở đó dành cho 5 đến 7 tuổi nên sẽ dễ với bạn.'}
+    p:'Học Toán qua những chuyến đi tới Đà Nẵng và các thành phố lớn trên thế giới. Thế giới này đang được làm, chưa mở.',q:'Trong lúc chờ, bạn xem thử thế giới Đậu Đen nhé. Bài ở đó dành cho 5 đến 7 tuổi nên sẽ dễ với bạn.'}
 ];
 const CSS=`
 #ageScr{position:fixed;inset:0;z-index:94;display:flex;flex-direction:column;background:#fff;color:#14262e;font-family:"Be Vietnam Pro",system-ui,sans-serif;text-align:left;overflow:hidden auto;overscroll-behavior:contain}
