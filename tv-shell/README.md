@@ -3,7 +3,9 @@
 A small Android app (Java, no libraries) that opens the TV version of Đậu Đen full screen from the TV's home screen.
 It holds no game content. Nothing here is served by Cloudflare, which ships `public/` only.
 
-**Status, 23 Dec 2026: written and unit-tested, not yet built into an APK and never run on a TV or an emulator.**
+**Status, 23 Dec 2026: builds on GitHub, 18 unit tests pass, and `may-ao.sh` passes on a Android TV emulator (Android 14, web engine 113)
+with a test page. Not yet run on a real TV, on an older Android, with the real `/tv/` page, or through a real loss of network.
+No release key exists, so there is no file to hand out.**
 
 ## Loaded from the site, not bundled
 
