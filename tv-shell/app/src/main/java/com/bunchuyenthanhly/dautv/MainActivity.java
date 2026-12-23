@@ -34,6 +34,8 @@ public class MainActivity extends Activity {
     static final long HOLD_BACK = 1200;
     /** A first load that has shown nothing for this long gets the "try again" panel. */
     static final long SLOW = 30000;
+    /** The file has a copy of the game, so the site gets less time. */
+    static final long SLOW_SITE = 12000;
 
     /** What the page finds in the shell: a way out, for after its own "stop playing?" question. */
     static final String HELLO = "window.DauTV={exit:function(){location.href='" + Links.LEAVE_NOW + "'}}";
@@ -44,8 +46,10 @@ public class MainActivity extends Activity {
     WebView web;
     Panel panel;
     private String start;
-    /** the game carried in the file, or null when it comes from the site */
+    /** the copy of the game carried in the file, or null */
     private Inside inside;
+    /** the site did not give the game this time, so the copy in the file is played; the next launch asks the site again */
+    volatile boolean fromFile;
     /** the page is on screen; until then Back asks to leave at once */
     boolean ready;
     /** the panel on screen is about a page that did not open */
@@ -61,9 +65,7 @@ public class MainActivity extends Activity {
         start = getString(R.string.start_url);
         if (carriesGame()) {
             inside = new Inside(getAssets());
-            ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
-                @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest r) { return Inside.none(); }
-            });
+            watchWorker();
         }
         root = new FrameLayout(this);
         root.setBackgroundResource(R.color.nen);
@@ -104,6 +106,21 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- the page
 
     String engineName() { return web.getSettings().getUserAgentString(); }
+
+    /** While the copy in the file is played, the page's offline worker must not fetch parts of another version. */
+    void watchWorker() {
+        ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest r) { return fromFile ? Inside.none() : null; }
+        });
+    }
+
+    /** True when the game goes on from the file. A panel for the parents is then not needed. */
+    private boolean useFile() {
+        if (inside == null || fromFile) return false;
+        fromFile = true;
+        clock.post(new Runnable() { @Override public void run() { if (web != null) { web.stopLoading(); open(); } } });
+        return true;
+    }
 
     boolean carriesGame() { return getResources().getBoolean(R.bool.carries_game); }
 
@@ -156,7 +173,7 @@ public class MainActivity extends Activity {
         if (panel.isUp()) panel.bringToFront();
         clock.removeCallbacks(load);
         clock.removeCallbacks(slow);
-        clock.postDelayed(slow, SLOW);
+        clock.postDelayed(slow, inside != null && !fromFile ? SLOW_SITE : SLOW);
         web.requestFocus();
         tries = 0;
         load.run();
@@ -175,7 +192,7 @@ public class MainActivity extends Activity {
     private final Runnable slow = new Runnable() {
         @Override public void run() {
             if (ready) return;
-            if (panel.isUp()) clock.postDelayed(this, SLOW); else broken(R.string.mang_hoi, R.string.mang_them);
+            if (panel.isUp()) clock.postDelayed(this, SLOW); else if (!useFile()) broken(R.string.mang_hoi, R.string.mang_them);
         }
     };
 
@@ -223,23 +240,28 @@ public class MainActivity extends Activity {
         }
 
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-            return inside == null ? null : inside.answer(start, r.getUrl());
+            return fromFile ? inside.answer(start, r.getUrl()) : null;
         }
 
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-            if (!r.isForMainFrame()) return;
+            if (!r.isForMainFrame()) {
+                /* half a game is worse than the copy in the file; the family sync may fail, the game goes on without it */
+                if (!ready && Links.file(r.getUrl().getPath()) != null) useFile();
+                return;
+            }
             failed = true;
-            broken(R.string.mang_hoi, R.string.mang_them);
+            if (!useFile()) broken(R.string.mang_hoi, R.string.mang_them);
         }
 
         @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
             if (!r.isForMainFrame()) return;
             failed = true;
-            broken(R.string.web_hoi, R.string.web_them);
+            if (!useFile()) broken(R.string.web_hoi, R.string.web_them);
         }
 
         @Override public void onPageFinished(WebView v, String url) {
             if (failed) return;
+            if (inside != null && start.endsWith("/tv/") && start.equals(url)) return;     // only a signpost to the game itself
             v.evaluateJavascript(HELLO, null);
             shown();
         }

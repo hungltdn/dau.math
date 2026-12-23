@@ -217,6 +217,44 @@ public class ShellTest {
         assertFalse(old.isFinishing());
     }
 
+    public static class Packed extends Listening {
+        @Override boolean carriesGame() { return true; }
+        @Override void watchWorker() { }
+    }
+
+    private Packed packed() {
+        Packed p = Robolectric.buildActivity(Packed.class).create().start().resume().visible().get();
+        assertFalse("the site is asked first", p.fromFile);
+        return p;
+    }
+
+    @Test public void withNoNetworkTheCopyInTheFileIsPlayed() {
+        Packed p = packed();
+        MainActivity.Client c = (MainActivity.Client) shadowOf(p.web).getWebViewClient();
+        c.onReceivedError(p.web, to(url(), true), (WebResourceError) null);
+        c.onPageFinished(p.web, "x");
+        wait(100);
+        assertTrue(p.fromFile);
+        assertFalse("no panel", p.panel.isUp());
+        c.onPageFinished(p.web, "https://dau.bunchuyenthanhly.com/?tv");
+        assertTrue(p.ready);
+        c.onReceivedError(p.web, to(url(), true), (WebResourceError) null);
+        assertTrue("the file failed as well", p.panel.isUp());
+    }
+
+    @Test public void aSlowSiteAndAHalfLoadedGameGoToTheFileToo() {
+        Packed p = packed();
+        wait((int) MainActivity.SLOW_SITE + 50);
+        assertTrue(p.fromFile);
+        assertFalse(p.panel.isUp());
+        Packed q = packed();
+        MainActivity.Client c = (MainActivity.Client) shadowOf(q.web).getWebViewClient();
+        c.onReceivedError(q.web, to("https://dau.bunchuyenthanhly.com/api/family", false), (WebResourceError) null);
+        assertFalse("sync may fail", q.fromFile);
+        c.onReceivedError(q.web, to("https://dau.bunchuyenthanhly.com/tv.js", false), (WebResourceError) null);
+        assertTrue(q.fromFile);
+    }
+
     public static class Late extends Listening { { big = false; } }
 
     @Test public void thePageWaitsForTheScreensSize() {

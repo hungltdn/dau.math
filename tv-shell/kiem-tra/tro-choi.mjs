@@ -1,6 +1,9 @@
 /* Plays the packed game on a TV emulator with the remote's keys only (arrows, OK, Back), sent by adb.
    Reads what is on screen through the test build's debug door; it never clicks or changes anything through it.
-   node kiem-tra/tro-choi.mjs     needs Node 22 and the debug build made with -PwebDir installed */
+   node kiem-tra/tro-choi.mjs            needs Node 22 and the debug build made with -PwebDir installed
+   MODE=file   the TV has no internet: the copy in the file must be played
+   MODE=site   the TV has internet: says which copy is played, then waits for the offline copy
+   MODE=again  the TV was restarted with no internet after MODE=site */
 import { execFileSync as run } from 'node:child_process';
 const APP = 'com.bunchuyenthanhly.dautv.thu', wait = ms => new Promise(r => setTimeout(r, ms));
 const adb = (...a) => { try { return run('adb', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch (e) { return String(e.stdout || '') } };
@@ -34,11 +37,23 @@ const is = n => until(async () => (await at()).top === n);
 const saved = () => ev('JSON.stringify(Object.keys(localStorage).sort())');
 const label = async () => JSON.stringify(await at());
 
+const MODE = process.env.MODE || 'file';
+const source = () => ev('fetch("tv.js").then(r=>r.headers.get("cache-control")==="no-store"?"file":"site").catch(()=>"none")');
 await T.start();
+if (MODE === 'again') {
+  ok('opens after a restart with no internet, no age question', await until(async () => ['intro', 'page'].includes((await at()).top)), await label());
+  console.log('      played from the ' + await source());
+  if ((await at()).top === 'intro') await T.key('O', 2500);
+  ok('the map is there', await is('page'), await label());
+  ok('the child\'s progress is still there', JSON.parse(await saved()).length > 2, await saved());
+  process.exit(bad);
+}
 ok('opens on the age question', await is('age'), await label());
 console.log('      screen', await ev('innerWidth+"x"+innerHeight+" "+(navigator.userAgent.match(/Chrome\\S+/)||[])[0]+" gl:"+!!document.createElement("canvas").getContext("webgl")'));
-ok('every file came from inside', !(await ev('performance.getEntriesByType("resource").filter(r=>r.responseStatus>=400&&!/sw\\.js/.test(r.name)).map(r=>r.name).join()')));
-ok('the live app\'s offline copy stays out', await ev('navigator.serviceWorker.getRegistrations().then(r=>r.length===0)'));
+const from = await source(); console.log('      played from the ' + from + ', version ' + await ev('window.__ver||""'));
+if (MODE === 'file') ok('played from the file', from === 'file');
+ok('no file is missing', !(await ev('performance.getEntriesByType("resource").filter(r=>r.responseStatus>=400&&!/sw\\.js/.test(r.name)).map(r=>r.name).join()')));
+if (from === 'file') ok('no offline worker beside the file', await ev('navigator.serviceWorker.getRegistrations().then(r=>r.length===0)'));
 await T.key('O'); ok('OK chooses the age', await is('intro'), await label());
 await T.key('O', 2500); ok('OK enters the map', await is('page'), await label());
 const a = JSON.stringify((await at()).f); await T.key('R'); const b = JSON.stringify((await at()).f); await T.key('L');
@@ -62,4 +77,5 @@ ok('opened again: no age question', await until(async () => ['intro', 'page'].in
 ok('the child\'s progress is still there', await (async () => { const was = JSON.parse(keys), has = JSON.parse(await saved()); return was.length > 2 && was.every(k => has.includes(k)) })(), keys);
 if ((await at()).top === 'intro') await T.key('O', 2500);
 ok('back on the map', await is('page'), await label());
+if (MODE === 'site' && from === 'site') ok('the offline copy is ready', await until(() => ev('navigator.serviceWorker.getRegistrations().then(async r=>!!(r[0]&&r[0].active)&&(await caches.keys()).some(k=>k.startsWith("hatdau-")))'), 90000));
 process.exit(bad);

@@ -10,8 +10,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The try-out file carries the whole game. Its pages are answered from the file under the site's own address,
- * so nothing of the live app is opened. Only the family sync (/api/) still goes to the network.
+ * A copy of the whole game carried in the file, played when the site can't give it: no network on the first launch,
+ * or a site without the TV version. It answers under the site's own address, so the child's progress is one and the same
+ * whichever copy is played. Only the family sync (/api/) still goes to the network.
  */
 final class Inside {
     private final AssetManager files;

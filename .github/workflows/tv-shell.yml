@@ -10,7 +10,7 @@ concurrency:
   group: tv-shell
   cancel-in-progress: true
 env:
-  GAME: 071dd4d22839d4c5ac40267af6ea1409d4428988   # the TV version packed into the try-out file (branch tv-remote)
+  GAME: 32cdf284ad47e2cb2d11078a68e9d3698f927dea   # main, whose TV version is packed into the file as a spare copy
   ANDROID_AVD_HOME: /tmp/avd
   ANDROID_USER_HOME: /tmp/android-home
   IMG: system-images;android-34;android-tv;x86
@@ -32,11 +32,11 @@ jobs:
       - run: ./gradlew --no-daemon assembleThu -PwebDir=$GITHUB_WORKSPACE/game/public < /dev/null
       - name: What is inside
         run: |
-          B=$(ls -d $ANDROID_HOME/build-tools/35* | tail -1); f=$(ls app/build/outputs/apk/thu/*.apk); mkdir -p /tmp/file; cp $f /tmp/file/dau-den-tivi-ban-thu.apk
+          B=$(ls -d $ANDROID_HOME/build-tools/35* | tail -1); f=$(ls app/build/outputs/apk/thu/*.apk); mkdir -p /tmp/file; cp $f /tmp/file/dau-den-tivi.apk
           ls -l $f; sha256sum $f; $B/aapt2 dump badging $f | grep -E "^package|dkVersion|application-label:|leanback|uses-"; unzip -l $f | grep -c assets/web/; unzip -l $f | grep -E "web/(index.html|tv.js|sw.js|vo-)" || true
           $B/apksigner verify -v --print-certs $f | grep -E "v2|SHA-256" | head -3
       - uses: actions/upload-artifact@v4
-        with: { name: dau-den-tivi-ban-thu, path: /tmp/file, retention-days: 30 }
+        with: { name: dau-den-tivi, path: /tmp/file, retention-days: 30 }
   shell:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -50,6 +50,7 @@ jobs:
       - run: OUT=/tmp/shots bash kiem-tra/may-ao.sh
   game:
     needs: build
+    strategy: { fail-fast: false, matrix: { net: [file, site] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults: { run: { working-directory: tv-shell } }
@@ -62,21 +63,26 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/download-artifact@v4
-        with: { name: dau-den-tivi-ban-thu, path: /tmp/file }
+        with: { name: dau-den-tivi, path: /tmp/file }
       - run: ./gradlew --no-daemon assembleDebug -PwebDir=$GITHUB_WORKSPACE/game/public < /dev/null
-      - name: TV emulator with no way to look up any site
-        run: NODNS=1 bash kiem-tra/mo-may-ao.sh
+      - name: TV emulator (for 'file' it can't look up any site)
+        run: NODNS=${{ matrix.net == 'file' && '1' || '' }} bash kiem-tra/mo-may-ao.sh
       - name: Play with arrows, OK and Back
         run: |
           set +e; export PATH=$PATH:$ANDROID_HOME/platform-tools
           adb shell ping -c1 -W3 dau.bunchuyenthanhly.com && echo "the site can be reached" || echo "ok    the TV has no internet"
           adb install -r app/build/outputs/apk/debug/app-debug.apk
-          node kiem-tra/tro-choi.mjs; r=$?
+          MODE=${{ matrix.net }} node kiem-tra/tro-choi.mjs; r=$?
           adb logcat -d | grep -E 'CONSOLE.*(rror|ailed)|FATAL|ANR in|lowmemory|renderer' | cut -c1-260 | sort | uniq -c | tail -20
           adb shell dumpsys meminfo com.bunchuyenthanhly.dautv.thu | grep -E 'TOTAL' ; exit $r
+      - name: The same TV, switched off and on, now with no internet
+        if: matrix.net == 'site'
+        run: |
+          AGAIN=1 NODNS=1 bash kiem-tra/mo-may-ao.sh
+          MODE=again node kiem-tra/tro-choi.mjs
       - name: The very file for the TV
         run: |
-          set +e; export PATH=$PATH:$ANDROID_HOME/platform-tools; A=com.bunchuyenthanhly.dautv.thu; adb uninstall $A; adb install /tmp/file/dau-den-tivi-ban-thu.apk; adb logcat -c
+          set +e; export PATH=$PATH:$ANDROID_HOME/platform-tools; A=com.bunchuyenthanhly.dautv.thu; adb uninstall $A; adb install /tmp/file/dau-den-tivi.apk; adb logcat -c
           adb shell monkey -p $A -c android.intent.category.LEANBACK_LAUNCHER 1 > /dev/null; sleep 12
           k() { adb shell input keyevent KEYCODE_$1; sleep ${2:-2}; }; top() { adb shell dumpsys window | grep mCurrentFocus | grep -q $A; }
           says() { adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "$1"; }
@@ -91,8 +97,8 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: dau-den-tivi-ban-thu, path: f }
+        with: { name: dau-den-tivi, path: f }
       - run: |
           cd f; git init -q -b tv-file; git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add dau-den-tivi-ban-thu.apk; git commit -q -m "Try-out file for the TV, from ${GITHUB_SHA::7} [skip ci]"
+          git add dau-den-tivi.apk; git commit -q -m "Try-out file for the TV, from ${GITHUB_SHA::7} [skip ci]"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" tv-file
