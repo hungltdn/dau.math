@@ -7,6 +7,10 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="manifest" href="manifest.webmanifest">
 <script>window.__ddWeb=1</script>
+<script>/* on a television (or with ?tv) the page gets its remote control and a layout for the sofa */
+(()=>{let t=false;try{t=/[?&#]tv\b/.test(location.search+location.hash)||/\b(MiTV|MiBOX|Android ?TV|GoogleTV|Google TV|SMART-?TV|SmartTV|BRAVIA|AFT[A-Z]|CrKey|DauDenTV)/i.test(navigator.userAgent)}catch(e){}
+if(!t)return;const r=document.documentElement;r.classList.add('tv');document.querySelector('meta[name=viewport]').content='width=1280';
+const l=document.createElement('link');l.rel='stylesheet';l.href='tv.css';document.head.appendChild(l);addEventListener('DOMContentLoaded',()=>{document.body.appendChild(l);const s=document.createElement('script');s.src='tv.js';document.body.appendChild(s)})})()</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2731,6 +2735,8 @@ applyMe();renderWho();setTheme(true);
   try{const H=window.claude&&window.claude.hot;if(H){H.snapshot&&H.snapshot(()=>({inApp:!document.body.contains(I)}));const boot=d=>{if(d&&d.inApp)go(null,true)};H.ready?H.ready(boot):boot(H.data||{})}}catch(e){}
   addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('input,textarea,button,form'))return;if(document.body.contains(I)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go()}},{capture:true,once:false});
 }
+/* what the television layer (tv.js) may look at */
+window.__dd={get view(){return view},get P(){return P},get node(){return curNode()},say(f){say=f(say)}};
 try{document.fonts&&document.fonts.ready.then(()=>{pillTo($('#tabPill'),$(`#tabbar [data-view="${view}"]`),true)})}catch(e){}
 addEventListener('message',e=>{const f=$('#learn');if(!f.contentWindow||e.source!==f.contentWindow)return;if((e.data||{}).dd==='correct'){ST.coins+=1;qEvent('correct',1);save();hud(true)}});
 addEventListener('resize',()=>{if(view==='learn')sizeLearn();if(view==='map'&&$('#me')&&$('#map')){const[x,y]=nodeXY(curNode());$('#me').style.left=x+'px';$('#me').style.top=y+'px'}});

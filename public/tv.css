@@ -1,0 +1,119 @@
+/* Television layout. Everything here is under html.tv, so phones and iPads never see it.
+   The page is laid out at 1280 x 720; words are sized for a sofa three metres away. */
+html.tv{--rail:118px;--sx:30px;--sy:20px;cursor:none;scrollbar-width:none}html.tv *{scrollbar-width:none;-webkit-tap-highlight-color:transparent}html.tv ::-webkit-scrollbar{display:none}
+html.tv :focus{outline:none!important}
+/* ring, plate, help line */
+.tvr{position:fixed;left:0;top:0;z-index:9990;pointer-events:none;box-sizing:border-box;will-change:transform;contain:layout style}
+.tvr[hidden],.tvt[hidden],.tvb[hidden],.tvm[hidden]{display:none!important}
+.tvr i{position:absolute;inset:0;border-radius:inherit;border:7px solid #ff7a1f;box-shadow:0 0 0 4px #fff,0 0 0 6px rgba(75,47,27,.55),inset 0 0 0 5px #fff}
+.tvr.grid i{border-width:5px;box-shadow:0 0 0 3px #fff}
+.tvr.hit i{animation:tvh .22s ease-out}@keyframes tvh{40%{transform:scale(.93)}}
+.tvr.nd i{animation:tvn .2s ease-out}@keyframes tvn{45%{transform:translate(var(--nx),var(--ny))}}
+.tva{filter:brightness(.93)}
+.tvt{position:fixed;left:0;top:0;z-index:9991;pointer-events:none;padding:7px 18px 9px;border-radius:20px;background:#4b2f1b;color:#fff;font-family:var(--F,sans-serif);font-size:20px;line-height:1.2;white-space:nowrap}
+.tvb{position:fixed;left:var(--sx);right:var(--sx);bottom:var(--sy);z-index:88;pointer-events:none;display:flex;justify-content:flex-end;gap:14px;color:#fff;font-family:"Be Vietnam Pro",sans-serif;font-size:19px;font-weight:700;white-space:nowrap;transition:opacity .5s}.tvb.old{opacity:0}
+.tvb div{display:flex;align-items:center;gap:18px;height:46px;padding:0 20px 0 12px;border-radius:23px;background:rgba(40,24,14,.82)}
+.tvb span{display:flex;align-items:center;gap:9px}.tvb i{display:grid;place-items:center;height:30px;min-width:30px;border-radius:15px;background:#fff;color:#4b2f1b;font-style:normal;font-size:15px;font-weight:800}.tvb .ko{padding:0 9px}.tvb svg{width:21px;height:21px}
+.tvm{position:fixed;right:var(--sx);top:110px;z-index:87;width:292px;padding:16px 20px 18px;border-radius:28px;background:#fff;color:#24405f;pointer-events:none;box-shadow:0 0 0 5px #2f8fe0}.tvm.in{animation:tvin .4s cubic-bezier(.3,1.4,.5,1)}@keyframes tvin{from{transform:translateX(60px);opacity:0}}
+.tvm b{display:flex;align-items:center;gap:8px;font-family:var(--F);font-weight:400;font-size:21px;color:#1d5c96}.tvm b svg{width:34px;height:34px;flex:none}.tvm p{margin:8px 0 8px;font-size:21px;font-weight:700;line-height:1.32}.tvm small{display:block;font-size:18px;font-weight:600;line-height:1.35;color:#54708e}
+
+/* ---------- frame: header on top, the five places down the left ---------- */
+.tv .hud{padding:calc(var(--sy) - 6px) var(--sx) 8px calc(var(--rail) + 26px)!important;z-index:36}
+.tv #fsBtn,.tv #mBtn+#fsBtn,.tv [data-nhap],.tv .nhap,.tv .grab,.tv .kjs,.tv .kjz,.tv .kvt .kro[data-k=turn]:empty{display:none!important}
+.tv .hud .ib{width:52px;height:52px}.tv .hud .ib svg{width:28px;height:28px}.tv .chip{font-size:23px;height:48px;padding:3px 17px 3px 8px}.tv .chip svg{width:30px;height:30px}.tv .hud .nm{font-size:29px}
+/* the bar takes no height of its own, so screens that subtract it get the whole picture */
+.tv .tabbar{left:0!important;top:0;bottom:auto;transform:none!important;width:var(--rail)!important;height:0;padding:0!important;background:none!important;border-radius:0!important;display:block;z-index:37}
+.tv .tabbar::before{content:"";position:absolute;left:0;top:0;width:100%;height:100vh;background:#1f74c4;border-radius:0 34px 34px 0}
+.tv .tabbar .tb{position:absolute!important;left:12px;right:10px;height:112px;padding:10px 2px 8px;font-size:17px;gap:5px;align-content:center;display:grid}
+.tv .tabbar .tb:nth-of-type(1){top:calc(50vh - 296px)}.tv .tabbar .tb:nth-of-type(2){top:calc(50vh - 176px)}.tv .tabbar .tb:nth-of-type(3){top:calc(50vh - 56px)}.tv .tabbar .tb:nth-of-type(4){top:calc(50vh + 64px)}.tv .tabbar .tb:nth-of-type(5){top:calc(50vh + 184px)}
+.tv .tabbar .tb>span:not(.badge){width:56px;height:46px}.tv .tabbar .tb svg{width:34px;height:34px}.tv .tabbar .pill-hl{border-radius:26px}.tv .tb .badge{top:8px;right:20px;width:16px;height:16px}
+.tv #view,.tv .app{padding-bottom:70px}.tv .app{padding-left:0}
+.tv #learn{left:var(--rail)!important;transform:none!important;width:calc(100% - var(--rail))!important}
+
+/* ---------- opening screen ---------- */
+.tv #intro .in-wrap,.tv #intro .in-wrap:has(#whoF),.tv #intro .in-wrap:has(.who-j),.tv #intro .in-wrap:has(.who-k){--eh:380px;width:1120px;height:100vh;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;align-content:center;align-items:center;justify-items:center;gap:20px 46px;padding:var(--sy) var(--sx);overflow:visible}
+.tv #intro .in-title{grid-column:2;grid-row:1;font-size:calc(86px*var(--tz,1));margin:0}.tv .ix-stage{grid-column:1;grid-row:1/5;height:430px}.tv #intro .who{grid-column:2;grid-row:2}.tv .ix-lv{grid-column:2;grid-row:3;width:500px}.tv .ix-go{grid-column:2;grid-row:4;min-height:84px;padding-inline:44px 50px}.tv #intro .ix-go .in-lbl{font-size:36px}
+.tv .ix-l img{height:92px}.tv .ix-l b{font-size:23px}.tv .ix-l>span{font-size:18px}.tv #intro .in-snd{width:62px;height:62px}.tv .who-f{width:min(100%,460px)}.tv .who-f input{font-size:23px;padding:13px 18px}.tv .who-f .btn{font-size:23px}
+.tv #intro .who :is(.who-q,p,small){font-size:20px}.tv #intro .who button:not(.btn){font-size:19px}.tv .who-k button{width:92px}.tv .who-k img{width:66px;height:66px}.tv .ix-ph{display:none}
+
+/* ---------- map ---------- */
+.tv #dayBtn{left:calc(var(--rail) + 24px);bottom:24px;min-height:80px;padding:8px 24px 8px 12px;border-radius:42px 36px 44px 38px}.tv #dayBtn img{width:66px}.tv #dayBtn b{font-size:24px}.tv #dayBtn :is(small,em,span>*:not(b)){font-size:18px}
+.tv #khBtn{right:var(--sx);bottom:286px;width:92px;height:92px;margin:0;border-radius:30px}.tv #khBtn svg{width:70px;height:70px}.tv #khBtn span{font-size:18px;bottom:-17px;transform:translateX(-50%)}
+.tv #lvBtn,.tv #thBtn{right:calc(var(--sx) + 8px);width:76px;height:76px}.tv #lvBtn{bottom:178px}.tv #thBtn{bottom:90px}.tv #lvBtn svg,.tv #thBtn svg{width:48px;height:48px}
+
+/* ---------- sheets: in the middle, bigger, never taller than the screen ---------- */
+.tv #modal .sh{bottom:auto!important;top:50%;width:min(760px,calc(100% - 120px));max-height:calc(100vh - 2*var(--sy) - 8px);overflow-y:auto;transform:translate(-50%,-50%);border-radius:38px;padding:26px 34px 30px;animation:tvsh .28s cubic-bezier(.2,1.2,.4,1)}@keyframes tvsh{from{transform:translate(-50%,-44%) scale(.95);opacity:0}}
+.tv .sh h2{font-size:34px;margin:4px 0 8px}.tv .sh :is(p,.vsub,.rew,.tag,small){font-size:20px;line-height:1.4}.tv .sh .btn{font-size:24px;min-height:62px;padding:12px 32px}.tv .shx{width:54px!important;height:54px!important}
+.tv .thg{max-height:none;grid-template-columns:repeat(4,1fr);gap:14px}.tv .thg>:first-child:nth-last-child(odd){grid-column:1/-1}.tv #modal .sh:has(.thg),.tv #modal .sh:has(.frg){width:min(1000px,calc(100% - 120px))}
+.tv .frg{grid-template-columns:repeat(3,1fr);gap:16px}
+.tv .playbtn{width:120px;height:120px}
+
+/* ---------- lessons: the question on the left, the keys on the right ---------- */
+.tv .pv{max-width:1130px;padding:var(--sy) var(--sx) 76px}.tv .ptop{margin-bottom:4px;padding-inline:2px}.tv .ptop .ib,.tv .spk{width:62px;height:62px}.tv .ptop .ib svg,.tv .spk svg{width:32px;height:32px}
+.tv .eggs i{width:22px!important;height:28px!important}.tv .eggs i.ok::after{left:6px;top:9px;width:9px;height:6px}.tv .eggs{gap:8px!important}
+.tv .qcard{--fv:62px;--kv:86px;margin-top:20px!important;padding:36px 34px 28px!important}.tv .pcard.qcard>.tag{font-size:20px;top:-18px;padding:5px 20px 6px}
+.tv .qcard .q:has(.pad){display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:34px;align-items:center;min-height:420px}
+.tv .qcard .pad{width:100%;max-width:none;gap:13px;margin:0}.tv .qcard .pad button{min-height:88px;font-size:46px}
+.tv .qs{margin:0;grid-template-columns:auto minmax(0,1fr)!important}.tv .qs>.qb{grid-column:2!important;grid-row:1!important;margin:0!important}.tv .qs>.pal{grid-column:1!important;grid-row:1!important;width:128px!important;align-self:end}.tv .qs>.npb{display:none!important}.tv .qs>.vtog{grid-column:1/-1!important;grid-row:2!important;justify-self:center;margin-top:18px!important}
+.tv .pal em{font-size:19px;padding:4px 14px}.tv .pal .bub{font-size:23px;padding:8px 18px}
+.tv .vtog button{font-size:19px!important;padding:9px 18px!important;min-height:46px}
+.tv .qcard .expr{font-size:66px;white-space:nowrap}.tv .qcard .expr.small{font-size:28px;white-space:normal}.tv .qcard .story{font-size:28px;line-height:1.42}.tv .qcard .unit{font-size:28px}.tv .qcard .vcol{font-size:72px}.tv .qcard .vh{font-size:18px}
+.tv .qcard .choices{gap:20px}.tv .qcard .choices button{font-size:44px;padding:44px 10px}.tv .qcard .choices button.eq{font-size:26px;padding-inline:26px}
+.tv .qcard .q.lk,.tv .qcard .q:not(:has(.pad)){min-height:0}.tv .qcard .fb{font-size:32px}.tv .qcard .q:has(.pad)+.fb:not(:empty){position:absolute;left:34px;bottom:18px;width:50%;height:auto;overflow:visible}
+.tv .qcard #row .btn,.tv .qcard .btn{font-size:27px;min-height:70px;padding:12px 40px}.tv .hint{font-size:22px;padding:18px 24px}.tv #vizCap{font-size:25px}.tv .hint summary{font-size:20px}
+.tv .qcard .fig .clk{width:270px}.tv .qcard .fig .shp{max-height:260px}.tv .figp{font-size:23px}
+.tv .quitbar{bottom:50%;transform:translate(-50%,50%);padding:26px 32px;font-size:26px;gap:18px;border-radius:34px;box-shadow:0 0 0 100vmax rgba(30,18,10,.5)}.tv .quitbar .btn{font-size:24px;min-height:62px;padding:10px 30px}
+.tv .res{max-width:1000px;padding-top:26px}.tv .res h2{font-size:52px}.tv .res .vsub{font-size:23px}.tv .res .btn{font-size:26px;min-height:68px;padding:12px 36px}.tv .res li{font-size:22px}.tv .res ul{max-width:640px;columns:1}
+.tv .ecard{margin-top:20px!important}.tv .ecard .pal{width:170px!important}
+
+/* ---------- lists ---------- */
+.tv .vw{padding-left:calc(var(--rail) + 14px);padding-right:14px}.tv .vw:has(#map){padding:0}
+.tv h2.vt{font-size:40px}.tv h3.sec{font-size:30px}
+.tv .cgrid{gap:18px}.tv .cc .nmrow{font-size:21px}.tv .cc svg{max-width:140px}.tv .frb{font-size:20px}.tv .frb b{font-size:24px}.tv .count b{font-size:24px}
+.tv .qc{grid-template-columns:70px minmax(0,1fr) auto;padding:18px 24px;margin-bottom:14px;border-radius:30px}.tv .qc .qi{width:66px;height:66px}.tv .qc .qi svg{width:40px;height:40px}.tv .qc b{font-size:24px}.tv .qc small{font-size:19px}.tv .qc .bar{height:14px;border-radius:7px}.tv .qc .btn{font-size:22px;min-height:58px}.tv .stats b{font-size:38px}.tv .stats span{font-size:19px}.tv .note{font-size:19px}
+
+/* ---------- garden ---------- */
+.tv .gtool{right:var(--sx);top:34px;gap:14px}.tv .gtool button{width:68px;height:68px}.tv .gtool svg{width:38px;height:38px}.tv .gtool [data-gt=fly]{width:78px;height:78px}
+.tv .gdk{left:var(--rail)}.tv .gbt button{font-size:22px;min-height:64px;padding:8px 24px 8px 14px}.tv .gbt svg{width:42px;height:42px}.tv .gs{min-width:150px}.tv .gs b{font-size:19px}.tv .gs .gp{font-size:20px}.tv .ghint{font-size:21px;left:calc(50% + var(--rail)/2)}.tv .grow{border-radius:34px 0 0 0;padding:16px 30px 24px}
+
+/* ---------- lands ---------- */
+.tv .ld-t{left:var(--sx);top:calc(var(--sy) + 2px);transform:none}.tv .ld-t b{font-size:30px}.tv .ld-x{right:var(--sx);top:var(--sy);width:62px;height:62px}.tv .ld-x svg{width:32px;height:32px}
+.tv .wm-q,.tv #land.wm-no .wm-q{top:var(--sy);left:320px;right:108px;transform:none;margin-inline:auto;max-width:calc(100% - 428px);font-size:25px;padding:9px 28px 9px 10px;border-radius:44px}.tv .wm-q img{width:72px;height:72px}.tv .wm-b{bottom:24px;gap:16px}.tv .wm-b button{height:76px;min-width:84px;font-size:32px;border-radius:38px;padding-inline:30px}
+.tv .wm-e{bottom:34px;width:680px;font-size:22px}.tv .wm-e h3{font-size:34px}.tv .wm-e button{font-size:24px}
+.tv #land .sp button{font-size:18px}.tv .s3-c{left:var(--sx)}.tv .s3-r{right:var(--sx)!important}.tv .s3-l{left:var(--sx)!important;top:var(--sy)!important}
+html[data-tv=land] .tvb{justify-content:space-between}
+
+/* ---------- block world ---------- */
+.tv #khoi .kx{right:var(--sx);top:var(--sy);width:62px;height:62px}.tv .kt{left:var(--sx);top:var(--sy);height:62px;border-radius:31px;padding-right:26px}.tv .kt b{font-size:28px}.tv .kt i{font-size:21px}.tv .kt svg{width:44px;height:44px}
+.tv .ks{font-size:24px;top:calc(var(--sy) + 2px);left:350px;right:110px;margin-inline:auto;max-width:700px;transform:translateY(-14px)}.tv .ks.on{transform:none}.tv #khoi .kp{font-size:25px;min-height:74px;border-radius:37px}.tv #khoi .kp.go{font-size:28px;min-height:82px;border-radius:41px}.tv #khoi .kp svg{width:46px;height:46px}.tv .kbt{padding-bottom:var(--sy);gap:14px}
+.tv .kl{height:62px;border-radius:31px;font-size:24px!important;padding-right:24px}.tv .kl svg{width:42px;height:42px}
+.tv #khoi .kpal button{width:78px;height:78px}.tv .kpal canvas{width:66px;height:66px}.tv .kh{font-size:28px;min-width:48px;height:46px;border-radius:23px}
+.tv #khoi .ktb button{font-size:21px;height:54px;border-radius:27px;padding-right:20px}.tv #khoi .ktb svg{width:36px;height:36px}.tv #khoi .kshelf button{width:108px;font-size:17px}.tv .kvt.l{left:var(--sx)}.tv .kvt.r{right:var(--sx)}.tv .kvt{top:96px}.tv #khoi .kvt .kro{width:60px;height:60px}
+.tv .kpip span{font-size:19px;bottom:-32px}.tv #khoi .kbk button{font-size:23px;height:42px;min-width:66px}
+
+/* ---------- the parents' pages ---------- */
+.tv .pa{max-width:860px!important}.tv .pa-h{min-height:70px}.tv .pa-h h2{font-size:36px}.tv .px{width:58px;height:58px}.tv .pl>button{min-height:74px;padding:10px 24px;gap:18px}.tv .pic{width:50px;height:50px}.tv .pic svg{width:30px;height:30px}.tv .pl b{font-size:23px}.tv .pl span{font-size:20px}.tv .pl>button+button::before{left:92px}
+.tv .pk-h b{font-size:28px}.tv .pk-h em{font-size:20px}.tv .pk-h u{font-size:21px}.tv .pk-h img{width:72px;height:72px}.tv .pa :is(.pt,.vsub,.pw-t,.pw-n,.ph){font-size:20px!important}.tv .pw-b span{font-size:18px}.tv .pa .btn{font-size:22px}.tv .pa :is(input,textarea){font-size:21px!important}.tv .vrate button,.tv .vopt{font-size:21px}.tv .vopt span{font-size:18px}.tv .tvrw b{display:block;font-size:23px;margin-bottom:12px;color:#24405f}
+
+/* ---------- our own screens ---------- */
+.tvo{position:fixed;inset:0;z-index:9900;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#a9e0ff,#e8f7ff 60%,#bfe89a 60%);color:#4b2f1b;text-align:center;opacity:0;transition:opacity .25s}.tvo.on{opacity:1}
+.tvo h2{margin:0;font-family:var(--F);font-weight:400;font-size:58px;color:#fff;-webkit-text-stroke:12px #7a4a22;paint-order:stroke fill}.tvo p{margin:0;font-size:28px;font-weight:700}.tvo small{display:flex;align-items:center;gap:10px;margin-top:18px;padding:9px 22px 9px 14px;border-radius:26px;background:#fff;font-size:20px;font-weight:700;color:#24405f}.tvo small svg{width:34px;height:34px}
+.tvo button{font:inherit;border:0;cursor:pointer}.bean{display:block;width:230px;height:230px;border-radius:50%;border:12px solid #fff;overflow:hidden;background:#ffe3a6}.bean img{width:100%;height:100%;object-fit:cover}.rsb{height:300px;display:grid;align-content:end}.jmp .bean{animation:tvj .6s cubic-bezier(.3,.7,.4,1)}@keyframes tvj{35%{transform:translateY(-70px) scale(.96,1.05)}80%{transform:scale(1.08,.92)}}
+.tvo .cnt{min-width:220px;height:104px;border-radius:52px;background:#ff8a1f;color:#fff;font-family:var(--F);font-size:58px;line-height:1}.tvo .cnt i{font-style:normal;font-size:34px;opacity:.85}.tvo .cnt.back{font-size:34px;padding:0 44px}.rst.hd small{background:#ffd23f}.rst.ok .cnt{background:#2fbd6b}
+.byr{display:flex;gap:26px;margin-top:20px}.byr button{height:88px;padding:0 46px;border-radius:44px;background:#fff;font-family:var(--F);font-size:32px;color:#4b2f1b}.byr .go{background:#ff8a1f;color:#fff}
+.tvo.kbd{background:rgba(36,64,95,.72)}.kbx{width:1010px;padding:24px 30px 30px;border-radius:40px;background:#fff}.kbx>b{font-size:22px;color:#5b7492}.kbx output{display:block;height:70px;margin:8px 0 16px;border-radius:22px;background:#eef4fb;font-family:var(--F);font-size:40px;line-height:66px;color:#24405f;white-space:pre}
+.kbr{display:grid;gap:11px}.kbr>div{display:flex;justify-content:center;gap:11px}.kbr button{min-width:82px;height:66px;padding:0 14px;border-radius:22px;background:#e2effc;color:#1d4a78;font-size:31px;font-weight:700}.kbr .tn button{min-width:128px;background:#fff0c9;color:#8a5326;font-size:24px}.kbr .fx button{min-width:170px;font-size:24px}.kbr .fx .on{background:#ffd23f}.kbr .fx .go{background:#2fbd6b;color:#fff}
+@media (prefers-reduced-motion:reduce){.tvr i,.jmp .bean{animation:none!important}}
+/* a tab change must not leave the garden hanging from a moving box */
+.tv .vw{transform:none!important}
+.tv #land.on .ld-t{transform:none}
+/* a growing circle repaints the whole picture every frame; a fade costs a television chip nothing */
+.tv #land,.tv #land.on,.tv #land.off{clip-path:none;transition:opacity .28s}.tv #land{opacity:0}.tv #land.on{opacity:1}.tv #land.off{opacity:0}
+html[data-tv=dao] .tvb{bottom:200px;left:110px;right:110px;justify-content:center}
+
+/* ---------- space ---------- */
+.tv .s3-r{right:var(--sx);bottom:120px;gap:14px}.tv .s3-r .b,.tv #land.s3 .ld-x{width:64px;height:64px}.tv .s3-r .b svg{width:36px;height:36px}.tv .s3-r .s3k{height:50px;font-size:23px}.tv .s3-r .s3-go{width:86px;height:86px}.tv .s3-r .rg{width:100px;height:100px}
+.tv .s3-l .b{width:64px;height:64px}.tv .s3-t b{font-size:40px}.tv .s3-t p{font-size:22px;max-width:640px}.tv .s3-t p strong{font-size:24px}
+.tv #land.s3 .sp button{width:98px;height:98px;font-size:16px;letter-spacing:-.02em}.tv .s3-c{bottom:128px!important}.tv .s3-c em{font-size:25px!important}.tv .s3-c small{font-size:17px!important}.tv .s3-ht{font-size:22px!important}.tv .s3-q b{font-size:46px}
+.tv .s3-p button{font-size:23px}
+html[data-tv=khoi] .tvb{bottom:128px}
