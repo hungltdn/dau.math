@@ -1129,6 +1129,7 @@ button.ztitle:active{transform:scale(.96)}button.ztitle.tap{animation:ztap .5s c
 <script src="gifts.js"></script>
 <script src="friends.js"></script>
 <script src="world.js"></script>
+<script src="nghi.js"></script>
 <script src="vu-tru.js"></script>
 <script src="vu-tru-am.js"></script>
 <script src="lands.js"></script>
@@ -1526,7 +1527,7 @@ function go(v,instant){
 }
 /* every tab keeps its own box; it is rebuilt only when something in it changed */
 const VW={};
-function vsig(){return JSON.stringify([ST,Z.map(z=>z.sub),curTh,meP().s,meP().n,meP().u,innerWidth,!!M3&&!m3Off,store.get('ddp-run',null),new Date().toDateString()])}
+function vsig(){return JSON.stringify([ST,Z.map(z=>z.sub),curTh,meP().s,meP().n,meP().u,innerWidth,!!M3&&!m3Off,store.get('ddp-run',null),ddNC.sig(),new Date().toDateString()])}
 function showBox(v){for(const k in VW){const b=VW[k];if(k!==v&&!b.hidden){b._y=scrollY;b.hidden=true}}if(v==='learn')return null;let b=VW[v];if(!b){b=VW[v]=document.createElement('div');b.className='vw';$('#view').append(b)}b.hidden=false;return b}
 function resumeView(){const b=VW[view];if(!b||!b._sig||b._sig!==vsig())return false;
   leaveView();showBox(view);scrollTo(0,view==='map'?b._y||0:0);
@@ -1777,17 +1778,18 @@ function shopStart(){cancelAnimationFrame(shopRaf);const px=Math.round(112*Math.
 function g3Fail(){g3Off=true;if(G3){G3.stop();G3.canvas.remove()}G3=null;if(view==='garden')renderView()}
 function g3New(){G3=makeGarden3D(M3.kit,{reduce,night:()=>{const h=new Date().getHours();return h>=18||h<5},paused:()=>document.hidden||$('#ov').classList.contains('open')||$('#modal').classList.contains('open')||!!$('#intro:not(.out)')||dancing||ddLand.isOpen||ddKhoi.isOpen});G3.lost(g3Fail)}
 /* every land's sign opens its own mission; what was done there shows under the sign */
-function landMarks(){const w=store.get('ddp-world',{});document.querySelectorAll('[data-land]').forEach(b=>{const h=ddWorld.mark(+b.dataset.land,w),o=b.nextElementSibling;if(o&&o.classList.contains('zw'))o.remove();if(h)b.insertAdjacentHTML('afterend',h)})}
+ddNC.coin=ICO.coin;ddNC.thuong=n=>{ST.coins+=n;save();hud(true)};ddNC.closed=()=>{if(view==='quest'&&!$('#ov').classList.contains('open'))renderView()};
+function landMarks(){const w=store.get('ddp-world',{});document.querySelectorAll('[data-land]').forEach(b=>{const h=ddWorld.mark(+b.dataset.land,w),o=b.nextElementSibling;if(o&&o.classList.contains('zw'))o.remove();if(h)b.insertAdjacentHTML('afterend',h)});ddNC.marks()}
 function landOpen(b,z){if(ddLand.isOpen)return;const q=b.querySelector('.zs-i').getBoundingClientRect();sfx('pop');b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');burst(q.left+q.width/2,q.top+q.height/2,26,.7);
-  setTimeout(()=>{ddLand.open(z,{x:q.left+q.width/2,y:q.top+q.height/2,ctx,sound:()=>typeof sfxOn==='undefined'||sfxOn,speak:t=>say(t),voice:()=>voiceOn,lv:ST.lv,mem:v=>v===undefined?store.get('ddp-sol',null):store.set('ddp-sol',v),world:v=>v===undefined?store.get('ddp-world',{}):store.set('ddp-world',v),right(f){try{const L=store.get('ddp-log',{}),k=dayS(),d=L[k]||(L[k]={q:0,ok:0,s:0,k:{}});d.q++;if(f)d.ok++;d.s+=9;store.set('ddp-log',L);qEvent('correct',1)}catch(e){}},name:(()=>{try{return curName()}catch(e){return''}})(),av:($('.hud img')||{}).src||'',font:getComputedStyle(document.documentElement).getPropertyValue('--F')||'sans-serif',close:ICO.x,coin:ICO.coin,
-    reward(q){const d=dayS(0);let L=store.get('ddp-land',{});if(L.d!==d)L={d,z:[]};if(!q)setTimeout(()=>say('Tuyệt vời! Con giỏi lắm!'),500);if(L.z.includes(z))return 0;L.z.push(z);store.set('ddp-land',L);ST.coins+=3;save();hud(true);return 3},closed(){stopAll();landMarks()}});if(z===7)say(ddLand.names[z]+'. '+ddLand.how[z]+'.')},reduce?0:260)}
+  setTimeout(()=>{ddLand.open(z,{x:q.left+q.width/2,y:q.top+q.height/2,ctx,sound:()=>typeof sfxOn==='undefined'||sfxOn,speak:t=>say(t),voice:()=>voiceOn,lv:ST.lv,mem:v=>v===undefined?store.get('ddp-sol',null):store.set('ddp-sol',v),world:v=>v===undefined?store.get('ddp-world',{}):store.set('ddp-world',v),want:ddNC.want(z),played(){ddNC.played(z)},right(f,q){try{if(!ddNC.round(z,f,q)){const L=store.get('ddp-log',{}),k=dayS(),d=L[k]||(L[k]={q:0,ok:0,s:0,k:{}});d.q++;if(f)d.ok++;d.s+=9;store.set('ddp-log',L)}qEvent('correct',1)}catch(e){}},name:(()=>{try{return curName()}catch(e){return''}})(),av:($('.hud img')||{}).src||'',font:getComputedStyle(document.documentElement).getPropertyValue('--F')||'sans-serif',close:ICO.x,coin:ICO.coin,
+    reward(q){const d=dayS(0);let L=store.get('ddp-land',{});if(L.d!==d)L={d,z:[]};if(!q)setTimeout(()=>say('Tuyệt vời! Con giỏi lắm!'),500);if(L.z.includes(z))return 0;L.z.push(z);store.set('ddp-land',L);ST.coins+=3;save();hud(true);return 3},closed(){stopAll();ddNC.stop();landMarks()}});if(z===7)say(ddLand.names[z]+'. '+ddLand.how[z]+'.')},reduce?0:260)}
 addEventListener('keydown',e=>{if(e.key==='Escape')ddLand.close()});
 /* the block world: a village to build with maths, and an island to build anything on */
-function khoiOpen(b,mode){if(ddKhoi.isOpen||ddLand.isOpen)return;sfx('pop');const q=b.getBoundingClientRect(),F=()=>store.get('ddp-khoif',{}),K={v:'ddp-khoi',i:'ddp-khoiw'};burst(q.left+q.width/2,q.top+q.height/2,22,.7);
+function khoiOpen(b,mode,first){if(ddKhoi.isOpen||ddLand.isOpen)return;sfx('pop');const q=b.getBoundingClientRect(),F=()=>store.get('ddp-khoif',{}),K={v:'ddp-khoi',i:'ddp-khoiw'};burst(q.left+q.width/2,q.top+q.height/2,22,.7);
   ddKhoi.open(mode,{ctx,sound:()=>sfxOn,speak:t=>say(t),lv:ST.lv,av:($('.hud img')||{}).src||'',close:ICO.x,coin:ICO.coin,
     mem(k,v){if(K[k])return v===undefined?store.get(K[k],null):store.set(K[k],v);const f=F();if(v===undefined)return f[k];f[k]=v;store.set('ddp-khoif',f)},
     reward(n){ST.coins+=n;save();hud(true);return n},ship(){const f=F(),d=dayS(0);if(f.sd!==d){f.sd=d;f.sn=0}if(f.sn>=3)return 0;f.sn++;store.set('ddp-khoif',f);return this.reward(3)},
-    right(f){try{const L=store.get('ddp-log',{}),k=dayS(),d=L[k]||(L[k]={q:0,ok:0,s:0,k:{}});d.q++;if(f)d.ok++;d.s+=60;store.set('ddp-log',L);qEvent('correct',1)}catch(e){}},
+    first,right(f,id,l){try{if(!ddNC.job(id,f,l)){const L=store.get('ddp-log',{}),k=dayS(),d=L[k]||(L[k]={q:0,ok:0,s:0,k:{}});d.q++;if(f)d.ok++;d.s+=60;store.set('ddp-log',L)}qEvent('correct',1)}catch(e){}},
     fail(){toast('Chưa mở được Làng Khối. Bố mẹ kiểm tra mạng rồi thử lại nhé.');sfx('no')},closed(){stopAll()}})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kh]');if(!b)return;e.stopPropagation();ctx();khoiOpen(b,b.dataset.kh)},true);
 
@@ -1925,7 +1927,7 @@ function weekDots(){const L=new Set(days().L);return`<div class="wdots">${Array.
 function endCard(h,sub,mid,btn){$('#ov').innerHTML=`<div class="pv res"><div class="pcard qcard ecard"><div class="pal happy"><span class="bi">${DNO}</span></div><h2>${h}</h2><p class="vsub">${sub}</p>${mid}<div class="row">${btn}</div></div></div>`}
 function dayEnd(){stopAll();NHAP.reset();const tot=P.n0,first=tuLam(),again=dayDone(),D=days();if(!again){D.L=[...D.L,dayS()].slice(-60);store.set('ddp-days',D)}
   const gain=(again?5:20)+first*2;ST.coins+=gain;qEvent('streak',P.maxStreak,'max');if(first===tot)qEvent('perfect',1);save();hud(true);store.set('ddp-day',{d:dayS(),done:1});const n=dayStreak();
-  endCard(first>=tot*.8?'Giỏi quá!':'Con đã cố gắng!',`Con tự làm được ${first}/${tot} câu`,`${weekDots()}<p class="dst">${n>1?`${n} ngày liền rồi!`:'Mai mình học tiếp nhé!'}</p><div class="gain">${ICO.coin}<span>+${gain}</span></div>`,'<button class="btn" data-a="toMap">Xong</button>');
+  endCard(first>=tot*.8?'Giỏi quá!':'Con đã cố gắng!',`Con tự làm được ${first}/${tot} câu`,`${weekDots()}<p class="dst">${n>1?`${n} ngày liền rồi!`:'Mai mình học tiếp nhé!'}</p><div class="gain">${ICO.coin}<span>+${gain}</span></div>${ddNC.tiep()}`,'<button class="btn" data-a="toMap">Xong</button>');
   sfx('win');burst(innerWidth*.3,innerHeight*.35,60,1.1);burst(innerWidth*.7,innerHeight*.35,60,1.1);setTimeout(()=>say(`${first>=tot*.8?'Giỏi quá':'Con đã cố gắng'}! Bài hôm nay xong rồi. ${n>1?`Con đã học ${n} ngày liền.`:'Mai mình học tiếp nhé!'}`),600);dayUI();applyLevel()}
 function dayUI(){$('#khBtn').hidden=view!=='map';const b=$('#dayBtn');if(!b)return;const r=dayRun(),dn=dayDone(),n=dayStreak();b.hidden=view!=='map';b.classList.toggle('done',dn&&!r);b.innerHTML=`<img src="in-rex.webp" alt=""><span><b>Bài hôm nay</b>${r&&r.res.length?`Còn ${r.qs.length-r.res.length} câu`:dn?(n>1?n+' ngày liền':'Đã xong'):'10 câu'}</span>`}
 /* ---------- a few quick questions to find the right place to start ---------- */
@@ -1937,10 +1939,8 @@ function placeEnd(){stopAll();NHAP.reset();const r=ddBai.thu.xong(PL),id=r.lv,i=
 function placeAsk(){if(allStars()||store.get('ddp-placed',0)||view!=='map'||P||PRO.isNew)return;if($('#modal').classList.contains('open')||$('#ov').classList.contains('open')){setTimeout(placeAsk,4000);return}store.set('ddp-placed',1);modal(`<div class="grab"></div><div class="fmj"><img src="in-rex.webp" alt="" width="130"><h2>Con làm thử 6 câu nhé!</h2><p class="psub">Để tìm bài vừa sức với con. Khoảng 2 phút.</p><button type="button" class="btn" data-a="place">Làm thử</button><button type="button" class="btn ghost" data-a="placeNo">Để sau</button></div>`);say('Con làm thử sáu câu nhé!')}
 /* ---------- weekly report for parents ---------- */
 /* one week at a glance: seven bars, one line of numbers, one piece of advice */
-function weekHTML(){const L=store.get('ddp-log',{}),D=Array.from({length:7},(_,i)=>{const s=dayS(i-6);return Object.assign({q:0,ok:0,k:{}},L[s],{day:s})}),q=D.reduce((a,x)=>a+x.q,0),ok=D.reduce((a,x)=>a+x.ok,0),n=D.filter(x=>x.q).length,mx=Math.max(10,...D.map(x=>x.q)),pc=q?Math.round(ok/q*100):0,K={};
-  D.forEach(x=>Object.entries(x.k||{}).forEach(([k,[a,w]])=>{const e=K[k]||(K[k]=[0,0]);e[0]+=a;e[1]+=w}));let bad=Object.entries(K).filter(([k,v])=>KL[k]&&v[0]>=3&&v[1]/v[0]>=.3);
-  if(!bad.length)bad=Object.entries(store.get('dd2-stats',{})).filter(([k,s])=>KL[k]&&s.t>=5&&s.w/s.t>=.3).map(([k,s])=>[k,[s.t,s.w]]);bad.sort((a,b)=>b[1][1]/b[1][0]-a[1][1]/a[1][0]);
-  const tip=!q?['Tuần này bé chưa học','Mỗi ngày một Bài hôm nay là đủ.']:pc<60?['Bé đang thấy khó','Nên chọn cấp dễ hơn hoặc chơi lại vài trạm cũ.']:bad.length?['Nên luyện thêm',bad.slice(0,2).map(([k])=>KL[k]).join(', ')]:pc>=92&&n>2&&ST.lv!=='kho'?['Bé làm rất tốt','Có thể cho bé thử cấp cao hơn.']:['Bé đang học tốt',n<4?'Học đều 4 đến 5 ngày mỗi tuần sẽ nhớ lâu hơn.':'Cứ giữ nhịp này nhé.'];
+function weekHTML(){const L=store.get('ddp-log',{}),D=Array.from({length:7},(_,i)=>{const s=dayS(i-6);return Object.assign({q:0,ok:0,k:{}},L[s],{day:s})}),q=D.reduce((a,x)=>a+x.q,0),ok=D.reduce((a,x)=>a+x.ok,0),n=D.filter(x=>x.q).length,mx=Math.max(10,...D.map(x=>x.q)),pc=q?Math.round(ok/q*100):0,bad=ddBai.yeu(2);
+  const tip=!q?['Tuần này bé chưa học','Mỗi ngày một Bài hôm nay là đủ.']:pc<60?['Bé đang thấy khó','Nên chọn cấp dễ hơn hoặc chơi lại vài trạm cũ.']:bad.length?['Nên luyện thêm',bad.map(ddBai.ten).join(', ')]:pc>=92&&n>2&&ST.lv!=='kho'?['Bé làm rất tốt','Có thể cho bé thử cấp cao hơn.']:['Bé đang học tốt',n<4?'Học đều 4 đến 5 ngày mỗi tuần sẽ nhớ lâu hơn.':'Cứ giữ nhịp này nhé.'];
   return`<div class="pw"><div class="pw-b" role="img" aria-label="Số câu mỗi ngày trong 7 ngày qua">${D.map((x,i)=>{const d=new Date(x.day+'T12:00').getDay();return`<div class="${i===6?'now':''}"><i><u style="height:${x.q?Math.max(16,Math.round(x.q/mx*100)):0}%"></u></i><span>${d?'T'+(d+1):'CN'}</span></div>`}).join('')}</div>${q?`<p class="pw-n"><b>${n}</b> ngày học<i></i><b>${q}</b> câu<i></i>đúng <b>${pc}%</b></p>`:''}<div class="pw-t ${bad.length||q&&pc<60?'w':''}"><b>${tip[0]}</b><span>${tip[1]}</span></div></div>`}
 function startPlay(i,fresh){
   closeModal();let run=fresh?null:getRun(i,true);const n=NODES[i];store.set('ddp-at',i);if(run&&!run.qs.every(q=>q&&G[q.k]))run=null;
@@ -2041,7 +2041,7 @@ function results(){
   <h2>${stars?(stars===3?'Xuất sắc!':'Qua trạm rồi!'):'Chưa qua trạm'}</h2><p class="vsub">Con tự làm được ${first}/${tot} câu</p>
   <div class="gain">${ICO.coin}<span id="gainN">+0</span></div>
   ${wrong.length?`<ul>${wrong.map(q=>`<li><span>${show(q)}</span><span>${ans(q)}</span></li>`).join('')}</ul>`:''}
-  <div class="row">${newEgg?`<button class="btn big" data-a="hatch">Ấp trứng!</button>`:''}${stars?(stars<3?`<button class="btn ghost" data-a="retry">Chơi lại lấy 3 sao</button>`:''):`<button class="btn big" data-a="retry">${de?'Bài dễ hơn':'Làm lại'}</button>`}<button class="btn ${newEgg||!stars?'ghost':'big'}" data-a="toMap">Về bản đồ</button></div></div>`;
+  <div class="row">${newEgg?`<button class="btn big" data-a="hatch">Ấp trứng!</button>`:''}${stars?(stars<3?`<button class="btn ghost" data-a="retry">Chơi lại lấy 3 sao</button>`:''):`<button class="btn big" data-a="retry">${de?'Bài dễ hơn':'Làm lại'}</button>`}<button class="btn ${newEgg||!stars?'ghost':'big'}" data-a="toMap">Về bản đồ</button></div>${first<tot*.75?ddNC.tiep(n.k,1):''}</div>`;
   for(let i=0;i<stars;i++)setTimeout(()=>sfx('star'),300+i*250);
   const gn=$('#gainN');let k=0;const iv=setInterval(()=>{k=Math.min(gain,k+Math.ceil(gain/20));gn.textContent='+'+k;sfx('tick');if(k>=gain)clearInterval(iv)},45);
   if(stars){setTimeout(()=>{sfx('win');burst(innerWidth*.3,innerHeight*.35,60,1.1);burst(innerWidth*.7,innerHeight*.35,60,1.1)},900)}
@@ -2142,6 +2142,7 @@ function questHTML(){
   const Q=quests(),allC=Q.ids.every(id=>Q.c[id]),done=Object.keys(ST.stars).filter(k=>ST.stars[k]>=1).length;
   const dt=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'numeric'});
   return `${vhead('Nhiệm vụ',`Nhiệm vụ hôm nay. ${Q.ids.map(id=>QP.find(q=>q.id===id).t).join('. ')}. Làm xong mỗi nhiệm vụ được 20 hạt vàng.`)}
+  ${ddNC.quest()}
   ${Q.ids.map(id=>{const q=QP.find(x=>x.id===id),p=Math.min(q.n,Q.p[id]||0),ok=p>=q.n,cl=Q.c[id];return `<div class="qc${cl?' done':''}" style="--qc:${q.c}" data-say="${q.t}"><div class="qi">${QI[id]}</div><div><b>${q.t}</b><div class="bar"><i style="width:${p/q.n*100}%"></i></div><small>${p}/${q.n}</small></div>${cl?'<small>Đã nhận</small>':`<button class="btn" data-claim="${id}" ${ok?'':'disabled'}>${ICO.coin}20</button>`}</div>`}).join('')}
   <div class="qc${Q.all?' done':''}" style="--qc:#f5a300"><div class="qi">${ICO.chest.replace('class="ni"','')}</div><div><b>Hoàn thành cả 3 nhiệm vụ</b><small>Thưởng thêm 30 hạt vàng</small></div>${Q.all?'<small>Đã nhận</small>':`<button class="btn" data-claim="all" ${allC?'':'disabled'}>${ICO.coin}30</button>`}</div>
   <h3 class="sec">Thành tích</h3>
@@ -2251,7 +2252,7 @@ function voiceSec(){
 /* parents see one short screen; everything else is one tap away */
 let pPg='';
 const PIC=(c,p)=>`<i class="pic" style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>`;
-const PGS={kids:['Các bé','#ff8a3d','<circle cx="9" cy="9" r="3.500"/><path d="M3 19c0-4 3-6 6-6s6 2 6 6M16 6.500a3 3 0 0 1 0 6M18 14c2 .6 3 2.400 3 5"/>'],sync:['Dùng nhiều máy','#2b93e6','<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.500 1A3.500 3.500 0 0 1 17.500 18z"/>'],voice:['Giọng đọc','#2fbd6b','<path d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>'],gift:['Quà và điểm','#f2545f','<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.500S11 3 12 7c1-4 5-4 5-2.500S15 7 12 7z"/>'],del:['Xóa dữ liệu','#93a1b5','<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>']};
+const PGS={hoc:['Bé vững tới đâu','#12a08a','<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>'],kids:['Các bé','#ff8a3d','<circle cx="9" cy="9" r="3.500"/><path d="M3 19c0-4 3-6 6-6s6 2 6 6M16 6.500a3 3 0 0 1 0 6M18 14c2 .6 3 2.400 3 5"/>'],sync:['Dùng nhiều máy','#2b93e6','<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.500 1A3.500 3.500 0 0 1 17.500 18z"/>'],voice:['Giọng đọc','#2fbd6b','<path d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>'],gift:['Quà và điểm','#f2545f','<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.500S11 3 12 7c1-4 5-4 5-2.500S15 7 12 7z"/>'],del:['Xóa dữ liệu','#93a1b5','<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>']};
 function syncHTML(){const s=window.__ddSync||{};return`${FAM?FAM.card():`<div class="pc"><p class="pt">${s.st==='cloud'?'Tiến độ của bé đang được lưu vào tài khoản Claude của bạn. Mở app bằng cùng tài khoản là thấy lại.':'Tiến độ đang lưu trên máy này.'}</p></div>`}
   <details class="pc pd"><summary>${FAM?'Chuyển tiến độ từ bản cũ':'Chuyển sang bản web'}</summary><p class="pt">Lấy mã ở máy cũ rồi dán vào máy mới. Mã này chỉ mang theo sao, hạt vàng và bạn nhỏ.</p><button class="btn" type="button" id="mvGet">Lấy mã của ${escH(curName())}</button><textarea id="mvBox" rows="3" aria-label="Mã chuyển máy" placeholder="Dán mã vào đây" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="btn ghost" type="button" id="mvPut">Nhập mã này</button><p class="pt" id="mvMsg" role="status"></p></details>`}
 const getRW=()=>{const a=store.get('dd2-rw',null)||ddGifts.def;return[0,1,2].map(i=>ddGifts.name(a[i]))};
@@ -2266,9 +2267,9 @@ document.addEventListener('submit',e=>{if(e.target.id!=='gOwn')return;e.preventD
 
 function parentHTML(){
   const X=`<button class="px" data-a="closeParent" aria-label="Đóng">${ICO.x}</button>`;
-  if(PGS[pPg])return`<div class="pv pa" data-page="${pPg}"><div class="pa-h"><button class="px" data-pg="" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>${PGS[pPg][0]}</h2>${X}</div>${pPg==='kids'?kidsSec():pPg==='sync'?syncHTML():pPg==='voice'?voiceSec():pPg==='gift'?giftHTML():`<div class="pc"><p class="pt">Chỉ xóa của ${escH(curName())}. Xóa rồi không lấy lại được.</p><div class="danger"><button class="btn" data-a="resetAdv">Xóa phiêu lưu</button><button class="btn" data-a="resetLearn">Xóa Học toán</button></div></div>`}</div>`;
+  if(PGS[pPg])return`<div class="pv pa" data-page="${pPg}"><div class="pa-h"><button class="px" data-pg="" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>${PGS[pPg][0]}</h2>${X}</div>${pPg==='hoc'?ddNC.page():pPg==='kids'?kidsSec():pPg==='sync'?syncHTML():pPg==='voice'?voiceSec():pPg==='gift'?giftHTML():`<div class="pc"><p class="pt">Chỉ xóa của ${escH(curName())}. Xóa rồi không lấy lại được.</p><div class="danger"><button class="btn" data-a="resetAdv">Xóa phiêu lưu</button><button class="btn" data-a="resetLearn">Xóa Học toán</button></div></div>`}</div>`;
   const p=meP(),done=Object.keys(ST.stars).filter(k=>ST.stars[k]>=1).length,kids=PRO.list.filter(x=>x.s!=='be'),ng=store.get('dd2-gifts',[]).filter(x=>!x.given).length;
-  const sub={kids:kids.map(x=>escH(x.n)).join(', '),sync:FAM?(FAM.on?'Đang lưu':'Chưa bật'):window.__ddSync&&window.__ddSync.st==='cloud'?'Đang lưu':'Trên máy này',voice:!voiceOn?'Đang tắt':ddUseVO()?'Hà Nội':'Đang bật',gift:ng?ng+' quà chưa trao':'',del:''};
+  const sub={hoc:ddNC.brief(),kids:kids.map(x=>escH(x.n)).join(', '),sync:FAM?(FAM.on?'Đang lưu':'Chưa bật'):window.__ddSync&&window.__ddSync.st==='cloud'?'Đang lưu':'Trên máy này',voice:!voiceOn?'Đang tắt':ddUseVO()?'Hà Nội':'Đang bật',gift:ng?ng+' quà chưa trao':'',del:''};
   return`<div class="pv pa"><div class="pa-h"><h2>Bố mẹ</h2>${X}</div>
   <div class="pc pk"><button type="button" class="pk-h" data-kedit="${escH(p.s)}"><img src="${escH(avOf(p))}" alt=""><span><b>${escH(p.n)}</b><em>Cấp ${LEVELS[ST.lv].n} · ${done}/${NODES.length} trạm</em></span><u>Sửa</u></button>${weekHTML()}</div>
   <div class="pc pl">${Object.entries(PGS).map(([k,[n,c,i]])=>`<button type="button" data-pg="${k}">${PIC(c,i)}<b>${n}</b><span class="${k==='gift'&&ng?'hot':k==='sync'&&FAM&&!FAM.on?'hot':''}">${sub[k]}</span><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M3 4l6 6-6 6" fill="none" stroke="#b9c5d6" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${k==='voice'?`<button type="button" id="allTh" role="switch" aria-checked="${!!store.get('ddp-allth',false)}">${PIC('#a678ea','<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>')}<b>Mở sẵn mọi bản đồ</b><i class="sw"></i></button>`:''}`).join('')}</div>${window.__ver?`<div class="pver"><span>Bản ${window.__ver}</span><button type="button" id="freshBtn">Tải bản mới nhất</button><small>Ảnh hành tinh: NASA, JPL, USGS; Solar System Scope, NestaEric, Shady Tex (CC BY 4.0). Giọng đọc: VAIS-1000 (CC BY 4.0).</small></div>`:''}</div>`}
@@ -2298,7 +2299,7 @@ document.addEventListener('click',e=>{
   if(d.pgift!=null){const gs=store.get('dd2-gifts',[]),x=gs[+d.pgift];if(x){x.given=!x.given;store.set('dd2-gifts',gs);$('#ov').innerHTML=parentHTML()}return}
   if(d.a==='resetAdv'||d.a==='resetLearn'){if(t.dataset.arm!=='1'){t.dataset.arm='1';const o=t.textContent;t.textContent='Bấm lần nữa để xóa';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent=o}},4000);return}
     store.set('dd-epoch',Date.now());if(d.a==='resetAdv'){store.set('ddp-run',null);store.set('ddp-at',null);store.set('ddp-lt',{});ST={lv:ST.lv,sets:{},coins:20,stars:{},hatched:{},chars:[],garden:[],bag:{},quest:null,seen:0,hello:1};save();applyLevel();hud()}
-    else{['ddp-sk','ddp-log','dd2-bank-de','dd2-bank-vua','dd2-best-de','dd2-best-vua','dd2-tbest-de','dd2-tbest-vua','dd2-run','dd2-run-de','dd2-run-vua','dd2-stats','dd2-bank','dd2-best','dd2-stars','dd2-tests','dd2-tbest','dd2-gifts','dd2-les','dd2-pref','dd2-T','dd2-view'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});const f=$('#learn');if(f.src)f.src=f.src}
+    else{['ddp-sk','ddp-nghi','ddp-log','dd2-bank-de','dd2-bank-vua','dd2-best-de','dd2-best-vua','dd2-tbest-de','dd2-tbest-vua','dd2-run','dd2-run-de','dd2-run-vua','dd2-stats','dd2-bank','dd2-best','dd2-stars','dd2-tests','dd2-tbest','dd2-gifts','dd2-les','dd2-pref','dd2-T','dd2-view'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});const f=$('#learn');if(f.src)f.src=f.src}
     sfx('pop');$('#ov').innerHTML=parentHTML();renderView();return}
   if(d.view){go(d.view);return}
   if(d.node!=null){openStation(+d.node);return}
@@ -2440,6 +2441,7 @@ const PRO=(()=>{
     if(base['ddp-sk']&&oth['ddp-sk']){const a=J(base['ddp-sk']),b=J(oth['ddp-sk']);Object.keys(b).forEach(k=>{if(!a[k]||(a[k].l||'')<(b[k].l||''))a[k]=b[k];else if(b[k].t&&!a[k].t)a[k].t=b[k].t});out['ddp-sk']=JSON.stringify(a)}
     if(base['ddp-lt']&&oth['ddp-lt']){const a=J(base['ddp-lt']),b=J(oth['ddp-lt']);Object.keys(b).forEach(l=>{const x=a[l]||(a[l]={});Object.keys(b[l]).forEach(i=>{if(!(i in x)||b[l][i]&&b[l][i].x&&!(x[i]&&x[i].x))x[i]=b[l][i]})});out['ddp-lt']=JSON.stringify(a)}
     if(base['ddp-days']&&oth['ddp-days'])out['ddp-days']=JSON.stringify({L:[...new Set([...(J(base['ddp-days']).L||[]),...(J(oth['ddp-days']).L||[])])].sort().slice(-60)});
+    if(base['ddp-nghi']&&oth['ddp-nghi'])out['ddp-nghi']=JSON.stringify(ddNC.merge(J(base['ddp-nghi']),J(oth['ddp-nghi'])));
     if(base['ddp-world']&&oth['ddp-world']){const a=J(base['ddp-world']),b=J(oth['ddp-world']);Object.keys(b).forEach(z=>{if(!a[z]||(a[z].n||0)<(b[z].n||0))a[z]=b[z]});out['ddp-world']=JSON.stringify(a)}
     if(base['ddp-v1']&&oth['ddp-v1']){const a=J(base['ddp-v1']),b=J(oth['ddp-v1']);let ch=false;
       const SL=s=>{const o=JSON.parse(JSON.stringify(s.sets||{}));o[s.lv||'kho']={stars:Object.assign({},s.stars),seen:s.seen||0};return o},A=SL(a),B=SL(b);a.hatched=a.hatched||{};a.chars=a.chars||[];
@@ -2729,7 +2731,7 @@ addEventListener('resize',()=>pillTo($('#tabPill'),$(`#tabbar [data-view="${view
 </script>
 <script>
 (()=>{
-window.__ver='23/12 · 17:00';
+window.__ver='23/12 · 18:45';
 /* a new version takes over by itself at the first calm moment; until then a small button offers it */
 const calm=()=>!document.querySelector('#modal.open,#ov.open,#land,#khoi')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');let due=0,gone=0;
 const swapNow=()=>{if(!gone){gone=1;location.reload()}},offer=()=>{if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.type='button';b.textContent='Có bản mới, chạm để mở';b.onclick=swapNow;document.body.appendChild(b)};

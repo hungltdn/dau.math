@@ -50,6 +50,16 @@ const handOver = async p => {
   const g = await p.evaluate(`${T}.store.get('dd2-gifts',[]).map(x=>x.given)`); if (String(g) !== 'false,true,false') throw new Error('"Đã trao" handed over the wrong gift: ' + g);
 };
 const khoi = (mode, js, ms = 1200) => async p => { await p.waitForFunction('!ddKhoi.isOpen&&!document.querySelector("#khoi,#land")', null, { timeout: 10000 }); await p.evaluate(`khoiOpen(document.body,'${mode}')`); await p.waitForFunction('window.ddKP&&ddKP.isOpen', null, { timeout: 30000 }); await wait(p, ms); if (js) { await p.evaluate(js); await wait(p, ms); } };
+/* a child who is solid in some skills and needs help in others (what ddBai reads) */
+const weak = JSON.stringify(Object.fromEntries([...['e1', 'e2', 'e3', 'e4', 'e5', 'v6', 'v7', 'xs1', 's3'].map(k => [k, { b: 4, l: iso(-1), d: iso(6), h: '111111' }]), ...['e6', 'e12', 'n5'].map(k => [k, { b: 0, l: iso(-1), d: iso(0), h: '0g0g00', e: [['13 − 5 = ?', 8, 7, iso(-1)]] }]), ['e9', { b: 1, l: iso(-1), d: iso(0), h: '1g1' }]]));
+/* Cú Mèo's puzzles: as asked, with help or the second question showing, and solved */
+const Z = 'ddNC._.Z', nq = s => `document.querySelector('#ncP ${s}').click();`;
+const step = `{const L=[...document.querySelectorAll('#ncP [data-n=step]')],o=L[(${Z}.X.bad+1)%L.length];o.click();o.click()}`, reason = `document.querySelector('#ncP [data-n=gs][data-i="'+${Z}.X.ans+'"]').click();` + nq('[data-n=rs]');
+const PUZ = [['cach.tach', nq('[data-i="3"]')], ['cach.tien', nq('[data-n=in]') + nq('[data-n=in]:last-child') + nq('[data-n=in]')], ['cach.to', nq('[data-n=in]').repeat(8)], ...['dem', 'bot', 'muoi', 'chuc', 'nho', 'muon', 'nhom', 'day'].map(k => ['sai.' + k, step]), ...['cho', 'them', 'bot', 'chuc', 'bu', 'le', 'tam', 'hang'].map(k => ['sao.' + k, reason])];
+const END = `{const X=${Z}.X;if(${Z}.t==='sai'){document.querySelectorAll('#ncP [data-n=step]')[X.bad].click();setTimeout(()=>{for(const c of String(X.fix.ans))document.querySelector('#ncP [data-v="'+c+'"]').click();${nq('[data-v=go]')}},900)}
+  else if(${Z}.t==='sao'){document.querySelectorAll('#ncP [data-n=rs]')[${Z}.rs.findIndex(q=>q.j===0)].click();${nq('[data-n=why]')}}
+  else if(!X.tien){for(let i=1;i<X.n&&!${Z}.over;i++){document.querySelector('#ncP [data-i="'+i+'"]').click();${nq('[data-n=split]')}}}}`;
+const puz = (id, js, end) => async p => { await open(p, `ddNC.close();go('quest',true);ddNC._.all(1);for(let i=0;i<60;i++){ddNC.open('${id}');if(!(${Z}.X.bad<0))break}`, 150); if (js) await open(p, js, 500); if (end) await open(p, END, id.startsWith('sai') ? 1700 : 600); };
 const JOBS = ['cau', 'nha', 'duong', 'cong', 'ruong', 'coixay'];
 
 const age = id => p => open(p, `document.querySelector('[data-ag="${id}"]').click()`, 400);
@@ -88,6 +98,10 @@ export const screens = [
   ['học toán: điểm cao, hộp quà', learn('test', test(9))], ['học toán: mở quà', learn('test', test(9) + `;${T}.S.giftOpen=true;render()`)], ['học toán: điểm thấp', learn('test', test(4))],
   ...[0, 1, 2, 3, 4, 5, 6].map(z => [`vùng đất ${z + 1}`, land(z)]),
   ['vũ trụ', space(), { flat: true }], ['vũ trụ: bay tới Sao Mộc', space(`document.querySelector('#land .sp [data-i="5"]').click()`), { flat: true }], ['vũ trụ: Ngân Hà', space(`document.querySelector('#land .sp [data-g]').click()`, 6000), { flat: true }], ['vũ trụ: xưởng sơn', space(`document.querySelector('#land .s3k').click()`, 900), { flat: true }],
+  ['nhiệm vụ: lời mời và câu đố', p => open(p, `localStorage.setItem('ddp-sk',JSON.stringify(${weak}));go('map',true);go('quest',true)`)],
+  ['bài hôm nay: lời mời', p => open(p, `localStorage.setItem('ddp-sk',JSON.stringify(${weak}));(()=>{const t=${T};startDay();const P=t.P;P.res=P.qs.map((_,i)=>({ok:true,first:i<8}));P.k=9;results()})()`, 900)],
+  ['bố mẹ: bé vững tới đâu', p => parent('hoc', `localStorage.setItem('ddp-sk',JSON.stringify(${weak}));`)(p).then(() => open(p, `document.querySelector('[data-np=tru]')?.click()`))],
+  ...PUZ.flatMap(([id, js]) => [[`câu đố ${id}`, puz(id)], [`câu đố ${id}: giữa chừng`, puz(id, js)], [`câu đố ${id}: xong`, puz(id, js, true)]]),
   ['làng khối', khoi('lang')], ...JOBS.map(j => [`làng khối: việc ${j}`, khoi('lang', `ddKP._().P.act('${j}')`, 1500)]), ['làng khối: dạo chơi', khoi('lang', `document.querySelector('#khoi [data-k=walk]').click()`)],
   ['đảo khối', khoi('dao')], ...[1, 2, 3].map(i => [`đảo khối: thẻ ${i + 1}`, khoi('dao', `document.querySelector('#khoi [data-k=tab${i}]').click()`, 500)])
 ];

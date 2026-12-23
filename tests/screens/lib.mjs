@@ -82,8 +82,8 @@ export const SIZES = {
    - wide: the page itself is wider than the screen */
 export function audit(opt) {
   const out = [], W = innerWidth, H = innerHeight, skip = opt.skip || [];
-  const scope = [...document.querySelectorAll('#khoi,#land,.s3-p,#dance:not([hidden]),#modal.open,#ageScr,.nhap.on,.nhap:not([hidden]),#ov.open,#intro')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
-  const order = ['khoi', 'land', 'dance', 'modal', 'ageScr', 'nhap', 'ov', 'intro'];
+  const scope = [...document.querySelectorAll('#ncP,#khoi,#land,.s3-p,#dance:not([hidden]),#modal.open,#ageScr,.nhap.on,.nhap:not([hidden]),#ov.open,#intro')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
+  const order = ['ncP', 'khoi', 'land', 'dance', 'modal', 'ageScr', 'nhap', 'ov', 'intro'];
   const rank = e => { if (e.matches('.s3-p')) return -1; const i = order.indexOf(e.id || 'nhap'); return i < 0 ? 9 : i; };
   const root = scope.sort((a, b) => rank(a) - rank(b))[0] || document.body;
   const css = e => getComputedStyle(e);

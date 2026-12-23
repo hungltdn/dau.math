@@ -35,7 +35,8 @@ function make(z,K,st){
   const wd=t=>window.ddTV&&typeof t==='string'?ddTV.words(t):t,small=H<=480,safe=H<=480?0:Math.max(0,(parseFloat(getComputedStyle(qb).top)||95)-95);
   const M={rec,st,top:small?62:(W<560?165:178)+safe,bot:small?64:window.ddTV?112:100,wide:W>H*1.02,
     /* 0..6: the level the child plays at, moved a little by how it goes */
-    get q(){return CL(base+rec.d,0,6)},
+    get q(){const w=A.want;return w?w.q:CL(base+rec.d,0,6)},
+    get want(){return A.want},
     /* helped on earlier visits, and altogether with the rounds of this one */
     get past(){return(rec.n-(st.won?1:0))*ROUNDS},get made(){return this.past+st.r+(st.ok?1:0)},
     after(ms,f){setTimeout(()=>{if(K.is(me))f()},ms)},
@@ -45,11 +46,14 @@ function make(z,K,st){
     bar(L){bb.innerHTML='';return(L||[]).map(o=>{const b=document.createElement('button');b.type='button';b.innerHTML=o.h;b.className=o.c||'';if(o.l)b.setAttribute('aria-label',o.l);b.addEventListener('click',e=>{e.stopPropagation();seen=performance.now();if(!st.ok&&!K.done)o.f(b)});bb.appendChild(b);return b})},
     no(say,html){say=wd(say);html=wd(html);clearTimeout(noT);const was=line&&asked;noT=setTimeout(()=>{if(K.is(me)&&!st.ok&&was===asked)qb.lastChild.innerHTML=asked},4200);st.miss=(st.miss||0)+1;K.tone(210,.22,'triangle',.13,150);el.classList.remove('wm-no');void el.offsetWidth;el.classList.add('wm-no');if(html!==0)qb.lastChild.innerHTML=html||say;A.speak(say)},
     note(html,say){qb.lastChild.innerHTML=asked=html;line=say;A.speak(say||qb.lastChild.textContent)},
-    solve(o){if(st.ok)return;st.ok=1;const f=!st.miss;try{A.right(f)}catch(e){}
-      if(f){if(++rec.s>=3){rec.s=0;rec.d=Math.min(2,rec.d+1)}}else{rec.s=0;if(st.miss>=3)rec.d=Math.max(base?-1:0,rec.d-1)}
-      const last=st.r===ROUNDS-1;if(last){rec.n++;st.won=1}save();if(o.eq)M.eq(o.eq,o.wait||2600,o.y);if(o.thanks!==0)qb.lastChild.innerHTML=o.thanks||'Cảm ơn con!';if(o.say)A.speak(o.say);[523,659,784].forEach((f,i)=>M.after(i*90,()=>K.tone(f,.28,'triangle',.13)));
+    solve(o){if(st.ok)return;st.ok=1;const f=!st.miss;try{A.right(f,st.P)}catch(e){}
+      /* a round made for one skill says nothing about the level the child plays at */
+      if(A.want);else if(f){if(++rec.s>=3){rec.s=0;rec.d=Math.min(2,rec.d+1)}}else{rec.s=0;if(st.miss>=3)rec.d=Math.max(base?-1:0,rec.d-1)}
+      const last=st.r===ROUNDS-1;if(last){rec.n++;st.won=1;if(A.played)A.played()}save();if(o.eq)M.eq(o.eq,o.wait||2600,o.y);if(o.thanks!==0)qb.lastChild.innerHTML=o.thanks||'Cảm ơn con!';if(o.say)A.speak(o.say);[523,659,784].forEach((f,i)=>M.after(i*90,()=>K.tone(f,.28,'triangle',.13)));
       M.after(last?(o.wait||2600):0,()=>{K.hit(1);bb.innerHTML='';if(last)M.after(2500,finish)});if(!last)M.after(o.wait||2900,next)}};
-  function next(){st.r++;st.ok=0;st.miss=0;st.prev=st.P;st.P=game.gen(M.q,st.r,st.prev);eqb.classList.remove('on');game.start(st.P,st.r)}
+  /* asked to train one skill (nghi.js): the game's own rounds, tried until one needs that skill */
+  const deal=()=>{const w=A.want,p=st.prev;if(!w)return game.gen(M.q,st.r,p);let P;for(let i=0;i<160;i++){P=game.gen(w.q,i%3===1?1:i%3===2?2:st.r,i<100?p:undefined);if(w.ok(P))return P}return P};
+  function next(){st.r++;st.ok=0;st.miss=0;st.prev=st.P;st.P=deal();eqb.classList.remove('on');game.start(st.P,st.r)}
   function finish(){const x=TEXT[z];qb.style.display='none';const e=mk('div','wm-e',`<h3>${x.end}</h3><p>${x.fact}</p><p class="c">${ICONS[z]}${rec.n} ${x.n}</p><div><button type="button">Giúp tiếp</button><button type="button">Về bản đồ</button></div>`);
     requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('on')));A.speak(x.end+' '+x.fact);const[a,b]=e.querySelectorAll('button');a.addEventListener('click',()=>K.again());b.addEventListener('click',()=>K.close())}
   const game=GAMES[z](K,M),touch=f=>(...a)=>{seen=performance.now();if(st.ok||K.done)return;f&&f.apply(game,a)};
@@ -59,7 +63,7 @@ function make(z,K,st){
   /* turning the iPad builds the scene again: a solved round is not asked twice */
   if(st.r===undefined)st.r=0;if(st.ok){st.r++;st.ok=0;st.miss=0;st.prev=st.P;st.P=null}
   if(st.r>=ROUNDS){st.r=ROUNDS-1;st.P=st.prev;game.start(st.P,st.r);bb.innerHTML='';st.ok=1;setTimeout(()=>{if(!K.is(me))return;const paid=K.done;if(!paid)K.hit(1);M.after(paid?0:2500,finish)},60)}
-  else{if(!st.P)st.P=game.gen(M.q,st.r,st.prev);game.start(st.P,st.r)}
+  else{if(!st.P)st.P=deal();game.start(st.P,st.r)}
   seen=performance.now();return me}
 
 /* text on the canvas */
@@ -171,7 +175,7 @@ GAMES[2]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,back,bit,boom,t
   const GOOD=[['đậu phộng','#e0a45e','#c07a35'],['đậu đen','#3b2b45','#5a4468'],['mè trắng','#f6e6bd','#e2c98d'],['đậu xanh','#79b94a','#5a9634'],['bắp vàng','#ffc93a','#e8a51e']],WC={1:'#9fb4c9',2:'#6fb3e8',5:'#58c18c',10:'#ffb13d',20:'#ff7a5a',50:'#a876e8',100:'#e0568f'};
   let P,R0=[],th=0,vt=0,lvl=0,F=[],joy=0,coin=null;const who=['cao','lon','bo','khi','voi','cuu','gau','ngua'],kit=()=>[[1,2,5],[1,2,5,10],[1,2,5,10,20],[1,2,5,10,20,50],[1,2,5,10,20,50],[1,2,5,10,20,50],[1,2,5,10,20,50,100]][M.q];
   const sumR=()=>P.c+R0.reduce((a,b)=>a+b.v,0),A=()=>P.a+P.b;
-  const gen=(q,r,prev)=>{const T=[[3,9],[8,19],[17,49],[35,99],[30,99],[40,99],[90,199]][q];let t;do t=RI(T[0],T[1]);while(prev&&prev.a+prev.b===t||[1,2,5,10,20,50,100].includes(t));let b=0,c=0;if(q>=4){b=RI(Math.ceil(t*.2),Math.floor(t*.5));if(t%10&&Math.random()<.7)b=Math.max(2,Math.min(t-2,Math.floor(b/10)*10+t%10+RI(1,9-Math.min(8,t%10))))}if(q>=5||q===3&&r===2)c=RI(Math.ceil(t*.15),Math.floor(t*.6));return{a:t-b,b,c,w:PK(prev?who.filter(w=>w!==prev.w):who),g:RI(0,4)}};
+  const gen=(q,r,prev)=>{const T=[[3,9],[8,19],[17,49],[35,99],[30,99],[40,99],[90,199]][q];let t;do t=RI(T[0],T[1]);while(prev&&prev.a+prev.b===t||[1,2,5,10,20,50,100].includes(t));let b=0,c=0;if(q>=4){b=RI(Math.ceil(t*.2),Math.floor(t*.5));if(t%10&&Math.random()<.7)b=Math.max(2,Math.min(t-2,Math.floor(b/10)*10+t%10+RI(1,9-Math.min(8,t%10))))}if(M.want&&M.want.c){b=0;c=RI(Math.max(1,Math.ceil(t*.2)),Math.max(1,Math.min(t-1,Math.floor(t*.7))))}else if(q>=5||q===3&&r===2)c=RI(Math.ceil(t*.15),Math.floor(t*.6));return{a:t-b,b,c,w:PK(prev?who.filter(w=>w!==prev.w):who),g:RI(0,4)}};
   const wr=v=>(19+Math.log2(v+1)*4.4)*U*S0,weight=(v,x,y,k=1,fix=0)=>{const g=K.g,r=wr(v)*k;poly([[x-r*.8,y-r*1.5],[x+r*.8,y-r*1.5],[x+r,y],[x-r,y]],fix?'#8d8794':WC[v]);rr(x-r*.8,y-r*1.5,r*1.6,r*.26,r*.12,'rgba(255,255,255,.38)');rr(x-r*.24,y-r*1.86,r*.48,r*.42,r*.12,fix?'#8d8794':WC[v]);cir(x,y-r*1.95,r*.3,fix?'#8d8794':WC[v]);g.font=`${r*(v>9?.88:1)}px ${K.A.font}`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=r*.2;g.strokeStyle='rgba(60,30,20,.55)';g.lineJoin='round';g.strokeText(v,x,y-r*.66);g.fillStyle='#fff';g.fillText(v,x,y-r*.66)};
   const sack=(x,y,v,z)=>{const G2=GOOD[P.g],g=K.g;g.beginPath();g.moveTo(x-z*.62,y-z*1.08);g.bezierCurveTo(x-z*1.05,y-z*.6,x-z*.95,y,x-z*.6,y);g.lineTo(x+z*.6,y);g.bezierCurveTo(x+z*.95,y,x+z*1.05,y-z*.6,x+z*.62,y-z*1.08);g.closePath();g.fillStyle='#e8c993';g.fill();ell(x,y-z*1.08,z*.64,z*.24,'#c79a5c');for(let i=0;i<13;i++){const a=i*2.4,q=Math.sqrt(i/13);ell(x+Math.cos(a)*q*z*.5,y-z*1.13+Math.sin(a)*q*z*.16,z*.12,z*.09,i%2?G2[1]:G2[2],a)}tag(K,String(v),x,y-z*.46,z*.52,'#fff','#7a4a1e')};
   /* pan positions follow the beam */
@@ -414,4 +418,4 @@ const ICONS=[
  '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 42a21 23 0 0 1 42 0z" fill="#dff3ff"/><path d="M5 33h38M10 25h28M15 25v8M27 25v8M35 33v9M10 33v9M21 19v6M32 19l1 6" stroke="#9cd0f0" stroke-width="2"/><path d="M16 42a8 9 0 0 1 16 0z" fill="#ffb21f"/><path d="M20 42a4 5 0 0 1 8 0z" fill="#ffe58a"/></svg>'];
 /* a little row of what the child has made, growing under the land's sign */
 const mark=(z,all)=>{const n=((all||{})[z]||{}).n||0;if(!n||!ICONS[z])return'';const k=Math.min(4,n);return`<span class="zw" aria-hidden="true">${ICONS[z].repeat(k)}${n>4?`<b>${n}</b>`:''}</span>`};
-return{make,mark,has:z=>!!GAMES[z],name:z=>TEXT[z]&&TEXT[z].t,GAMES}})();
+return{make,mark,icon:z=>ICONS[z]||'',has:z=>!!GAMES[z],name:z=>TEXT[z]&&TEXT[z].t,GAMES}})();
