@@ -10,7 +10,7 @@ Nothing here is served by Cloudflare, which ships `public/` only.
 1. The live site, `https://dau.bunchuyenthanhly.com/tv/`. A merge to `main` updates the TV too; the APK is installed once.
 2. After the first launch from the site, the page's own offline worker opens it with no network.
 3. A spare copy of `public/` packed in the APK, for when the site can't give the game: no network on the very first launch,
-   no TV version on the site, more than 12 s of silence, or a page that arrives half. The next launch asks the site again.
+   no TV version on the site, a game not ready after 20 s, or a page that arrives half. The next launch asks the site again.
 
 All three answer under the site's address, so progress (localStorage) is one and the same and `/api/family` works.
 Clearing the app's data or uninstalling it deletes the progress, unless a family code is on.

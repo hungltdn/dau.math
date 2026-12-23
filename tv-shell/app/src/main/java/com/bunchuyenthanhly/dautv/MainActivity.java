@@ -17,6 +17,7 @@ import android.view.View;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -35,7 +36,7 @@ public class MainActivity extends Activity {
     /** A first load that has shown nothing for this long gets the "try again" panel. */
     static final long SLOW = 30000;
     /** The file has a copy of the game, so the site gets less time. */
-    static final long SLOW_SITE = 12000;
+    static final long SLOW_SITE = 20000;
 
     /** What the page finds in the shell: a way out, for after its own "stop playing?" question. */
     static final String HELLO = "window.DauTV={exit:function(){location.href='" + Links.LEAVE_NOW + "'}}";
@@ -184,7 +185,19 @@ public class MainActivity extends Activity {
     private final Runnable load = new Runnable() {
         @Override public void run() {
             if (web == null) return;
-            if (sized() || ++tries > 40) web.loadUrl(start); else clock.postDelayed(this, 50);
+            if (sized() || ++tries > 40) { web.loadUrl(start); clock.removeCallbacks(look); clock.postDelayed(look, 400); } else clock.postDelayed(this, 50);
+        }
+    };
+
+    /** The game can be played long before its last picture has arrived, so the TV part itself is asked for. */
+    private final Runnable look = new Runnable() {
+        @Override public void run() {
+            if (web == null || ready || failed || broken) return;
+            final WebView v = web;
+            v.evaluateJavascript("!!(window.ddTV&&document.readyState!=='loading')", new ValueCallback<String>() {
+                @Override public void onReceiveValue(String yes) { if ("true".equals(yes) && v == web && !ready && !failed) shown(); }
+            });
+            clock.postDelayed(this, 400);
         }
     };
 
@@ -200,6 +213,7 @@ public class MainActivity extends Activity {
     private void shown() {
         clock.removeCallbacks(slow);
         ready = true;
+        web.evaluateJavascript(HELLO, null);
         splash.setVisibility(View.GONE);
         if (broken) closePanel();
         else if (!panel.isUp()) web.requestFocus();
@@ -263,7 +277,6 @@ public class MainActivity extends Activity {
         @Override public void onPageFinished(WebView v, String url) {
             if (failed) return;
             if (inside != null && start.endsWith("/tv/") && start.equals(url)) return;     // only a signpost to the game itself
-            v.evaluateJavascript(HELLO, null);
             shown();
         }
 
