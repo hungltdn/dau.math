@@ -1109,11 +1109,11 @@ button.ztitle:active{transform:scale(.96)}button.ztitle.tap{animation:ztap .5s c
 @media (min-width:600px){.tabbar{border-radius:28px 28px 0 0}.cgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.frg{grid-template-columns:repeat(3,1fr)}.shop{grid-template-columns:repeat(4,minmax(0,1fr))}.shop .si:last-child:nth-child(odd){grid-column:auto}}
 @media (max-width:350px){.cc .nmrow{font-size:13px}.cc .nmrow i{display:none}.tabbar .tb{font-size:11.500px}}
 </style>
+<script src="khoi.js"></script>
 <script src="vo.js"></script>
 <script src="gifts.js"></script>
 <script src="friends.js"></script>
 <script src="lands.js"></script>
-<script src="khoi.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -2451,10 +2451,10 @@ const PRO=(()=>{
   const merge=(base,oth)=>{base=canon(base);oth=canon(oth);
     const eb=+base['dd-epoch']||0,eo=+oth['dd-epoch']||0;if(eb!==eo)return eb>eo?base:oth;
     const out=canon(Object.assign({},oth,base));
-    if(base['ddp-log']&&oth['ddp-log']){const a=J(base['ddp-log']),b=J(oth['ddp-log']);Object.keys(b).forEach(d=>{if(!a[d]||a[d].q<b[d].q)a[d]=b[d]});out['ddp-log']=JSON.stringify(a)}
-    if(base['ddp-days']&&oth['ddp-days'])out['ddp-days']=JSON.stringify({L:[...new Set([...(J(base['ddp-days']).L||[]),...(J(oth['ddp-days']).L||[])])].sort().slice(-60)});
     /* block village: whatever either device has built stays built */
     if(base['ddp-khoi']&&oth['ddp-khoi']){const a=J(base['ddp-khoi']),b=J(oth['ddp-khoi']);a.d=Object.assign({},b.d,a.d);a.s=Math.max(a.s||0,b.s||0);out['ddp-khoi']=JSON.stringify(a)}
+    if(base['ddp-log']&&oth['ddp-log']){const a=J(base['ddp-log']),b=J(oth['ddp-log']);Object.keys(b).forEach(d=>{if(!a[d]||a[d].q<b[d].q)a[d]=b[d]});out['ddp-log']=JSON.stringify(a)}
+    if(base['ddp-days']&&oth['ddp-days'])out['ddp-days']=JSON.stringify({L:[...new Set([...(J(base['ddp-days']).L||[]),...(J(oth['ddp-days']).L||[])])].sort().slice(-60)});
     if(base['ddp-v1']&&oth['ddp-v1']){const a=J(base['ddp-v1']),b=J(oth['ddp-v1']);let ch=false;
       const SL=s=>{const o=JSON.parse(JSON.stringify(s.sets||{}));o[s.lv||'kho']={stars:Object.assign({},s.stars),seen:s.seen||0};return o},A=SL(a),B=SL(b);a.hatched=a.hatched||{};a.chars=a.chars||[];
       Object.entries(B).forEach(([lv,x])=>{const y=A[lv]||(A[lv]={stars:{},seen:0});let up=false;Object.entries(x.stars||{}).forEach(([k,v])=>{if((y.stars[k]||0)<v){y.stars[k]=v;ch=up=true}});if(up)y.seen=Math.max(y.seen||0,x.seen||0)});
@@ -2732,7 +2732,7 @@ addEventListener('resize',()=>pillTo($('#tabPill'),$(`#tabbar [data-view="${view
 </script>
 <script>
 (()=>{
-window.__ver='23/12 · 09:23';
+window.__ver='23/12 · 13:20';
 /* a new version takes over by itself at the first calm moment; until then a small button offers it */
 const calm=()=>!document.querySelector('#modal.open,#ov.open,#land')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');let due=0,gone=0;
 const swapNow=()=>{if(!gone){gone=1;location.reload()}},offer=()=>{if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.type='button';b.textContent='Có bản mới, chạm để mở';b.onclick=swapNow;document.body.appendChild(b)};
