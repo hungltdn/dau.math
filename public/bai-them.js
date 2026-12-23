@@ -5,7 +5,7 @@
 if(!window.ddBai)return;
 const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[r(0,a.length-1)],half=()=>Math.random()<.5,rng=n=>Array.from({length:n},(_,i)=>i);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-const till=(f,ok)=>{let v;for(let i=0;i<500;i++){v=f();if(ok(v))return v}return v};
+const till=(f,ok)=>{let v;for(let i=0;i<3000;i++){v=f();if(ok(v))return v}return v};
 const sum=a=>a.reduce((x,y)=>x+y,0),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),snd=(api,k)=>{try{api.sfx&&api.sfx(k)}catch(e){}};
 const C={k:'#4b2f1b',o:'#ff8a1f',b:'#3f8fe0',g:'#2fa866',p:'#ff6b73',y:'#ffc94f',t:'#8a5326',w:'#fff',l:'#e6bd80',c:'#fff3d9',v:'#9b7bea'};
 /* numbers in words, as a teacher reads them */
@@ -118,7 +118,7 @@ const khoiDef=(ks,oth)=>({...khoi,cd:'hinh',tao(){const t=pick(ks);return khoiQ(
   xem:q=>txt(vat(KM[q.d.t],'big'),KH[q.d.t]),
   dau:q=>{const L=[KM[q.d.t],q.d.L.find(x=>OBJ[x][1]!==q.d.t)];return txt(L.map((x,i)=>`<i class="bt-tick">${vat(x)}<b class="${i?'no':'ok'}">${i?'✗':'✓'}</b></i>`).join(''),'Cái này đúng. Cái kia không phải. Con xem từng đồ vật còn lại nhé.')},
   giai:q=>[txt(vat(KM[q.d.t],'big'),KH[q.d.t]),see(khoi.o,q,{dim:x=>OBJ[x][1]!==q.d.t},'Bỏ những đồ vật không đúng dạng.'),see(khoi.o,q,{v:q.ans,dim:x=>OBJ[x][1]!==q.d.t},`Có ${q.ans.length} đồ vật có dạng ${KN[q.d.t]}.`)],
-  day(){const[a,b]=ks;return[txt(vat(KM[a],'big'),KH[a]),txt(vat(KM[b],'big'),KH[b]),{...txt(vat(b==='hh'?'tu':'cam','big'),'Đồ vật này có dạng khối nào?'),hoi:{say:`${OBJ[b==='hh'?'tu':'cam'][0]} có dạng khối nào?`,chon:[KN[a],KN[b]],ans:KN[b]}}]}});
+  day(){const[a,b]=ks;return[txt(vat(KM[a],'big'),KH[a]),txt(vat(KM[b],'big'),KH[b]),{...txt(vat(b==='hh'?'tu':'cam','big'),'Đồ vật này có dạng khối nào?'),hoi:{say:`${b==='hh'?'Tủ lạnh':'Quả cam'} có dạng khối nào?`,chon:[KN[a],KN[b]],ans:KN[b]}}]}});
 add('l1_khoi',{...khoiDef(['lp','hh'],['lp','hh','tr','cau','x']),n:'Khối quanh em',lop:1,yc:'Lớp 1: nhận dạng khối lập phương, khối hộp chữ nhật qua vật thật'});
 /* cubes in a pile, some of them hidden */
 const CU=(x,y,z,f)=>{const X=(x-y)*24,Y=(x+y)*12-z*26,F=f||['#ffd27a','#ffb84d','#f0922a'];return pa(`M${X} ${Y-26}l24 12l-24 12l-24 -12Z`,F[0],C.k,1.8)+pa(`M${X-24} ${Y-14}v26l24 12v-26Z`,F[1],C.k,1.8)+pa(`M${X+24} ${Y-14}v26l-24 12v-26Z`,F[2],C.k,1.8)};
@@ -431,7 +431,7 @@ const CX='ABCDEG',xa=(p,a,b)=>Math.abs((b[0]-a[0])*(a[1]-p[1])-(a[0]-p[0])*(b[1]
 const keT=(a,b)=>{const g=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;return`<g transform="translate(${a[0]} ${a[1]}) rotate(${g.toFixed(1)})">${re(-400,0,800,24,'#ffe08a',2,`stroke="${C.k}" stroke-width="2" opacity=".9"`)}${pa('M-400 0H400','none',C.p,3)}</g>`};
 const diemH=(q,s,b='')=>pic(360,220,re(1,1,358,218,'#fffdf6',14,`stroke="${C.l}" stroke-width="2"`)+`<svg x="2" y="2" width="356" height="216" viewBox="2 2 356 216">${s.ke?keT(q.d.P[0],q.d.P[1]):''}</svg>`+q.d.P.map((p,i)=>ci(p[0],p[1],s.v===i?9:7,i<2?C.p:s.v===i?C.g:C.b,`stroke="${C.k}" stroke-width="2"`)+tx(p[0],p[1]-13,CX[i],18)).join(''),b);
 const diem=tay({st:()=>({}),p(q,s){const h=at(360,220);return diemH(q,s,q.d.P.map((p,i)=>i<2?'':h('d'+i,p[0],p[1]-5,52,50,'','bare'+(s.v===i?' on':''),'điểm '+CX[i])).join(''))},c:(q,s)=>row(B('ke',s.ke?'Cất thước':'Đặt thước qua A và B','bt-n wide')+B('xong','Xong','bt-go','',s.v==null)),act(q,s,a){if(a==='ke')s.ke=!s.ke;else s.v=+a[1]},val:(q,s)=>s.v});
-const mkD=()=>till(()=>{const R=()=>[r(26,334),r(34,200)],a=R(),b=R(),k=pick([.5,1.6,-.6]),c=[Math.round(a[0]+(b[0]-a[0])*k),Math.round(a[1]+(b[1]-a[1])*k)],o=rng(3).map(R),L=shuf([c,...o]);return{P:[a,b,...L],i:2+L.indexOf(c)}},({P,i})=>{const c=P[i];return c[0]>25&&c[0]<335&&c[1]>33&&c[1]<202&&P.every((p,x)=>P.every((q,y)=>x>=y||kc(p,q)>56))&&P.every((p,x)=>x<2||x===i||xa(p,P[0],P[1])>30)});
+const mkD=()=>till(()=>{const R=()=>[r(26,334),r(34,200)],a=R(),b=R(),k=pick([.5,1.6,-.6]),c=[Math.round(a[0]+(b[0]-a[0])*k),Math.round(a[1]+(b[1]-a[1])*k)],o=rng(3).map(R),L=shuf([c,...o]);return{P:[a,b,...L],i:2+L.indexOf(c)}},({P,i})=>{const c=P[i];return c[0]>25&&c[0]<335&&c[1]>33&&c[1]<202&&P.every((p,x)=>P.every((q,y)=>x>=y||Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]))>53))&&P.every((p,x)=>x<2||x===i||xa(p,P[0],P[1])>30)});
 add('l2_thang',{ix:1,...diem,n:'Ba điểm thẳng hàng',lop:2,cd:'hinh',yc:'Lớp 2: nhận biết ba điểm thẳng hàng',nen:['l2_hinh'],tao(){const m=mkD();return{hoi:'Điểm nào thẳng hàng với A và B?',say:'Điểm nào thẳng hàng với điểm A và điểm B? Con đoán trước, rồi đặt thước thử nhé.',ans:m.i,d:{P:m.P}}},dap:q=>'điểm '+CX[q.ans],loi:()=>'Con đặt thước qua A và B rồi nhìn lại nhé.',
   xem:q=>see(diem.o,q,{},'Con tưởng tượng một đường thật thẳng đi qua A và B.'),dau:q=>({h:still(()=>diemH({d:{P:q.d.P.slice(0,2)}},{ke:1})),say:'Đặt thước sát A và B. Điểm nào nằm trên mép đỏ của thước?'}),
   giai:q=>[see(diem.o,q,{ke:1},'Đặt thước qua A và B.'),see(diem.o,q,{ke:1,v:q.ans},`Điểm ${CX[q.ans]} nằm đúng trên mép thước. A, B và ${CX[q.ans]} thẳng hàng.`)],
