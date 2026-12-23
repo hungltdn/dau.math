@@ -39,3 +39,19 @@ jobs:
         working-directory: tests/screens
       - run: node bai.mjs 200
         working-directory: tests/screens
+  ca-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lenh: ["--no-questions --size iphone-se,iphone-11,iphone-15", "--no-questions --size iphone-pro-max,ipad-mini,ipad-pro", "--no-questions --size iphone-se-ngang,iphone-15-ngang,ipad-mini-ngang", "--no-questions --size ipad-pro-ngang,tivi", "--only ^(câu|bài) --part 1/4", "--only ^(câu|bài) --part 2/4", "--only ^(câu|bài) --part 3/4", "--only ^(câu|bài) --part 4/4"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-audit --no-fund
+        working-directory: tests/screens
+      - run: node run.mjs $LENH
+        env:
+          LENH: ${{ matrix.lenh }}
+        working-directory: tests/screens
+
