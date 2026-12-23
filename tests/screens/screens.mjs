@@ -82,7 +82,7 @@ export const screens = [
   ['chào: ba bé', p => open(p, '1', 100), { intro: true }],
   ['chào: bé mới', p => open(p, `document.querySelector('[data-ag="5-7"]').click()`, 500), { intro: true, fresh: true }],
   ['chọn tuổi', p => open(p, '1', 400), { intro: true, fresh: true }],
-  ['chọn tuổi: 8 đến 10', age('8-10'), { intro: true, fresh: true }], ['chọn tuổi: 11 đến 14, hỏi tên và lớp', async p => { await age('11-14')(p); return trip(p); }, { intro: true, fresh: true }],
+  ['chọn tuổi: 8 đến 10', age('8-10'), { intro: true, fresh: true }], ['chọn tuổi: 11 đến 14, hỏi tên và lớp', async p => { await age('11-14')(p); return await p.evaluate(`document.documentElement.classList.contains('tv')`) ? null : trip(p); /* a television says where to play it */ }, { intro: true, fresh: true }],
   ['chọn tuổi: nhập mã', p => open(p, `document.querySelector('#ageScr [data-fam=join]').click()`, 600), { intro: true, fresh: true }],
   ['chọn tuổi: bé mới thêm', p => open(p, `${T}.ST.stars={};${T}.ST.sets={};${T}.ST.coins=0;['ddp-log','ddp-world','ddp-age'].forEach(k=>localStorage.removeItem(k));${T}.PRO.me.n='Nguyễn Hoàng Bảo Ngọc';ageNewKid()`, 500), { intro: true }],
   ['đổi lứa tuổi', p => open(p, `localStorage.setItem('ddp-age','"8-10"');kidSheet(${T}.PRO.active);document.querySelector('#kAge').click()`, 500), { intro: true }],
