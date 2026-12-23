@@ -55,7 +55,8 @@ public class ShellTest {
     private MainActivity.Client client() { return (MainActivity.Client) shadowOf(a.web).getWebViewClient(); }
     private void loaded() { client().onPageFinished(a.web, url()); }
     private void key(int action, int code, int repeat) { a.dispatchKeyEvent(new KeyEvent(0, 0, action, code, repeat)); }
-    private void press(int code) { key(KeyEvent.ACTION_DOWN, code, 0); key(KeyEvent.ACTION_UP, code, 0); }
+    /** the TV has drawn the screen before anyone can press a key */
+    private void press(int code) { ShadowLooper.idleMainLooper(); key(KeyEvent.ACTION_DOWN, code, 0); key(KeyEvent.ACTION_UP, code, 0); }
     private void wait(int ms) { ShadowLooper.idleMainLooper(ms, TimeUnit.MILLISECONDS); }
 
     private static WebResourceRequest to(final String url, final boolean main) {
