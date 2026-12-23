@@ -12,6 +12,8 @@ jobs:
   man:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -22,12 +24,12 @@ jobs:
         working-directory: tests/screens
       - run: node bai-them.mjs --size "${{ matrix.size }}" --shots out
         working-directory: tests/screens
+      # pictures go to a branch of their own, removed after the review
       - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: anh-${{ strategy.job-index }}
-          path: tests/screens/out
-          retention-days: 3
+        run: |
+          cd out && git init -q -b anh && git add . && git -c user.name=thu -c user.email=noreply@anthropic.com commit -q -m "Pictures for review"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" anh:refs/heads/anh-bai-them-${{ strategy.job-index }}
+        working-directory: tests/screens
   luat:
     runs-on: ubuntu-latest
     timeout-minutes: 15
