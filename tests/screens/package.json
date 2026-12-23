@@ -1,0 +1,7 @@
+{
+  "name": "dau-screen-check",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "node run.mjs" },
+  "dependencies": { "playwright-core": "1.57.0" }
+}
