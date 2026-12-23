@@ -14,8 +14,8 @@ const real = {
   start: async () => {
     adb('shell', 'monkey', '-p', APP, '-c', 'android.intent.category.LEANBACK_LAUNCHER', '1'); await wait(9000);
     const pid = adb('shell', 'pidof', APP); adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
-    for (let i = 0; i < 20; i++) try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(), t = l.find(x => x.type === 'page'); if (t) return door(t.webSocketDebuggerUrl) } catch (e) { await wait(1500) }
-    throw Error('no page to read');
+    for (let i = 0; i < 20; i++) try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(), t = l.find(x => x.type === 'page'); if (t) return door(t.webSocketDebuggerUrl); await wait(1500) } catch (e) { await wait(1500) }
+    throw Error('no page to read, pid ' + pid + ' ' + adb('shell', 'cat', '/proc/net/unix').split('\n').filter(l => /devtools/.test(l)).join(' '));
   },
   stop: async () => { adb('shell', 'am', 'force-stop', APP); await wait(1000) },
   front: () => /mCurrentFocus=.*dautv/.test(adb('shell', 'dumpsys', 'window')),

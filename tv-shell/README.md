@@ -1,32 +1,29 @@
 # Đậu Đen on Android TV: the shell
 
 A small Android app (Java, no libraries) that opens the TV version of Đậu Đen full screen from the TV's home screen.
-It holds no game content. Nothing here is served by Cloudflare, which ships `public/` only.
+Nothing here is served by Cloudflare, which ships `public/` only.
 
-**Status, 23 Dec 2026: builds on GitHub, 18 unit tests pass, and `may-ao.sh` passes on a Android TV emulator (Android 14, web engine 113)
-with a test page. Not yet run on a real TV, on an older Android, with the real `/tv/` page, or through a real loss of network.
-No release key exists, so there is no file to hand out.**
+**Status, 23 Dec 2026: see the last run of the "Vỏ tivi" workflow. Not yet run on a real TV or on an older Android.**
 
-## Loaded from the site, not bundled
+## Where the game comes from
 
-- The page comes from `https://dau.bunchuyenthanhly.com/tv/` (`start_url` in `app/build.gradle`).
-- A merge to `main` updates the TV as well; the APK is installed once.
-- Same address as the app, so `/api/family` accepts the TV without changes (it refuses writes from other origins).
-- After the first launch with a network, the service worker opens it with none. The very first launch needs a network.
-- Progress is the page's own localStorage. Clearing the app's data or uninstalling it deletes it, unless it is synced.
+1. The live site, `https://dau.bunchuyenthanhly.com/tv/`. A merge to `main` updates the TV too; the APK is installed once.
+2. After the first launch from the site, the page's own offline worker opens it with no network.
+3. A spare copy of `public/` packed in the APK, for when the site can't give the game: no network on the very first launch,
+   no TV version on the site, more than 12 s of silence, or a page that arrives half. The next launch asks the site again.
 
-## What the page must do
+All three answer under the site's address, so progress (localStorage) is one and the same and `/api/family` works.
+Clearing the app's data or uninstalling it deletes the progress, unless a family code is on.
+
+## What the page may rely on
 
 | Topic | Rule |
 |---|---|
-| Address | Live at `/tv/`. Until then the shell shows its "try again" panel |
-| Offline | Every file the TV page needs is in `CORE` of `public/sw.js`, `tv/` included |
-| Size | A 1080p TV gives 960×540 CSS pixels at 2x, some boxes 1280×720 or 1920×1080. Scale to the window |
-| Keys | Use `event.key` (`event.code` may be empty): `ArrowUp/Down/Left/Right`, `Enter` for OK with repeats while held, `Escape` for Back |
-| Back at the first screen | `location.href = 'dautv://thoat'` opens the shell's "Con muốn nghỉ chơi à?" panel. Only do it inside the shell |
+| Size | A 1080p TV gives 960×540 CSS pixels at 2x; the page's own viewport line (width=1280) is followed |
+| Keys | `event.key` (`event.code` may be empty): the four arrows, `Enter` for OK with repeats while held, `Escape` for Back |
+| Leaving | `dautv://thoat` opens the shell's "Con muốn nghỉ chơi à?" panel; `dautv://nghi` leaves after the page's own question |
 | Inside the shell? | `navigator.userAgent.includes('DauDenTV/')` |
-| Voice | Recordings only. Android's web engine has no `speechSynthesis` |
-| Hidden | Stop voice and music on `visibilitychange` |
+| Voice | Recordings only: Android's web engine has no `speechSynthesis`. Sound may start by itself |
 | Links | Only the app's own site opens; everything else is blocked |
 
 ## The shell's own behaviour
@@ -46,12 +43,12 @@ Android 7 or later on Android TV or Google TV. The TV's exact model is not known
 Needs JDK 17 and Google's Android SDK (platform 35, build tools 35), whose licence the owner accepts.
 
 ```sh
-./gradlew testDebugUnitTest   # keys, back, links, no network, recovery
-./gradlew assembleDebug       # test app, its own name and data (…dautv.thu)
+./gradlew testDebugUnitTest                         # keys, back, links, no network, recovery
+./gradlew assembleThu -PwebDir=$PWD/../public       # the file for the TV, with the spare copy, signed with a throwaway key
 ```
 
-`kiem-tra/may-ao.sh` drives the test app on an Android TV emulator with key presses. Every push to the
-`tv-shell` branch builds and does both on GitHub (`.github/workflows/tv-shell.yml`). The repo is public, so its test builds are too.
+Every push to the `tv-shell` branch builds it on GitHub (`.github/workflows/tv-shell.yml`), plays it on an Android TV emulator with
+arrows, OK and Back (`kiem-tra/`), and then puts the file on the branch `tv-file`. The repo is public, so that file is too.
 
 ## The signing key
 

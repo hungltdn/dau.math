@@ -70,7 +70,7 @@ jobs:
       - name: Play with arrows, OK and Back
         run: |
           set +e; export PATH=$PATH:$ANDROID_HOME/platform-tools
-          adb shell ping -c1 -W3 dau.bunchuyenthanhly.com && echo "the site can be reached" || echo "ok    the TV has no internet"
+          adb shell ping -c1 -W3 dau.bunchuyenthanhly.com 2>&1 | head -1
           adb install -r app/build/outputs/apk/debug/app-debug.apk
           MODE=${{ matrix.net }} node kiem-tra/tro-choi.mjs; r=$?
           adb logcat -d | grep -E 'CONSOLE.*(rror|ailed)|FATAL|ANR in|lowmemory|renderer' | cut -c1-260 | sort | uniq -c | tail -20
