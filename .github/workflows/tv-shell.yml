@@ -1,0 +1,57 @@
+# Builds the Android TV shell and tries it on a TV emulator. Runs on the tv-shell branch only, holds no keys, publishes nothing.
+# Google's Android tools come with GitHub's Linux machines. Nothing here accepts a licence: if a tool asks, the job fails.
+name: Vỏ tivi
+on:
+  push:
+    branches: [tv-shell]
+permissions:
+  contents: read
+concurrency:
+  group: tv-shell
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults: { run: { working-directory: tv-shell } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: ./gradlew --no-daemon --continue lintDebug testDebugUnitTest assembleDebug assembleRelease < /dev/null
+      - name: What is inside
+        run: |
+          B=$(ls -d $ANDROID_HOME/build-tools/35* | tail -1)
+          for f in $(find app/build/outputs/apk -name '*.apk'); do ls -l $f; sha256sum $f; $B/aapt2 dump badging $f | grep -E "^package|sdkVersion|targetSdk|label:|leanback|uses-feature|uses-permission|banner"; done
+          $B/apksigner verify -v --print-certs app/build/outputs/apk/debug/app-debug.apk | head -8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: vo-tivi, retention-days: 14, path: "tv-shell/app/build/outputs/apk/**/*.apk\ntv-shell/app/build/reports/**" }
+  tv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults: { run: { working-directory: tv-shell } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: ./gradlew --no-daemon assembleDebug -PdauUrl=http://10.0.2.2:8787/ < /dev/null
+      - name: TV emulator (fails if a licence is asked for)
+        run: |
+          S=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); IMG='system-images;android-34;android-tv;x86'
+          $S/sdkmanager 'emulator' "$IMG" < /dev/null | grep -v '%' | tail -15
+          test -d "$ANDROID_HOME/system-images/android-34/android-tv/x86"
+          echo no | $S/avdmanager create avd -n tv -k "$IMG" -d tv_1080p
+          sudo chmod 666 /dev/kvm
+      - name: Try it with the remote's keys
+        run: |
+          python3 -m http.server 8787 --directory kiem-tra/trang-thu > /tmp/web.log 2>&1 &
+          $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > /tmp/emu.log 2>&1 &
+          export PATH=$PATH:$ANDROID_HOME/platform-tools
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 /tmp/emu.log; exit 1; }
+          sleep 15; adb shell dumpsys webviewupdate | grep -m1 'Current WebView'
+          OUT=/tmp/shots bash kiem-tra/may-ao.sh; r=$?
+          adb logcat -d > /tmp/shots/log.txt; exit $r
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: may-ao, path: /tmp/shots, retention-days: 14 }

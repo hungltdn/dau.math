@@ -48,8 +48,8 @@ Needs JDK 17 and Google's Android SDK (platform 35, build tools 35), whose licen
 ./gradlew assembleDebug       # test app, its own name and data (…dautv.thu)
 ```
 
-`kiem-tra/may-ao.sh` drives the test app on an Android TV emulator with key presses. `kiem-tra/github-build.yml` is a
-ready GitHub build and is not active.
+`kiem-tra/may-ao.sh` drives the test app on an Android TV emulator with key presses. Every push to the
+`tv-shell` branch builds and does both on GitHub (`.github/workflows/tv-shell.yml`). The repo is public, so its test builds are too.
 
 ## The signing key
 
