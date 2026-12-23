@@ -1116,6 +1116,7 @@ button.ztitle:active{transform:scale(.96)}button.ztitle.tap{animation:ztap .5s c
 @media (max-height:480px){#land.s3 .s3-r{bottom:calc(16px + env(safe-area-inset-bottom,0px));gap:6px}#land.s3 .s3-r .b{width:44px;height:44px}#land.s3 .s3-r .s3k{height:32px;min-height:0}#land.s3 .ld-x{width:48px;height:48px;top:8px}#land.s3 .s3-c{bottom:calc(124px + env(safe-area-inset-bottom,0px))}#land .s3-p{padding:8px 12px}#land .s3-p .ga{width:min(620px,100%);max-width:none;padding:12px 16px 14px;gap:10px}#land .s3-p .gk{grid-template-columns:repeat(6,1fr);gap:8px}}
 </style>
 <script src="age.js"></script>
+<script src="travel.js"></script>
 <script src="khoi.js"></script>
 <script src="vo.js"></script>
 <script src="gifts.js"></script>
@@ -2388,7 +2389,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('#mvGet,#mv
 $('#coinIco').innerHTML=ICO.coin;$('#starIco').innerHTML=ICO.star;$('#mBtn').innerHTML=ICO.music;$('#meBtn').insertAdjacentHTML('afterbegin',hat());$('.shx').innerHTML=ICO.x;$('#pBtn').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3.2" fill="#7a4a22"/><path d="M2.5 20c0-4 2.5-7 5.5-7s5.5 3 5.5 7z" fill="#7a4a22"/><circle cx="17" cy="10" r="2.4" fill="#ff7a1a"/><path d="M12.8 20c0-3 1.8-5.3 4.2-5.3s4.2 2.3 4.2 5.3z" fill="#ff7a1a"/></svg>';$('#vBtn').innerHTML=ICO.voice;$('#vBtn').setAttribute('aria-pressed',voiceOn);
 $('#ic-map').innerHTML=ICO.map;$('#ic-learn').innerHTML=ICO.learn;$('#ic-col').innerHTML=ICO.col;$('#ic-gar').innerHTML=ICO.gar;$('#ic-qst').innerHTML=ICO.qst;
 if(!ST.hello){ST.hello=1;ST.coins+=20;save()}
-applyLevel();setTheme();hud();setTab();renderView();setTimeout(m3Load,300);
+applyLevel();setTheme();hud();setTab();renderView();setTimeout(()=>{if(!(window.ddTravel&&ddTravel.isOpen))m3Load()},300);
 /* ---------- Claude voice + cloud save + profiles by name ---------- */
 (async()=>{try{const t=window.claude&&window.claude.use&&await window.claude.use('tts');if(t){
   const ua=navigator.userAgent,phone=/iPhone|iPad|iPod|Android|Firefox/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)||(/Safari/.test(ua)&&!/Chrom/.test(ua));
@@ -2459,9 +2460,12 @@ const PRO=(()=>{
   const canon=d=>{const o={};Object.keys(d||{}).filter(k=>KEYS(k)&&typeof d[k]==='string').sort().forEach(k=>o[k]=d[k]);return o};
   const J=s=>{try{return JSON.parse(s)||{}}catch(e){return{}}};
   /* newer copy is the base; stations, stars and friends earned on the other device are always kept */
+  /* the travel world (du-lich/): a stop done on either device stays done, also when the parents clear the young children's game.
+     Keys are written in one order (as du-lich/app.js does), so two devices never keep answering each other. */
+  const trips=(o,base,oth)=>{if(!oth['ddp-dl'])return o;const a=J(base['ddp-dl']),b=J(oth['ddp-dl']),d=Object.assign({},b.done,a.done),done={};Object.keys(d).sort().forEach(k=>done[k]=d[k]);o['ddp-dl']=JSON.stringify({city:a.city||b.city,done,grade:a.grade||b.grade});return canon(o)};
   const merge=(base,oth)=>{base=canon(base);oth=canon(oth);
-    const eb=+base['dd-epoch']||0,eo=+oth['dd-epoch']||0;if(eb!==eo)return eb>eo?base:oth;
-    const out=canon(Object.assign({},oth,base));
+    const eb=+base['dd-epoch']||0,eo=+oth['dd-epoch']||0;if(eb!==eo)return eb>eo?trips(base,base,oth):trips(oth,oth,base);
+    const out=trips(canon(Object.assign({},oth,base)),base,oth);
     /* block village: whatever either device has built stays built */
     if(base['ddp-khoi']&&oth['ddp-khoi']){const a=J(base['ddp-khoi']),b=J(oth['ddp-khoi']);a.d=Object.assign({},b.d,a.d);a.s=Math.max(a.s||0,b.s||0);out['ddp-khoi']=JSON.stringify(a)}
     if(base['ddp-log']&&oth['ddp-log']){const a=J(base['ddp-log']),b=J(oth['ddp-log']);Object.keys(b).forEach(d=>{if(!a[d]||a[d].q<b[d].q)a[d]=b[d]});out['ddp-log']=JSON.stringify(a)}
@@ -2596,6 +2600,12 @@ function ageNew(){if(!window.ddAge||!$('#intro'))return;const need=PRO.isNew&&!h
 function ageNewKid(){if(!window.ddAge||PRO.isNew||!ageAsk())return;const back=$('#modal').classList.contains('open')&&kE;closeModal();ddAge.open({mode:'kid',after:()=>{if(back)kidSheet(PRO.active,'Đã thêm '+PRO.name()+'. Chọn ảnh cho bé nhé.')}})}
 function ageRow(s){if(!window.ddAge||s!==PRO.active)return'';const w=ddAge.world(),here=!w||w.home||w.start;return`<div class="kage"><div><b>Lứa tuổi</b><p>${w?w.t+' tuổi'+(here?'':', đang chơi thế giới Đậu Đen'):'Đang chơi thế giới Đậu Đen'}</p></div><button type="button" class="btn ghost" id="kAge">Đổi</button></div>`}
 if(window.ddAge)ddAge.init({get:()=>store.get('ddp-age',''),set:v=>store.set('ddp-age',v),fam:()=>FAM&&!FAM.on,name:()=>PRO.name(),sfx:n=>{ctx();sfx(n)}});
+/* ---------- the travel world for 11 to 14 (travel.js, du-lich/) ---------- */
+if(window.ddTravel)ddTravel.init({name:()=>PRO.name(),isNew:()=>PRO.isNew,setName:async n=>{const s=PRO.add(n);if(!s)return;await PRO.switchTo(s);hereAdd(s);renderWho()},
+  opened(){stopAll();document.activeElement&&document.activeElement.blur&&document.activeElement.blur();try{$('#introV').pause()}catch(e){}},closed(){try{const v=$('#introV');v&&!v.hidden&&v.play().catch(()=>{})}catch(e){}renderWho();setTimeout(m3Load,300)},
+  age(){ddAge.open({mode:'change',after:()=>{const w=ddAge.world();w&&w.start&&w.start()}})},save(){kidSheet(PRO.active)}});
+/* a student of that age goes straight there; where several children share the device, the welcome screen asks who plays */
+const travelBoot=()=>{const w=window.ddTravel&&window.ddAge&&ddAge.world();if(w&&w.id==='11-14'&&$('#intro')&&(ddTravel.wasOpen||hereKids().length<2&&!/[#&]gd=/.test(location.hash)&&!$('#modal').classList.contains('open')))w.start()};
 function renderWho(){const w=$('#who');if(!w)return;const L=hereKids();
   const chips=`<div class="who-k" role="group" aria-label="Ai chơi hôm nay?">${L.map(p=>`<button type="button" data-who="${escH(p.s)}" aria-pressed="${p.s===PRO.active}"><img src="${escH(avOf(p))}" alt=""><span>${escH(p.n)}</span></button>`).join('')}</div>`;
   w.innerHTML=PRO.isNew?(L.length?`<p class="who-q">Con là ai?</p>${chips}`:`<form class="who-f" id="whoF"><input id="whoIn" maxlength="24" placeholder="Con tên gì?" autocomplete="off" aria-label="Tên của bé"><button class="btn" type="submit">Lưu</button></form><div class="who-r">${window.ddAge?'<button type="button" class="who-j" id="ageBtn">Đổi tuổi</button>':''}${FAM&&!FAM.on?'<button type="button" class="who-j" data-fam="join">Đã có mã gia đình?</button>':''}</div>`):L.length>1?chips:'';
@@ -2726,7 +2736,7 @@ document.addEventListener('submit',async e=>{const id=e.target.id;if(!['whoF','k
   if(id==='kNameF'){const n=$('#kName').value.trim();if(n&&kE){PRO.update(kE.s,{n:n.replace(/\s+/g,' ').slice(0,24)});sfx('ok');reParent();kidSheet(kE.s,'Đã lưu tên.')}return}
   const s=PRO.add($(id==='whoF'?'#whoIn':'#kidIn').value);if(!s)return;sfx('ok');
   if(id==='whoF'){await PRO.switchTo(s);renderWho();say('Chào '+PRO.name()+'!');if(!store.get('ddp-fr',null))setTimeout(()=>friendSheet(true),700)}else{reParent();kidSheet(s,'Đã thêm. Bạn chọn ảnh và video cho bé nhé.')}});
-applyMe();renderWho();setTheme(true);
+applyMe();renderWho();setTheme(true);travelBoot();
 
 /* intro screen: the video plays muted on load; the big play button enters the app */
 {
@@ -2753,9 +2763,9 @@ addEventListener('resize',()=>pillTo($('#tabPill'),$(`#tabbar [data-view="${view
 </script>
 <script>
 (()=>{
-window.__ver='23/12 · 14:45';
+window.__ver='23/12 · 15:25';
 /* a new version takes over by itself at the first calm moment; until then a small button offers it */
-const calm=()=>!document.querySelector('#modal.open,#ov.open,#land,#khoi')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');let due=0,gone=0;
+const calm=()=>!document.querySelector('#modal.open,#ov.open,#land,#khoi')&&!(window.ddTravel&&ddTravel.busy)&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');let due=0,gone=0;
 const swapNow=()=>{if(!gone){gone=1;location.reload()}},offer=()=>{if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.type='button';b.textContent='Có bản mới, chạm để mở';b.onclick=swapNow;document.body.appendChild(b)};
 window.__fresh=async()=>{try{for(const k of await caches.keys())if(k.startsWith('hatdau-'))await caches.delete(k);const r=await navigator.serviceWorker.getRegistration();r&&await r.unregister()}catch(e){}swapNow()};
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller,t0=Date.now();navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||due)return;due=1;if((document.querySelector('#intro:not(.bye)')||Date.now()-t0<9e3)&&calm())swapNow();else offer()});let away=0;

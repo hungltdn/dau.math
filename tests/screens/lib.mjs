@@ -21,7 +21,7 @@ export function serve() {
   const srv = http.createServer((q, r) => {
     let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
     if (p.startsWith('/api/')) { r.writeHead(200, { 'content-type': 'application/json' }); r.end('{"rev":0,"docs":{}}'); return; }
-    if (p === '/') p = '/index.html';
+    if (p.endsWith('/')) p += 'index.html';
     const f = path.join(PUB, p);
     if (!f.startsWith(PUB) || !fs.existsSync(f) || p === '/sw.js') { r.writeHead(404); r.end(); return; }
     let b = fs.readFileSync(f);
@@ -80,7 +80,7 @@ export const SIZES = {
    - wide: the page itself is wider than the screen */
 export function audit(opt) {
   const out = [], W = innerWidth, H = innerHeight, skip = opt.skip || [];
-  const scope = [...document.querySelectorAll('#khoi,#land,.s3-p,#dance:not([hidden]),#modal.open,#ageScr,.nhap.on,.nhap:not([hidden]),#ov.open,#intro')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
+  const scope = [...document.querySelectorAll('#dlHello,.ab,#khoi,#land,.s3-p,#dance:not([hidden]),#modal.open,#ageScr,.nhap.on,.nhap:not([hidden]),#ov.open,#intro')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
   const order = ['khoi', 'land', 'dance', 'modal', 'ageScr', 'nhap', 'ov', 'intro'];
   const rank = e => { if (e.matches('.s3-p')) return -1; const i = order.indexOf(e.id || 'nhap'); return i < 0 ? 9 : i; };
   const root = scope.sort((a, b) => rank(a) - rank(b))[0] || document.body;

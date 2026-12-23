@@ -1,3 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 // Sample data and the list of screens. To cover a new screen, add one line to `screens`.
 const day = (n = 0) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
 const iso = n => { const d = day(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -51,12 +55,34 @@ const JOBS = ['cau', 'nha', 'duong', 'cong', 'ruong', 'coixay'];
 
 const age = id => p => open(p, `document.querySelector('[data-ag="${id}"]').click()`, 400);
 
+/* the travel world (public/du-lich/) runs in a frame; every open city is walked: each step, each answer, each slider at both ends */
+const trip = async (p, js, ms = 250) => { await p.waitForSelector('#dlBox.dl-ok', { timeout: 30000 }); const f = p.frames().find(x => x.url().includes('du-lich/')); await f.waitForSelector('body[data-ready]', { timeout: 30000 }); if (js) await f.evaluate(js); await wait(p, ms); return f; };
+export const student = city => ({ 'dd-profiles': { list: [{ s: 'be-2', n: 'Nguyễn Hoàng Bảo Ngọc', u: 1 }], active: 'be-2' }, 'ddp-age': '11-14', 'ddp-dl': { city, done: {}, grade: 8 } });
+export function trips() {
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../public/du-lich'), W = {}, out = [];
+  new Function('window', fs.readFileSync(path.join(dir, 'cities.js'), 'utf8'))(W);
+  const at = (name, js, ms) => out.push(['du lịch ' + name, p => trip(p, `(()=>{const T=TRAVEL,G=T.G,q=document.querySelector('.ab');q&&q.remove();${js}})()`, ms)]);
+  for (const id of W.CITIES) {
+    let c; new Function('TRAVEL', 'document', 'window', fs.readFileSync(path.join(dir, 'c', id, 'city.js'), 'utf8'))({ city: x => { c = x; }, num: String, vn: String, fr: (a, b) => a + '/' + b, say: (a, b) => b }, { head: { insertAdjacentHTML() {}, append() {}, appendChild() {} }, createElement: () => ({}), body: {} }, {});
+    const home = `G.done={};T.open('home','${id}');`, all = `T.C['${id}'].acts.forEach(a=>G.done['${id}/'+a.id]=1);`;
+    at(id, home); at(id + ': tuỳ chọn', home + `document.querySelector('#abt').click()`); at(id + ': xong', home + all + `T.open('home')`); at(id + ': cảnh thưởng', home + all + `T.open('fire')`, 500); at(id + ': hộ chiếu', home + all + `T.open('pass')`);
+    for (const a of c.acts) a.steps.forEach((_, s) => {
+      const go = st => `G.city='${id}';G.act='${a.id}';G.step=${s};G.st['${id}/${a.id}']=${st};T.open('act');`, n = `${id}: ${a.id} ${s + 1}`;
+      at(n, go('{}'));
+      for (const i of [0, 1, 2, 3]) at(`${n}, ý ${i + 1}`, go('{}') + `if(!document.querySelector('#act [data-o="${i}"]'))return;` + go(`{pick${s}:${i}}`), 60);
+      for (const q of [0, 1]) at(`${n}, thanh kéo ${q}`, go('{}') + `document.querySelectorAll('#act [data-bind]').forEach(i=>{i.value=+i.min+(i.max-i.min)*${q};i.oninput()})`, 60);
+    });
+  }
+  for (const g of [6, 7, 8, 9]) at('hành trình lớp ' + g, `G.grade=${g};T.open('trip')`);
+  return out;
+}
+
 /* [name, how to get there, options]. options.phone: only on small screens (the long lists of question kinds) */
 export const screens = [
   ['chào: ba bé', p => open(p, '1', 100), { intro: true }],
   ['chào: bé mới', p => open(p, `document.querySelector('[data-ag="5-7"]').click()`, 500), { intro: true, fresh: true }],
   ['chọn tuổi', p => open(p, '1', 400), { intro: true, fresh: true }],
-  ['chọn tuổi: 8 đến 10', age('8-10'), { intro: true, fresh: true }], ['chọn tuổi: 11 đến 14', age('11-14'), { intro: true, fresh: true }],
+  ['chọn tuổi: 8 đến 10', age('8-10'), { intro: true, fresh: true }], ['chọn tuổi: 11 đến 14, hỏi tên và lớp', async p => { await age('11-14')(p); return trip(p); }, { intro: true, fresh: true }],
   ['chọn tuổi: nhập mã', p => open(p, `document.querySelector('#ageScr [data-fam=join]').click()`, 600), { intro: true, fresh: true }],
   ['chọn tuổi: bé mới thêm', p => open(p, `${T}.ST.stars={};${T}.ST.sets={};${T}.ST.coins=0;['ddp-log','ddp-world','ddp-age'].forEach(k=>localStorage.removeItem(k));${T}.PRO.me.n='Nguyễn Hoàng Bảo Ngọc';ageNewKid()`, 500), { intro: true }],
   ['đổi lứa tuổi', p => open(p, `localStorage.setItem('ddp-age','"8-10"');kidSheet(${T}.PRO.active);document.querySelector('#kAge').click()`, 500), { intro: true }],

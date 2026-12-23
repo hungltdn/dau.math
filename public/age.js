@@ -7,8 +7,7 @@ const WORLDS=[
   {id:'5-7',t:'5 đến 7',g:'Mầm non, lớp 1, lớp 2',home:1},
   {id:'8-10',t:'8 đến 10',g:'Lớp 3, lớp 4, lớp 5',img:'age-vu-tru.webp',start:null,
     p:'Thế giới cho lớp 3 đến lớp 5 đang được làm, chưa mở.',q:'Trong lúc chờ, bạn chơi thế giới Đậu Đen nhé. Bài ở đó dành cho 5 đến 7 tuổi, hợp để ôn lại.'},
-  {id:'11-14',t:'11 đến 14',g:'Lớp 6 đến lớp 9',img:'age-da-nang.webp',start:null,
-    p:'Học Toán qua những chuyến đi tới Đà Nẵng và các thành phố lớn trên thế giới. Thế giới này đang được làm, chưa mở.',q:'Trong lúc chờ, bạn xem thử thế giới Đậu Đen nhé. Bài ở đó dành cho 5 đến 7 tuổi nên sẽ dễ với bạn.'}
+  {id:'11-14',t:'11 đến 14',g:'Lớp 6 đến lớp 9',img:'age-da-nang.webp',on:'Đã mở lớp 8',start:()=>window.ddTravel&&ddTravel.open()}
 ];
 const CSS=`
 #ageScr{position:fixed;inset:0;z-index:94;display:flex;flex-direction:column;background:#fff;color:#14262e;font-family:"Be Vietnam Pro",system-ui,sans-serif;text-align:left;overflow:hidden auto;overscroll-behavior:contain}
@@ -87,11 +86,12 @@ function shut(){if(!el)return;const e=el;el=null;still.forEach(x=>{x.inert=false
 function head(){const n=esc(A.name());return o.mode==='kid'?[`${n} mấy tuổi?`,'Mỗi lứa tuổi có một thế giới riêng.']:o.mode==='change'?['Đổi lứa tuổi',`Sao, hạt vàng và quà của ${n} vẫn giữ nguyên.`]:['Bạn bao nhiêu tuổi?','Mỗi lứa tuổi có một thế giới riêng.']}
 function list(){const[h,p]=head(),cur=o.mode==='change'?age():'';el.className='';el.setAttribute('aria-label','Chọn độ tuổi');
   el.innerHTML=`<div class="ag-h"><div><h1>${h}</h1><p>${p}</p></div>${o.mode==='change'?'<button type="button" class="ag-x" data-ag="x">Đóng</button>':''}</div>
-  <div class="ag-w">${WORLDS.map(w=>`<button type="button" class="ag-b${w.home?' ag-home':''}" data-ag="${w.id}"${cur?` aria-pressed="${cur===w.id}"`:''}>${w.home?ART:`<img class="ag-pic" src="${w.img}" alt="">`}<span class="ag-t"><b>${w.t}</b><em>${w.g}</em>${cur===w.id?'<u class="ag-on">Đang chọn</u>':w.home||w.start?'':'<u>Đang làm</u>'}</span></button>`).join('')}</div>
+  <div class="ag-w">${WORLDS.map(w=>`<button type="button" class="ag-b${w.home?' ag-home':''}" data-ag="${w.id}"${cur?` aria-pressed="${cur===w.id}"`:''}>${w.home?ART:`<img class="ag-pic" src="${w.img}" alt="">`}<span class="ag-t"><b>${w.t}</b><em>${w.g}</em>${cur===w.id?'<u class="ag-on">Đang chọn</u>':w.on?`<u>${w.on}</u>`:w.home||w.start?'':'<u>Đang làm</u>'}</span></button>`).join('')}</div>
   ${o.mode==='new'&&A.fam()?'<div class="ag-f"><span>Đã có mã gia đình?</span><button type="button" class="ag-x" data-fam="join">Nhập mã</button></div>':'<div class="ag-e"></div>'}`;el.scrollTop=0}
 /* a world that is still being made: say so, and offer the one that is ready */
 function one(w){el.className='ag-one';el.setAttribute('aria-label',w.t+' tuổi');el.innerHTML=`<div class="ag-d"><img class="ag-pic" src="${w.img}" alt=""><div class="ag-m"><h1>${w.t} tuổi</h1><p>${w.p}</p><p>${w.q}</p><div class="ag-r"><button type="button" data-ag="ok">Vào thế giới Đậu Đen</button><button type="button" data-ag="back">Chọn tuổi khác</button></div></div></div>`;el.scrollTop=0;el.dataset.w=w.id;const b=el.querySelector('[data-ag=ok]');b.focus({preventScroll:true})}
-function pick(w){A.set(w.id);A.sfx('win');const after=o.after;shut();after&&after(w)}
+/* on a new device a world of its own opens at once: it asks the name itself */
+function pick(w){A.set(w.id);A.sfx('win');const after=o.after,now=o.mode==='new'&&w.start;shut();after&&after(w);now&&w.start()}
 function tap(e){const b=e.target.closest('[data-ag]');if(!b||!el)return;e.stopPropagation();const k=b.dataset.ag;
   if(k==='x'){A.sfx('swish');const f=o.after;shut();f&&f(null);return}
   if(k==='back'){A.sfx('swish');list();return}
