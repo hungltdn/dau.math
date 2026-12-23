@@ -24,7 +24,7 @@ async function page(size, o = {}) {
   await p.addInitScript(s => { if (window.top === window && !sessionStorage.seeded) { sessionStorage.seeded = 1; for (const k in s) localStorage.setItem(k, k === 'dd-fam' ? JSON.stringify(s[k]) : JSON.stringify(s[k])); } }, s);
   /* no graphics card here: painting the 3D worlds would take most of the time, and the check reads the texts and buttons over them */
   if (!shots || o.flat) await p.addInitScript(() => { for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) if (C) for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) if (C.prototype[f]) C.prototype[f] = () => {}; });
-  await p.goto(srv.url); await p.waitForFunction('!!window.__t'); await p.evaluate('document.fonts.ready');
+  await p.goto(srv.url + (size === 'tivi' ? '?tv' : '')); await p.waitForFunction('!!window.__t'); await p.evaluate('document.fonts.ready');
   if (!o.intro) { await p.evaluate(`document.querySelector('#introGo').click()`); await p.waitForFunction(`!document.querySelector('#intro')`, null, { timeout: 20000 }); await p.waitForFunction('window.__t.m3Ready', null, { timeout: 60000 }); }
   return p;
 }

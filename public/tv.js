@@ -39,6 +39,7 @@ function top(){
   const d=$1('#dance');if(d&&!d.hidden)return{n:'dance',e:d};
   const i=$1('#intro:not(.out)');
   const m=$1('#modal.open');if(m)return{n:'modal',e:$1('.sh',m)||m};
+  const ag=$1('#ageScr');if(ag&&!ag.hidden&&VIS(ag))return{n:'age',e:ag};
   const k=K();if(k)return{n:'khoi',e:k};
   const l=LA();if(l){const p=$$('.s3-p:not(.bye)',l).pop();return p?{n:'pop',e:p}:{n:'land',e:l}}
   const o=$1('#ov.open');if(o){const q=$1('.quitbar',o);return q?{n:'quit',e:q}:{n:o.classList.contains('parent')?'parent':'play',e:o}}
@@ -56,7 +57,7 @@ const points=t=>{let L=[];try{if(t.n==='land'){const S=ddLand._t().S;if(S&&S.tv)
 function list(t){
   const L=[];
   if(t.n==='page'){
-    for(const c of D.body.children){if(c.id==='learn'||/^(SCRIPT|STYLE|CANVAS|IFRAME)$/.test(c.tagName)||c.matches('#ov,#modal,#intro,#dance,#land,#khoi,.tvo'))continue;if(c.matches(SEL)){if(okEl(c))L.push(El(c))}$$(SEL,c).forEach(e=>okEl(e)&&L.push(El(e)))}
+    for(const c of D.body.children){if(c.id==='learn'||/^(SCRIPT|STYLE|CANVAS|IFRAME)$/.test(c.tagName)||c.matches('#ov,#modal,#intro,#ageScr,#dance,#land,#khoi,.tvo'))continue;if(c.matches(SEL)){if(okEl(c))L.push(El(c))}$$(SEL,c).forEach(e=>okEl(e)&&L.push(El(e)))}
     if(V()==='learn'){const f=$1('#learn');try{const d=f.contentDocument,b=f.getBoundingClientRect(),m=learnTop(d);$$(SEL,m).forEach(e=>okEl(e)&&L.push(El(e,b.left,b.top)))}catch(e){}}
   }else $$(SEL,t.e).forEach(e=>okEl(e)&&L.push(El(e)));
   return L.concat(points(t))
@@ -73,6 +74,7 @@ const alive=f=>!!f&&(f.p?ptL.some(q=>q.id===f.id):okEl(f.e));
 /* where the ring starts on each screen: the thing a child most likely wants */
 const first=(t,L)=>{const q=s=>{for(const x of s.split('|')){const f=L.find(f=>f.e&&f.e.matches(x));if(f)return f}},pt=L.filter(f=>f.p);
   switch(t.n){
+    case'age':return q('.ag-b|.ag-r button|button');
     case'intro':return q('#whoIn')&&!$1('#introGo')?q('#whoIn'):q('#introGo');
     case'modal':return q('.playbtn|.btn.big|[aria-pressed=true]|[aria-selected=true]|.btn:not(.ghost)')||L.find(f=>f.e&&!f.e.matches('.shx,[data-a=closeModal]'));
     case'play':return q('[data-a=next]|.egg|[data-a=hatch]|.res .btn.big|.res .btn|.ecard .btn|.pad [data-k="5"]|.choices [data-c="0"]');
@@ -87,11 +89,11 @@ const first=(t,L)=>{const q=s=>{for(const x of s.split('|')){const f=L.find(f=>f
 const learnBusy=()=>{try{return!!$1('#lnext',$1('#learn').contentDocument)}catch(e){return false}};const cur=()=>W.__dd?__dd.node:0;
 const near=(L,c)=>{let b=null,d=1e9;for(const f of L){const p=sc(f),k=Math.hypot(p.x-c.x,p.y-c.y);if(k<d){d=k;b=f}}return b};
 const place=t=>t.n+(t.n==='page'?':'+V():t.n==='land'?':'+(t.e.className.match(/\b(won|fly|gal|sys)\b/)||[''])[0]:'');
-function set(f,o={}){if(!f)return;const ch=!same(F,f);if(ch&&F&&F.p&&F.p.off)F.p.off();if(ch&&F&&F.e)F.e.classList.remove('tvf');F=f;lastR=f.r;saw=now();if(f.e)f.e.classList.add('tvf');if(o.show!==false)reveal(f,o.fast);if(ch&&o.tick)snd('tick');if(ch){label();if(f.e&&!f.e.closest('#tabbar,.hud'))keep[lay]=sig(f)}}
+function set(f,o={}){if(!f)return;const ch=!same(F,f);if(ch&&F&&F.p&&F.p.off)try{F.p.off()}catch(e){}if(ch&&F&&F.e)F.e.classList.remove('tvf');F=f;lastR=f.r;saw=now();if(f.e)f.e.classList.add('tvf');if(o.show!==false)reveal(f,o.fast);if(ch&&o.tick)snd('tick');if(ch){label();if(f.e&&!f.e.closest('#tabbar,.hud'))keep[lay]=sig(f)}}
 /* once in a while, and after every key: is the ring still on something real? */
 function settle(force){
   const t=top(),p=place(t);
-  if(p!==lay){const was=lay;lay=p;auto=true;F&&F.e&&F.e.classList.remove('tvf');F&&F.p&&F.p.off&&F.p.off();F=null;card.hidden=true;root.dataset.tv=t.n==='khoi'&&$1('.kdk',t.e)?'dao':t.n;hold0=null;
+  if(p!==lay){const was=lay;lay=p;auto=true;F&&F.e&&F.e.classList.remove('tvf');try{F&&F.p&&F.p.off&&F.p.off()}catch(e){}F=null;card.hidden=true;root.dataset.tv=t.n==='khoi'&&$1('.kdk',t.e)?'dao':t.n;hold0=null;
     const L=list(t),b=keep[p]&&/^page:map|^page:col|^khoi|^parent/.test(p)&&was&&!/^page:/.test(was)?L.find(f=>sig(f)===keep[p]):null,f=b||first(t,L);wait=f?0:now()+15000;set(f||L.find(f=>f.e&&f.e.matches('#tabbar [aria-selected=true]'))||(/land|khoi/.test(t.n)?null:L[0]),{fast:/^page/.test(p)&&p.endsWith('map')});help(t);return}
   /* the screen was still being drawn: step in as soon as it is there */
   if(wait&&!force){if(now()>wait||!auto){wait=0;if(!F&&t.n!=='land')set(list(t)[0])}else{const f=first(t,list(t));if(f){wait=0;set(f);help(t);return}}}
@@ -128,7 +130,7 @@ function move(dir,n){
     else if(V()==='map'&&F.e&&F.e.matches('[data-node],[data-land]')&&(dir==='up'||dir==='down')){const P=body.filter(f=>f.e.matches('[data-node],[data-land]')).map(f=>({f,y:sc(f).y})).sort((a,b)=>a.y-b.y),i=P.findIndex(q=>same(q.f,F))+(dir==='up'?-1:1);to=P[i]&&P[i].f||(dir==='up'?hud[0]:null)}
     else{const onMap=V()==='map',isN=f=>f.e&&f.e.matches('[data-node],[data-land]'),fixed=onMap?body.filter(f=>!isN(f)&&!(f.e.matches('[data-dance]'))):body;to=nextTo(fixed,F.r,dir);
       if(onMap&&!isN(F)&&(dir==='left'||dir==='right')&&(!to||Math.abs(sc(to).x-sc(F).x)>innerWidth*.4)&&(dir==='left')===(sc(F).x>innerWidth/2))to=body.find(f=>sig(f)===mapAt&&inView(f))||near(body.filter(f=>isN(f)&&inView(f)),sc(F));
-      if(!to&&dir==='left')to=sel;if(!to&&dir==='up'&&!scrollMore(-1))to=near(hud,sc(F))}
+      if(onMap&&isN(F)&&dir==='left')to=body.find(f=>f.e.id==='dayBtn')||sel;if(!to&&dir==='left')to=sel;if(!to&&dir==='up'&&!scrollMore(-1))to=near(hud,sc(F))}
     if(F.e&&F.e.matches('[data-node],[data-land]'))mapAt=sig(F)
   }else if(t.n==='khoi'&&$1('.kdk',t.e)&&F.e){const I=L.find(f=>f.id==='isl'),D2=L.filter(f=>f.e),in_=(s,f=F)=>f.e.closest(s),side=s=>near(D2.filter(f=>in_(s,f)),{x:s==='.kvt.l'?0:innerWidth,y:innerHeight*.6});
     to=in_('.kshelf')&&dir==='up'?D2.find(f=>f.e.matches('.ktb [aria-pressed=true]')):in_('.ktb')&&dir==='up'||in_('.kvt.l')&&dir==='right'||in_('.kvt.r')&&dir==='left'?I:nextTo(in_('.ktb,.kshelf')&&/left|right/.test(dir)?D2.filter(f=>in_(in_('.ktb')?'.ktb':'.kshelf',f)):L,F.r,dir);
@@ -184,6 +186,7 @@ function back(){
   if(t.n==='pop')return clickIf($1('.x',t.e))||t.e.click();
   if(t.n==='khoi'){if(ddKP._().S.walk||!F||!F.p||F.p.id!=='isl')return clickIf($1('.kx',t.e));/* from the island first down to the shelf */const L=list(t);set(L.find(f=>f.e&&f.e.matches('.kshelf [aria-pressed=true]'))||L.find(f=>f.e),{tick:1});return}
   if(t.n==='land'){if(t.e.classList.contains('gaze'))return clickIf($1('.s3-c button',t.e));return clickIf($1('.ld-x',t.e))}
+  if(t.n==='age'){const b=$1('[data-ag=x],.ag-r button:last-child',t.e);return b?clickIf(b):bye()}
   if(t.n==='quit')return clickIf($1('[data-a=quitNo]',t.e));
   if(t.n==='play'||t.n==='parent'){const L=['[data-pg=""]','[data-a=quit]','[data-a=closeParent]','[data-a=toMap]','[data-a=toCol]','.shx','[data-p-back]'];for(const s of L){const e=$1(s,t.e);if(e&&VIS(e))return clickIf(e)}const b=$$('button',t.e).find(e=>/Đóng|Thoát|Quay lại/.test((e.getAttribute('aria-label')||'')+e.textContent));if(b)return clickIf(b);return}
   if(t.n==='page'&&V()==='garden'&&F&&F.p){if(hand&&hand.d){drop();return}set(list(t).find(f=>f.e&&f.e.matches('[data-gd=shop]')),{tick:1});return}if(t.n==='page'){if(V()==='learn'){try{const d=$1('#learn').contentDocument,m=learnTop(d);if(m!==d.body){const b=$$('button',m).find(e=>/Đóng|Thoát|✕|×/.test((e.getAttribute('aria-label')||'')+e.textContent));if(b)return clickIf(b)}}catch(e){}}if(V()!=='map'){clickIf($1('#tabbar [data-view=map]'));return}}
