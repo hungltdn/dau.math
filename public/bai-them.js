@@ -51,6 +51,8 @@ const UN=q=>Object.assign({},q,{ans:q.ans[0]});
 const add=(k,d)=>{if(d.o){for(const f of['tao','vd'])if(d[f]){const g=d[f];d[f]=function(){return Object.assign(g.call(this),{rieng:1})}}const g=d.dung||((q,v)=>same(v,q.ans));d.dung=(q,v)=>{try{return same(v,q.ans)||!!g(q,v)}catch(e){return false}}}
   if(d.ix){const{tao,vd,dung,dap,loi,day}=d,on=q=>Object.assign(q,{ans:[q.ans]});d.tao=function(){return on(tao.call(this))};if(vd)d.vd=function(){return on(vd.call(this))};d.dung=(q,v)=>same(v,q.ans)||dung(UN(q),v);
     if(dap)d.dap=q=>dap(UN(q));if(loi)d.loi=(q,v)=>loi(UN(q),v);if(day)d.day=function(q){return day.call(this,q?UN(q):q)};for(const f of['xem','dau','giai']){const g=d[f];d[f]=q=>g.call(d,UN(q))}}
+  /* with number keys the page shows only the picture: the words of the question go under it */
+  for(const f of['tao','vd'])if(d[f]){const g=d[f];d[f]=function(){const q=g.call(this);if(q.fig&&q.hoi&&q.expr&&!q.chon&&!q.xep)q.fig+=`<p class="figp bt-de">${q.hoi}</p>`;if(q.story&&q.unit==null)q.unit='';return q}}
   ddBai.add(k,Object.assign({nen:[],nc:false},d))};
 const nc=(k,d)=>add(k+'_nc',Object.assign({nc:true,nen:[k]},d));
 
@@ -121,7 +123,7 @@ const CU=(x,y,z,f)=>{const X=(x-y)*24,Y=(x+y)*12-z*26,F=f||['#ffd27a','#ffb84d',
 const dong=(H,top=9,hl=-1)=>{let s='';H.forEach((R,y)=>R.forEach((h,x)=>{for(let z=0;z<Math.min(h,top);z++)s+=CU(x,y,z,z===hl?['#bdf0cd','#7bd389','#4cae66']:0)}));return s};
 const dongH=(H,top,hl)=>`<svg viewBox="-60 -96 150 172" class="bt-s">${dong(H,top,hl)}</svg>`,tang=(H,z)=>sum(H.flat().map(h=>h>z?1:0));
 nc('l1_khoi',{n:'Đếm khối cả chỗ bị che',lop:1,cd:'hinh',yc:'Lớp 1: khối lập phương; tư duy: hình dung phần không nhìn thấy',
-  tao(){const H=till(()=>[[r(1,3),r(1,3),r(0,2)],[r(1,2),r(0,1),0]],H=>{const n=sum(H.flat());return n>=5&&n<=10&&H[0][0]>=H[1][0]&&H[0][1]>=H[1][1]&&H[0][0]>=H[0][1]&&H[0][1]>=H[0][2]});return{fig:dongH(H),expr:'? khối',say:'Có tất cả mấy khối lập phương? Nhớ cả khối bị che nhé.',ans:sum(H.flat()),d:{H}}},
+  tao(){const H=till(()=>[[r(1,3),r(1,3),r(0,2)],[r(1,2),r(0,1),0]],H=>{const n=sum(H.flat());return n>=5&&n<=10&&H[0][0]>=H[1][0]&&H[0][1]>=H[1][1]&&H[0][0]>=H[0][1]&&H[0][1]>=H[0][2]});return{fig:dongH(H),expr:'? khối',hoi:'Có tất cả mấy khối? Nhớ cả khối bị che nhé.',say:'Có tất cả mấy khối lập phương? Nhớ cả khối bị che nhé.',ans:sum(H.flat()),d:{H}}},
   loi:(q,v)=>v<q.ans?'Có khối nằm dưới khối khác nên con chưa thấy đó.':'',
   xem:q=>({h:dongH(q.d.H,9,0),say:'Khối ở trên phải có khối ở dưới đỡ. Con nhìn tầng dưới cùng, màu xanh.'}),
   dau:q=>({h:dongH(q.d.H,1,0),say:'Mình nhấc các tầng trên đi. Con đếm tầng dưới cùng trước nhé.'}),

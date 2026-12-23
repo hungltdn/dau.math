@@ -60,7 +60,8 @@
 .bh-st .bt-mo .bt-b{min-height:clamp(20px,3.3vh,36px);font-size:clamp(14px,2.3vh,20px)}.bh-st .bt-mo h4{font-size:17px;line-height:1.1}
 .bh-gi .bt-hg{gap:6px}.bh-gi .bt-hg span{min-width:62px}
 /* the hint takes the place of what the child answers with, and of the picture it shows again */
-.bh-on .bt-c,.bh-on .choices[class*=bh-c],.bh-on .fig:has(.bt-p,.bt-s,.bt-bd){display:none}.bh-on .bt-w{grid-template-columns:1fr!important}
+.bh-on .bt-c,.bh-on .choices[class*=bh-c],.bh-on .fig>:is(.bt-p,.bt-s,.bt-bd){display:none}.bh-on .bt-w{grid-template-columns:1fr!important}
+.bt-de{font-size:18px!important}.tv .bt-de{font-size:26px!important}
 /* a picture above the choices, long choices one under the other */
 .fig>.bt-p{width:min(100%,calc(30vh*var(--r)),560px)}.qcard .choices[class*=bh-c]:has(.bt-o){grid-template-columns:1fr}.bt-o{font-size:20px}.qcard .choices[class*=bh-c] button:has(.bt-o){padding:12px 10px}
 /* a phone on its side: picture left, controls right */
