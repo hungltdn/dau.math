@@ -37,7 +37,7 @@ async function run(sz) {
   const keys = (await p.evaluate(() => ddBai.ds().filter(k => /^l[12]_/.test(k)))).filter(k => only.test(k));
   const look = async (name, k, shot) => {
     const o = await p.evaluate(below); if (o > 0) scroll.set(`${sz} ${k} ${name}`, o);
-    if (shot && shots) await p.screenshot({ path: path.join(shots, `${sz}__${k}__${name}.png`) });
+    if (shot && shots) await p.screenshot({ type: 'jpeg', quality: 55, path: path.join(shots, `${sz}__${k}__${name}.jpg`) });
     const a = await p.evaluate(audit, allow); n++;
     if (!a.n) add('nothing on the screen', k + ' ' + name, sz);
     a.bad.forEach(x => add(`${x.rule}: ${x.what}${x.by ? ' by ' + x.by : ''}`.replace(/\d+/g, '#'), k + ' ' + name, sz));
@@ -67,6 +67,8 @@ async function run(sz) {
       for (const [name, s] of [['goi1', '[data-a=hint]'], ['goi2', '[data-bh=them]'], ['goi3', '[data-bh=them]']]) { await tap(s); await p.waitForTimeout(40); await look(name, k, true); }
       await tap('[data-bh=lam]'); if (await p.$('.bh-goi')) add('the hint does not close', k, sz);
       await p.evaluate(() => { for (let i = 0; i < 3 && !__t.P.done; i++) answer(null); }); await p.waitForTimeout(60);
+      /* the friend's words float over the top for two seconds */
+      await p.evaluate(() => document.querySelectorAll('.bub.on').forEach(e => e.classList.remove('on')));
       if (!await p.$('#hintBox .bh-gi')) { add('no solution after three misses', k, sz); continue; }
       const m = await p.evaluate(() => { stopAll(); return ddBai.parts(__t.P.qs[0]).giai.length; });
       for (let i = 0; i < m; i++) { await p.evaluate(solution, i); await look('giai' + (i + 1), k, i === m - 1); }
