@@ -1,0 +1,14 @@
+Planet maps (resized; the Earth map is also brightened)
+- Earth (Blue Marble), Earth at night, clouds: NASA Earth Observatory / Visible Earth. Public domain.
+- Moon: NASA Scientific Visualization Studio, CGI Moon Kit. Public domain.
+- Mars: NASA / JPL / USGS, Viking MDIM 2.1. Public domain.
+- Venus: NASA / JPL, cylindrical map. Public domain.
+- Saturn's rings: NASA / JPL / Space Science Institute. Public domain.
+- Sun, Neptune, Saturn: Solar System Scope, https://www.solarsystemscope.com/textures/ , CC BY 4.0. Saturn also uses a map by NestaEric.
+- Mercury: "Mercury Realistic 8K" by Shady Tex, https://sketchfab.com/3d-models/mercury-realistic-8k-215f364627054d25ae03bcd72afda714 , CC BY 4.0.
+- Jupiter: "Jupiter" by NestaEric, https://sketchfab.com/3d-models/jupiter-6380860bdb4247b98b30643615c3afab , CC BY 4.0.
+- Uranus: "Uranus" by NestaEric, https://sketchfab.com/3d-models/uranus-0009a69dbace44608c0bd09af9ba20db , CC BY 4.0.
+Prepared with files from the npm packages @johnmorrisdotca/wakusei-planets and three-globe (MIT).
+The Milky Way sky is drawn for this app.
+Voice: trained on VAIS-1000, a Vietnamese speech corpus, CC BY 4.0.
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
