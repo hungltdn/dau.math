@@ -35,7 +35,7 @@ window.JOURNEY = {"6":[[1,"rome-6","Rome","đấu trường Colosseum","Số t�
 [3,"ha-noi","Hà Nội","phố cổ","Hàm số và toạ độ","Đặt phố cổ lên lưới toạ độ rồi tìm đường","phở"],
 [3,"sydney","Sydney","chuyến phà","Phân thức đại số","Phà đi xuôi và ngược dòng mất bao lâu","bánh nhân thịt meat pie"],
 [3,"thuong-hai","Thượng Hải","bến sông Hoàng Phố","Hàm số bậc nhất","Đổi tiền và so giá hai loại vé tàu điện","tiểu long bao"],
-[4,"dubai","Dubai","tháp Burj Khalifa","Tam giác đồng dạng","Tính chiều cao toà tháp từ bóng nắng của nó","bánh nhân đậu gà falafel"],
+[4,"dubai","Dubai","phố cổ Al Fahidi","Tam giác đồng dạng","Tính chiều cao tháp gió từ bóng nắng của nó","bánh viên luqaimat"],
 [4,"paris","Paris","sông Seine và bảo tàng Louvre","Hình chóp đều","Tính lượng kính của kim tự tháp Louvre","bánh sừng bò croissant"]],"9":[[1,"thuong-hai-9","Thượng Hải","tàu đệm từ","Phương trình tích, ẩn ở mẫu","Cùng quãng đường 30 km, tàu nhanh hơn taxi bao nhiêu thì tới sớm từng ấy phút","cua lông mùa thu"],
 [1,"sai-gon-9","Sài Gòn","phố đi bộ Nguyễn Huệ","Hệ phương trình bậc nhất","Từ hai hoá đơn của hai nhóm bạn, tìm giá từng món","ốc"],
 [1,"paris-9","Paris","chân tháp Eiffel","Tỉ số lượng giác","Đo góc nhìn lên đỉnh và khoảng cách tới chân tháp, tính chiều cao","bánh macaron"],
