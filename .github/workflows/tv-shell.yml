@@ -28,7 +28,7 @@ jobs:
         if: always()
         with: { name: vo-tivi, retention-days: 14, path: "tv-shell/app/build/outputs/apk/**/*.apk\ntv-shell/app/build/reports/**" }
   tv:
-    strategy: { fail-fast: false, matrix: { api: [34, 28] } }
+    strategy: { fail-fast: false, matrix: { api: [34] } }   # older TV images ask for a licence, which is the owner's to accept
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults: { run: { working-directory: tv-shell } }

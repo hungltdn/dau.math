@@ -57,13 +57,13 @@ ok 'site does not answer: panel, not an error page' 'front && says "Tivi chưa v
 web_on; n=$(opens); key KEYCODE_DPAD_CENTER; sleep 5
 ok '"Thử lại" opens the page'                '[ $(opens) -gt $n ]'
 
-adb shell am force-stop $APP; adb shell svc wifi disable; adb shell svc data disable; adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+adb shell am force-stop $APP; adb shell svc wifi disable; adb shell svc data disable; adb shell cmd connectivity airplane-mode enable; adb root; sleep 3; adb wait-for-device
 LINKS=$(adb shell ip -o link show up | grep -oE ' (eth|wlan|radio)[0-9]+' | tr -d ' ' | tr '\n' ' ')
-for l in $LINKS; do adb shell ip link set "$l" down; done; sleep 4
+echo "links: $LINKS"; for l in $LINKS; do adb shell ip link set "$l" down; done; sleep 4; adb shell ip route
 if adb shell ping -c1 -W2 10.0.2.2 >/dev/null 2>&1; then echo 'NOT CHECKED  real network loss: this emulator keeps its network'; else
   n=$(opens); start; shot 4-mat-mang
   ok 'network off: panel'                    'front && says "Tivi chưa vào được mạng" && [ $(opens) = $n ]'
-  for l in $LINKS; do adb shell ip link set "$l" up; done; adb shell svc wifi enable; adb shell svc data enable; sleep 25; shot 5-co-mang-lai
+  for l in $LINKS; do adb shell ip link set "$l" up; done; adb shell cmd connectivity airplane-mode disable; adb shell svc wifi enable; adb shell svc data enable; sleep 25; shot 5-co-mang-lai
   ok 'network back: opens by itself'         '[ $(opens) -gt $n ]'
 fi
 echo '--- log'; adb logcat -d | grep -E 'DAUTV|ANR in|FATAL|not responding' | cut -c1-160 | tail -40

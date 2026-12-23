@@ -41,6 +41,10 @@ public class ShellTest {
         }
     }
 
+    public static class OldTv extends Listening {
+        @Override String engineName() { return "Android 9; wv) Version/4.0 Chrome/69.0.3497.100"; }
+    }
+
     private ActivityController<Listening> life;
     private Listening a;
     private List<String> page;
@@ -187,6 +191,19 @@ public class ShellTest {
         assertTrue("twice in a minute: ask instead of looping", a.panel.isUp());
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         assertEquals(a.getString(R.string.start_url), url());
+    }
+
+    @Test public void anOldEngineAsksForAnUpdateButCanStillTry() {
+        OldTv old = Robolectric.buildActivity(OldTv.class).create().start().resume().visible().get();
+        assertTrue(old.panel.isUp());
+        assertNull("nothing opens before the parents choose", shadowOf(old.web).getLastLoadedUrl());
+        ShadowLooper.idleMainLooper();
+        old.panel.second.requestFocus();
+        old.dispatchKeyEvent(new KeyEvent(0, 0, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, 0));
+        old.dispatchKeyEvent(new KeyEvent(0, 0, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER, 0));
+        assertFalse(old.panel.isUp());
+        assertEquals(old.getString(R.string.start_url), shadowOf(old.web).getLastLoadedUrl());
+        assertFalse(old.isFinishing());
     }
 
     @Test public void homeAndBackAgain() {

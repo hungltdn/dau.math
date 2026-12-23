@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
         root.addView(panel, full());
         fullScreen();
         makeWeb();
-        if (web != null && Links.tooOld(web.getSettings().getUserAgentString())) {
+        if (web != null && Links.tooOld(engineName())) {
             panel.show(R.string.cu_hoi, R.string.cu_them, R.string.dong, leave, R.string.cu_mo, new Runnable() {
                 @Override public void run() { closePanel(); open(); }
             });
@@ -88,6 +88,8 @@ public class MainActivity extends Activity {
     }
 
     // ---------------------------------------------------------------- the page
+
+    String engineName() { return web.getSettings().getUserAgentString(); }
 
     WebView newWeb() { return new WebView(this); }
 
