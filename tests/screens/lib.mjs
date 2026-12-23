@@ -64,7 +64,9 @@ export const SIZES = {
   'iphone-se-ngang': [667, 375, 0, 0, 0, 0],
   'iphone-15-ngang': [852, 393, 0, 59, 21, 59],
   'ipad-mini-ngang': [1133, 744, 24, 0, 20, 0],
-  'ipad-pro-ngang': [1366, 1024, 24, 0, 20, 0]
+  'ipad-pro-ngang': [1366, 1024, 24, 0, 20, 0],
+  /* a television: the page is laid out at 1280 x 720 and steered with a remote (public/tv.js) */
+  'tivi': [1280, 720, 0, 0, 0, 0],
 };
 
 /* Runs in the page. Returns a list of {rule, what, by}. Every text and every button is scrolled to the middle
