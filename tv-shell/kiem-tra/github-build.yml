@@ -1,0 +1,17 @@
+# NOT ACTIVE. To build on GitHub's machines, this file goes to .github/workflows/tv-shell.yml once the owner says yes.
+# GitHub's Linux machines come with Google's own Android tools. Nothing here accepts a licence: if a tool asks, the job fails.
+name: Vỏ tivi
+on: { workflow_dispatch: {}, push: { branches: [tv-shell] } }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults: { run: { working-directory: tv-shell } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug assembleRelease
+      - uses: actions/upload-artifact@v4
+        with: { name: vo-tivi, path: tv-shell/app/build/outputs/apk/**/*.apk, retention-days: 14 }

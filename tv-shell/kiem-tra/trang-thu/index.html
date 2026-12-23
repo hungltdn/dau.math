@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trang thử vỏ tivi</title>
+<style>body{margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#143;color:#fff;font:700 28px sans-serif}#k{font-size:64px}</style>
+<div id="k">sẵn sàng</div><div id="n"></div><div id="s"></div>
+<script>
+/* writes down what the shell passes on; may-ao.sh reads these lines from the TV's log */
+const say=t=>console.log('DAUTV '+t);let deep=0;
+const n=+(localStorage.getItem('lan')||0)+1;localStorage.setItem('lan',n);
+document.querySelector('#n').textContent='lần mở '+n;document.querySelector('#s').textContent=innerWidth+'×'+innerHeight+' @'+devicePixelRatio;
+say('open '+n+' '+innerWidth+'x'+innerHeight+'@'+devicePixelRatio+' '+(/DauDenTV\/1/.test(navigator.userAgent)?'shell':'browser'));
+addEventListener('keydown',e=>{document.querySelector('#k').textContent=e.key;say('key '+e.key+(e.repeat?' repeat':''));
+  if(e.key==='Enter')deep=1;
+  if(e.key==='Escape'){if(deep)deep=0;else if(/DauDenTV/.test(navigator.userAgent))location.href='dautv://thoat'}e.preventDefault()});
+document.addEventListener('visibilitychange',()=>say(document.hidden?'hidden':'visible'));
+try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();g.gain.value=.05;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.3);setTimeout(()=>say('audio '+a.state),500)}catch(e){say('audio none')}
+</script>

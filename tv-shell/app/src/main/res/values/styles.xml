@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nen">#4AAEF5</color>
+    <style name="Tv" parent="android:Theme.Material.Light.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/nen</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+</resources>

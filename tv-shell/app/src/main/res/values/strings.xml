@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Đậu Đen phiêu lưu</string>
+    <string name="dang_mo">Đang mở…</string>
+
+    <string name="thoat_hoi">Con muốn nghỉ chơi à?</string>
+    <string name="thoat_them">Đậu Đen đợi con lần sau nhé.</string>
+    <string name="choi_tiep">Chơi tiếp</string>
+    <string name="thoat">Nghỉ thôi</string>
+
+    <string name="mang_hoi">Tivi chưa vào được mạng</string>
+    <string name="mang_them">Bố mẹ xem lại Wi-Fi giúp con nhé. Có mạng là trò chơi tự mở.</string>
+    <string name="web_hoi">Trò chơi đang bận một chút</string>
+    <string name="web_them">Mạng vẫn chạy, nhưng trang của Đậu Đen chưa trả lời. Đợi một lát rồi thử lại nhé.</string>
+    <string name="thu_lai">Thử lại</string>
+    <string name="dong">Đóng</string>
+
+    <string name="cu_hoi">Tivi cần cập nhật một phần nhỏ</string>
+    <string name="cu_them">Bố mẹ mở Google Play trên tivi, tìm “Android System WebView” và bấm Cập nhật, rồi mở lại Đậu Đen.</string>
+    <string name="cu_mo">Vẫn mở thử</string>
+
+    <string name="hong_hoi">Trò chơi vừa bị dừng</string>
+    <string name="hong_them">Tivi có thể đang mở nhiều ứng dụng quá. Bấm Thử lại để chơi tiếp.</string>
+</resources>

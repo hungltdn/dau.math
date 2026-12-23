@@ -1,0 +1,48 @@
+plugins { id 'com.android.application' }
+
+/* The release key stays outside the repo. Its place and passwords come from the environment:
+   DAUTV_KEYSTORE, DAUTV_STORE_PASS, DAUTV_KEY_ALIAS, DAUTV_KEY_PASS. Without them the release file is left unsigned. */
+def ks = System.getenv('DAUTV_KEYSTORE')
+
+android {
+    namespace 'com.bunchuyenthanhly.dautv'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.bunchuyenthanhly.dautv'   // never change once it is on a TV: a new name is a new app with empty progress
+        minSdk 24                                    // Android 7: the first with service workers in WebView
+        /* Stays at 35: from 36 the Back key no longer reaches dispatchKeyEvent on Android 16 */
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    signingConfigs {
+        if (ks) release {
+            storeFile file(ks)
+            storePassword System.getenv('DAUTV_STORE_PASS')
+            keyAlias System.getenv('DAUTV_KEY_ALIAS')
+            keyPassword System.getenv('DAUTV_KEY_PASS')
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.thu'
+            /* a page on the computer that runs the emulator: ./gradlew assembleDebug -PdauUrl=http://10.0.2.2:8787/tv/ */
+            if (project.hasProperty('dauUrl')) resValue 'string', 'start_url', project.property('dauUrl')
+            else resValue 'string', 'start_url', 'https://dau.bunchuyenthanhly.com/tv/'
+        }
+        release {
+            minifyEnabled false
+            resValue 'string', 'start_url', 'https://dau.bunchuyenthanhly.com/tv/'
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+    testOptions { unitTests { includeAndroidResources = true } }
+    lint { disable 'ExpiredTargetSdkVersion', 'OldTargetApi' }
+}
+
+/* the app itself has no libraries; these two are for the tests only */
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}
