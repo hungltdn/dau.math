@@ -26,6 +26,7 @@ Exit code 0 means nothing was found. `COULD NOT CHECK` also counts as a failure.
 Age choice, welcome screen, map and its sheets, every kind of question (flat, in columns, with the worked answer), results, egg, friends,
 garden, tasks, dance, scratch pad, the parents' pages, the practice page, the 7 land missions, space, the block village and island.
 Sizes: iPhone SE, 11, 15, Pro Max, iPad mini, iPad Pro upright; iPhone SE, 15, iPad mini, iPad Pro sideways, with notch margins.
+Also a television (`tivi`, 1280 x 720 with the remote layout).
 
 ## What it cannot see
 

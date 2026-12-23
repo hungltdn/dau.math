@@ -11,7 +11,7 @@ import { screens, questions, seed, allow } from './screens.mjs';
 const arg = n => { const i = process.argv.indexOf('--' + n); return i < 0 ? '' : process.argv[i + 1] || ''; };
 const sizes = arg('size') ? arg('size').split(',') : Object.keys(SIZES), only = arg('only') && new RegExp(arg('only'), 'i'), shots = arg('shots');
 sizes.forEach(s => { if (!SIZES[s]) { console.error(`No size "${s}". Known: ${Object.keys(SIZES).join(', ')}`); process.exit(2); } });
-const QUESTION_SIZES = ['iphone-se', 'iphone-11', 'ipad-mini', 'iphone-se-ngang', 'ipad-mini-ngang'];
+const QUESTION_SIZES = ['iphone-se', 'iphone-11', 'ipad-mini', 'iphone-se-ngang', 'ipad-mini-ngang', 'tivi'];
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
 const srv = await serve(), br = await browser(), problems = [], failed = []; let done = 0, texts = 0;
