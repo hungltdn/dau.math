@@ -115,8 +115,9 @@ public class MainActivity extends Activity {
     }
 
     /** True when the game goes on from the file. A panel for the parents is then not needed. */
-    private boolean useFile() {
+    private boolean useFile(String why) {
         if (inside == null || fromFile) return false;
+        android.util.Log.i("DauTV", "playing the copy in the file: " + why);
         fromFile = true;
         clock.post(new Runnable() { @Override public void run() { if (web != null) { web.stopLoading(); open(); } } });
         return true;
@@ -192,7 +193,7 @@ public class MainActivity extends Activity {
     private final Runnable slow = new Runnable() {
         @Override public void run() {
             if (ready) return;
-            if (panel.isUp()) clock.postDelayed(this, SLOW); else if (!useFile()) broken(R.string.mang_hoi, R.string.mang_them);
+            if (panel.isUp()) clock.postDelayed(this, SLOW); else if (!useFile("the site is slow")) broken(R.string.mang_hoi, R.string.mang_them);
         }
     };
 
@@ -246,17 +247,17 @@ public class MainActivity extends Activity {
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
             if (!r.isForMainFrame()) {
                 /* half a game is worse than the copy in the file; the family sync may fail, the game goes on without it */
-                if (!ready && Links.file(r.getUrl().getPath()) != null) useFile();
+                if (!ready && Links.file(r.getUrl().getPath()) != null) useFile(r.getUrl().getPath() + " " + (e == null ? "" : e.getErrorCode()));
                 return;
             }
             failed = true;
-            if (!useFile()) broken(R.string.mang_hoi, R.string.mang_them);
+            if (!useFile("no page " + (e == null ? "" : e.getErrorCode()))) broken(R.string.mang_hoi, R.string.mang_them);
         }
 
         @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
             if (!r.isForMainFrame()) return;
             failed = true;
-            if (!useFile()) broken(R.string.web_hoi, R.string.web_them);
+            if (!useFile("the site says " + (e == null ? 0 : e.getStatusCode()))) broken(R.string.web_hoi, R.string.web_them);
         }
 
         @Override public void onPageFinished(WebView v, String url) {
