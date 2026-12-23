@@ -52,12 +52,17 @@ const MODE = process.env.MODE || 'file';
 const source = () => ev('fetch("tv.js").then(r=>r.headers.get("x-dau-den")==="file"?"file":"site").catch(()=>"none")');
 await T.start();
 if (MODE === 'again') {
+  for (let i = 0; i < 14; i++) {      // what the TV goes through, second by second
+    const x = await ev('location.href.slice(0,60)+" ready:"+document.readyState+" worker:"+!!(navigator.serviceWorker&&navigator.serviceWorker.controller)+" tv:"+!!window.ddTV');
+    console.log('      +' + (9 + i * 3) + ' s  ' + x + '  ' + adb('logcat', '-d', '-s', 'DauTV:I').split('\n').filter(l => /DauTV/.test(l)).slice(-1)); if (/tv:true/.test(x)) break; await wait(3000);
+  }
   ok('opens after a restart with no internet, no age question', await until(async () => ['intro', 'page'].includes((await at()).top)), await label());
   const from = await source(); console.log('      played from the ' + from);
   if (process.env.WANT) ok('played from the ' + process.env.WANT, from === process.env.WANT);
   if ((await at()).top === 'intro') await T.key('O', 2500);
   ok('the map is there', await is('page'), await label());
-  ok('the child\'s progress is still there', JSON.parse(await saved()).length > 2, await saved());
+  ok('the child\'s progress is still there', JSON.parse(await saved() || '[]').length > 2, await saved());
+  if (bad) console.log(adb('logcat', '-d').split('\n').filter(l => /chromium|cr_|dautv/.test(l)).slice(-40).map(l => l.slice(0, 200)).join('\n'), adb('shell', 'dumpsys', 'activity', 'exit-info', APP).split('\n').filter(l => /timestamp|reason|description/.test(l)).slice(0, 6).join('\n'));
   process.exit(bad);
 }
 ok('opens on the age question', await is('age'), await label());
