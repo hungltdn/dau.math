@@ -48,7 +48,7 @@ const see=(o,q,s,say)=>({h:still(()=>o.p(q,Object.assign(o.st(q),s||{}))),say});
 const txt=(h,say)=>({h:`<div class="bt-big">${h}</div>`,say});
 /* o.val gives what the child did; q.ans is one right answer. ix: the answer is a place in a list, kept as [n] so nobody reads it as a number of the sum */
 const UN=q=>Object.assign({},q,{ans:q.ans[0]});
-const add=(k,d)=>{if(d.o){const g=d.dung||((q,v)=>same(v,q.ans));d.dung=(q,v)=>{try{return same(v,q.ans)||!!g(q,v)}catch(e){return false}}}
+const add=(k,d)=>{if(d.o){for(const f of['tao','vd'])if(d[f]){const g=d[f];d[f]=function(){return Object.assign(g.call(this),{rieng:1})}}const g=d.dung||((q,v)=>same(v,q.ans));d.dung=(q,v)=>{try{return same(v,q.ans)||!!g(q,v)}catch(e){return false}}}
   if(d.ix){const{tao,vd,dung,dap,loi,day}=d,on=q=>Object.assign(q,{ans:[q.ans]});d.tao=function(){return on(tao.call(this))};if(vd)d.vd=function(){return on(vd.call(this))};d.dung=(q,v)=>same(v,q.ans)||dung(UN(q),v);
     if(dap)d.dap=q=>dap(UN(q));if(loi)d.loi=(q,v)=>loi(UN(q),v);if(day)d.day=function(q){return day.call(this,q?UN(q):q)};for(const f of['xem','dau','giai']){const g=d[f];d[f]=q=>g.call(d,UN(q))}}
   ddBai.add(k,Object.assign({nen:[],nc:false},d))};
@@ -364,9 +364,10 @@ add('l2_uoc',{...uoc,n:'Có khoảng mấy chục',lop:2,cd:'so',yc:'Lớp 2: l�
   loi:(q,v)=>Math.abs(v-q.ans)===1?'Gần đúng rồi. Con đếm lại số đám nhé.':'',xem:q=>({h:dong10(q.d.N,{v:1}),say:'Đám này là 1 chục quả. Các đám khác có to bằng thế không?'}),dau:q=>({h:dong10(q.d.N,{v:2}),say:'Hai đám này là 2 chục rồi. Con nhìn tiếp các đám còn lại.'}),
   giai:q=>[{h:dong10(q.d.N,{v:1}),say:'Khoanh 1 chục làm mẫu.'},{h:dong10(q.d.N,{v:9}),say:q.d.N>q.ans*10?`Có ${q.ans} đám đủ chục, và lẻ một chút. Vậy là khoảng ${q.ans} chục. Đếm thật thì có ${q.d.N} quả.`:`Đám cuối gần đủ 1 chục. Vậy là khoảng ${q.ans} chục. Đếm thật thì có ${q.d.N} quả.`}],
   day(){return[{h:dong10(32),say:'Nhiều cam quá! Mình đoán xem có khoảng mấy chục nhé.'},{h:dong10(32,{v:1}),say:'Đám này đúng 1 chục quả.'},{h:dong10(32,{v:3}),say:'Có 3 đám như thế, và lẻ mấy quả.',hoi:{say:'Vậy có khoảng mấy chục?',chon:['2 chục','3 chục','5 chục'],ans:'3 chục'}}]}});
+const dong1=t=>({h:`<span class="bt-o">${t}</span>`,t});
 const ganH=(n,o={})=>{const a=(n/10|0)*10,X=v=>40+(v-a)*28;return pic(360,96,pa('M24 58H336','none',C.k,3)+rng(11).map(i=>pa(`M${X(a+i)} ${i%10?52:44}v${i%10?12:28}`,'none',C.k,i%10?2:4)).join('')+tx(X(a),90,a,18)+tx(X(a+10),90,a+10,18)+(o.g?pa(`M${X(a+5)} 40v36`,'none',C.b,4):'')+co(X(n),58)+tx(X(n),90,n,16,C.p))};
 nc('l2_uoc',{n:'Ai ước lượng gần hơn',lop:2,cd:'so',yc:'Lớp 2: ước lượng theo nhóm chục; tư duy: chọn và nói lí do',
-  tao(){const a=r(2,8)*10,u=pick([1,2,3,4,6,7,8,9]),n=a+u,T=pick(TK),sw=half()?1:0,V=sw?[a+10,a]:[a,a+10],near=u<5?a:a+10,ok=V.indexOf(near),s=`Trong rổ có ${n} quả cam. ${T[0]} nói khoảng ${V[0]/10} chục. ${T[1]} nói khoảng ${V[1]/10} chục. Ai nói gần hơn, vì sao?`;return{fig:ganH(n),hoi:s,say:s,chon:[`${T[0]}, vì ${n} gần ${V[0]} hơn`,`${T[1]}, vì ${n} gần ${V[1]} hơn`],ans:ok,d:{n,near}}},
+  tao(){const a=r(2,8)*10,u=pick([1,2,3,4,6,7,8,9]),n=a+u,T=pick(TK),sw=half()?1:0,V=sw?[a+10,a]:[a,a+10],near=u<5?a:a+10,ok=V.indexOf(near),s=`Trong rổ có ${n} quả cam. ${T[0]} nói khoảng ${V[0]/10} chục. ${T[1]} nói khoảng ${V[1]/10} chục. Ai nói gần hơn, vì sao?`;return{fig:ganH(n),hoi:s,say:s,chon:[0,1].map(i=>dong1(`${T[i]}, vì ${n} gần ${V[i]} hơn`)),ans:ok,d:{n,near}}},
   xem:q=>({h:ganH(q.d.n),say:`${q.d.n} nằm giữa hai số tròn chục. Con nhìn lá cờ nhé.`}),dau:q=>({h:ganH(q.d.n,{g:1}),say:'Vạch xanh là chính giữa. Lá cờ ở bên nào của vạch xanh?'}),giai:q=>[{h:ganH(q.d.n,{g:1}),say:'So lá cờ với vạch giữa.'},{h:ganH(q.d.n,{g:1}),say:`Từ ${q.d.n} đến ${q.d.near} chỉ có ${Math.abs(q.d.n-q.d.near)} bước, nên ${q.d.n} gần ${q.d.near} hơn.`}],
   day(){return[{h:ganH(38,{g:1}),say:'38 nằm giữa 30 và 40.'},{h:ganH(38,{g:1}),say:'Từ 38 đến 40 chỉ có 2 bước.',hoi:{say:'38 gần số nào hơn?',chon:[30,40],ans:40}}]}});
 
