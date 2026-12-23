@@ -274,7 +274,7 @@ header p{margin:2px 0 0;color:var(--soft)}
 .end .st{font-size:44px;letter-spacing:6px;color:#f5a300}
 .end ul{list-style:none;padding:0;margin:10px 0;text-align:left}
 .end li{display:flex;justify-content:space-between;gap:10px;border-bottom:2px dashed var(--line);padding:6px 2px;font-size:18px}
-.end li span:last-child{font-weight:800;color:var(--ok);white-space:nowrap}
+.end li span:last-child{flex:none;font-weight:800;color:var(--ok);white-space:nowrap}
 .end li small{color:var(--bad);font-size:14px}
 .dots i.dn{background:var(--c)}
 .intro{text-align:center}
@@ -297,11 +297,11 @@ header p{margin:2px 0 0;color:var(--soft)}
 .sticks{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;justify-content:center;min-height:70px}
 .it{display:inline-block;position:relative;transition:opacity .4s,transform .4s}
 .bd{width:22px;height:60px;display:block}
-.st{display:block;width:7px;height:58px;background:#f0b24a;border:1px solid #b8741f;border-radius:3px}
+.stk{display:block;width:7px;height:58px;background:#f0b24a;border:1px solid #b8741f;border-radius:3px}
 .gap{width:16px}
 .it.x{opacity:.25}
 .it.x::after{content:"";position:absolute;inset:-3px;background:linear-gradient(to top right,transparent 44%,var(--bad) 44% 56%,transparent 56%)}
-.it.new{animation:drop .5s ease both}.it.new .st{background:#ffd66b}
+.it.new{animation:drop .5s ease both}.it.new .stk{background:#ffd66b}
 @keyframes drop{from{transform:translateY(-24px);opacity:0}}
 .it.keep{transform:translateY(-5px)}
 .cnt{text-align:center;margin-top:6px;font-size:16px;color:var(--soft)}
@@ -518,7 +518,9 @@ html.emb .rev{background:#ffd27a!important;color:#7a4313!important}
 /* ===== same look as the rest of the app ===== */
 html.emb .tag{border:0;background:#fff0d9;color:#8a4f1c}html.emb .btn.ghost{border:0;background:#fff0d9;color:#8a4f1c}
 @media (max-width:350px){html.emb .tabs button{padding:8px 11px;font-size:15px}html.emb .seg button,html.emb .diff .seg button{padding:8px 7px;font-size:13.500px}}html.emb .btn{border:0}html.emb .dots i{border:0}.pg i svg{display:block;width:100%;height:auto;overflow:visible}.gt{display:block;overflow:hidden;border-radius:30%;padding:11%}.gt svg{display:block;width:100%;height:auto;overflow:visible}html.emb .tiers{display:flex;justify-content:center;gap:10px}html.emb .tiers div{flex:0 1 118px;min-width:0;display:grid;justify-items:center;align-content:start;gap:4px;padding:0;background:none;text-align:center}html.emb .tiers .gt{width:min(100%,112px);box-sizing:border-box}html.emb .tiers b{margin-top:-14px;padding:3px 11px;border-radius:999px;background:#ff8a1f;color:#fff;font-size:14px;position:relative}html.emb .tiers span{font-size:15px;font-weight:700;line-height:1.25;text-wrap:balance}.gwin{width:170px;margin:4px auto 8px}.gwin .gt{animation:gwin .7s cubic-bezier(.3,1.6,.5,1)}@keyframes gwin{0%{transform:scale(.2) rotate(-14deg)}}.cd{width:20px;height:20px;margin:5px 12px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 3px,transparent 3px 7px),var(--k)}.cd::before,.cd::after{top:3px;border-top-width:7px;border-bottom-width:7px}.cd::before{left:-9px;border-right:0;border-left:10px solid var(--k)}.cd::after{right:-9px;border-left:0;border-right:10px solid var(--k)}.pin .cd{width:15px;height:15px;margin:3px 9px}.pin .cd::before,.pin .cd::after{top:2px;border-top-width:5.500px;border-bottom-width:5.500px}.pin .cd::before{left:-6px;border-right:0;border-left-width:7px}.pin .cd::after{right:-6px;border-left:0;border-right-width:7px}html.emb .pick{border:0;border-radius:26px;background:#f8f2e7}
-.pal .bub{left:64%;bottom:calc(100% - 46px)}
+.pal .bub{left:64%;bottom:calc(100% - 46px)}.qs.g .pal .bub,.qs.v .pal .bub{left:0;bottom:calc(100% + 2px);width:max-content;max-width:clamp(64px,17vw,112px);padding:5px 8px;border-radius:14px 14px 14px 5px;font-size:13px;line-height:1.2;white-space:normal;text-align:center}
+/* a phone held sideways: the friend, the switch and the small carry box shrink with the sum */
+@media (orientation:landscape) and (max-height:500px){.qs .pal,.qs.h .pal{width:clamp(48px,8vw,62px)}html.emb .qcard .vtog button{padding:6px 9px;font-size:12px}.vcol .vc{left:-10px;top:-6px;width:15px;height:15px;font-size:11px;border-width:1.5px}}
 </style>
 <script>
 {
@@ -876,7 +878,7 @@ function sticks({B,L,newL=0,xB=0,xL=0,fin=0,label=1}){
   let h='<div class="sticks">';
   for(let i=0;i<B;i++)h+=`<span class="it ${i>=B-xB?'x':fin?'keep':''}">${BUNDLE}</span>`;
   h+='<span class="gap"></span>';
-  for(let i=0;i<L;i++)h+=`<span class="it ${i>=L-xL?'x':i>=L-newL?'new':fin?'keep':''}"><i class="st"></i></span>`;
+  for(let i=0;i<L;i++)h+=`<span class="it ${i>=L-xL?'x':i>=L-newL?'new':fin?'keep':''}"><i class="stk"></i></span>`;
   h+='</div>';
   if(label)h+=`<div class="cnt"><b>${B-xB}</b> bó chục · <b>${L-xL}</b> que rời</div>`;
   return h;
