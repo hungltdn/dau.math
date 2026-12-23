@@ -12,6 +12,7 @@ concurrency:
 env:
   GAME: 071dd4d22839d4c5ac40267af6ea1409d4428988   # the TV version packed into the try-out file (branch tv-remote)
   ANDROID_AVD_HOME: /tmp/avd
+  ANDROID_USER_HOME: /tmp/android-home
   IMG: system-images;android-34;android-tv;x86
 jobs:
   build:
@@ -26,7 +27,7 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       # a throwaway key for the try-out file, kept between runs so that a newer try-out file installs over the older one
       - uses: actions/cache@v4
-        with: { path: ~/.android/debug.keystore, key: khoa-thu-1 }
+        with: { path: /tmp/android-home/debug.keystore, key: khoa-thu-1 }
       - run: ./gradlew --no-daemon --continue lintDebug testDebugUnitTest assembleRelease < /dev/null
       - run: ./gradlew --no-daemon assembleThu -PwebDir=$GITHUB_WORKSPACE/game/public < /dev/null
       - name: What is inside
@@ -67,17 +68,31 @@ jobs:
         run: NODNS=1 bash kiem-tra/mo-may-ao.sh
       - name: Play with arrows, OK and Back
         run: |
-          adb() { $ANDROID_HOME/platform-tools/adb "$@"; }; export PATH=$PATH:$ANDROID_HOME/platform-tools
+          set +e; export PATH=$PATH:$ANDROID_HOME/platform-tools
           adb shell ping -c1 -W3 dau.bunchuyenthanhly.com && echo "the site can be reached" || echo "ok    the TV has no internet"
           adb install -r app/build/outputs/apk/debug/app-debug.apk
           node kiem-tra/tro-choi.mjs; r=$?
           adb logcat -d | grep -E 'CONSOLE.*(rror|ailed)|FATAL|ANR in|lowmemory|renderer' | cut -c1-260 | sort | uniq -c | tail -20
-          adb shell dumpsys meminfo com.bunchuyenthanhly.dautv.thu | grep -E 'TOTAL PSS|TOTAL:' ; exit $r
+          adb shell dumpsys meminfo com.bunchuyenthanhly.dautv.thu | grep -E 'TOTAL' ; exit $r
       - name: The very file for the TV
         run: |
-          export PATH=$PATH:$ANDROID_HOME/platform-tools; A=com.bunchuyenthanhly.dautv.thu; adb uninstall $A; adb install /tmp/file/dau-den-tivi-ban-thu.apk; adb logcat -c
+          set +e; export PATH=$PATH:$ANDROID_HOME/platform-tools; A=com.bunchuyenthanhly.dautv.thu; adb uninstall $A; adb install /tmp/file/dau-den-tivi-ban-thu.apk; adb logcat -c
           adb shell monkey -p $A -c android.intent.category.LEANBACK_LAUNCHER 1 > /dev/null; sleep 12
           k() { adb shell input keyevent KEYCODE_$1; sleep ${2:-2}; }; top() { adb shell dumpsys window | grep mCurrentFocus | grep -q $A; }
-          says() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "$1"; }
-          top && echo "ok    opens"; k DPAD_CENTER; k DPAD_CENTER 4; k BACK 3; says "Con muốn nghỉ chơi" && echo "ok    plays up to the map, Back asks"
-          k DPAD_RIGHT; k DPAD_CENTER 3; ! top && echo "ok    leaves"
+          says() { adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "$1"; }
+          bad=0; ok() { if [ $? = 0 ]; then echo "ok    $1"; else echo "FAIL  $1"; bad=1; fi; }
+          top; ok "the file opens"; k DPAD_CENTER; k DPAD_CENTER 4; k BACK 3; says "Con muốn nghỉ chơi"; ok "plays up to the map, Back asks"
+          k DPAD_RIGHT; k DPAD_CENTER 3; ! top; ok "leaves"; exit $bad
+  # only after everything above passed: the file goes to its own branch, which holds nothing else
+  file:
+    needs: [build, shell, game]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dau-den-tivi-ban-thu, path: f }
+      - run: |
+          cd f; git init -q -b tv-file; git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dau-den-tivi-ban-thu.apk; git commit -q -m "Try-out file for the TV, from ${GITHUB_SHA::7} [skip ci]"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" tv-file

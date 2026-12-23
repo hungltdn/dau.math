@@ -14,10 +14,11 @@ start() { adb shell monkey -p $APP -c android.intent.category.LEANBACK_LAUNCHER 
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-web_on() { python3 -m http.server 8787 --directory "$HERE/trang-thu" >/dev/null 2>&1 & WEB=$!; sleep 1; }
+web_on() { python3 "$HERE/may-chu.py" "$HERE/trang-thu" >/dev/null 2>&1 & WEB=$!; sleep 1; }
 web_off() { kill $WEB; wait $WEB 2>/dev/null; }
 # the words on the screen that belong to the shell's own panel
-says() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "$1"; }
+says() { for _ in 1 2 3; do adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml 2>/dev/null | grep -q '<node' && break; done
+  adb shell cat /sdcard/u.xml 2>/dev/null | grep -q "$1"; }
 opens() { log | grep -c '^DAUTV open'; }
 
 web_on; trap 'kill $WEB 2>/dev/null' EXIT

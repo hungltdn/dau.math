@@ -16,7 +16,8 @@ const real = {
   },
   stop: async () => { adb('shell', 'am', 'force-stop', APP); await wait(1000) },
   front: () => /mCurrentFocus=.*dautv/.test(adb('shell', 'dumpsys', 'window')),
-  says: t => { adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); return adb('shell', 'cat', '/sdcard/u.xml').includes(t) },
+  /* the shell's own panel; an animated page can keep the reader from finishing, and then there is no panel to read */
+  says: t => { for (let i = 0; i < 2; i++) { adb('shell', 'rm', '-f', '/sdcard/u.xml'); adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); const x = adb('shell', 'cat', '/sdcard/u.xml'); if (x.includes('<node')) return x.includes(t) } return false },
 };
 let ev;
 async function door(url) {

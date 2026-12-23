@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     /** the panel on screen is about a page that did not open */
     boolean broken;
     private boolean failed, backDown, backHeld;
+    private int tries;
     private long lastCrash = -60000;
     private ConnectivityManager net;
     private ConnectivityManager.NetworkCallback netWatch;
@@ -153,11 +154,23 @@ public class MainActivity extends Activity {
         splash.setVisibility(View.VISIBLE);
         splash.bringToFront();
         if (panel.isUp()) panel.bringToFront();
+        clock.removeCallbacks(load);
         clock.removeCallbacks(slow);
         clock.postDelayed(slow, SLOW);
         web.requestFocus();
-        web.loadUrl(start);
+        tries = 0;
+        load.run();
     }
+
+    /** The page starts once the screen has its size: started earlier it can read a width of 0 and lay itself out for that. */
+    private final Runnable load = new Runnable() {
+        @Override public void run() {
+            if (web == null) return;
+            if (sized() || ++tries > 40) web.loadUrl(start); else clock.postDelayed(this, 50);
+        }
+    };
+
+    boolean sized() { return web.getWidth() > 0; }
 
     private final Runnable slow = new Runnable() {
         @Override public void run() {

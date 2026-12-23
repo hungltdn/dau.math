@@ -31,6 +31,8 @@ public class ShellTest {
     /** The app with a page that only writes down the keys it gets, as "down 66" / "up 66". */
     public static class Listening extends MainActivity {
         final List<String> page = new ArrayList<>();
+        boolean big = true;
+        @Override boolean sized() { return big; }
         @Override WebView newWeb() {
             return new WebView(this) {
                 @Override public boolean dispatchKeyEvent(KeyEvent e) {
@@ -213,6 +215,16 @@ public class ShellTest {
         assertFalse(old.panel.isUp());
         assertEquals(old.getString(R.string.start_url), shadowOf(old.web).getLastLoadedUrl());
         assertFalse(old.isFinishing());
+    }
+
+    public static class Late extends Listening { { big = false; } }
+
+    @Test public void thePageWaitsForTheScreensSize() {
+        Late l = Robolectric.buildActivity(Late.class).create().start().resume().visible().get();
+        assertNull(shadowOf(l.web).getLastLoadedUrl());
+        l.big = true;
+        wait(60);
+        assertEquals(l.getString(R.string.start_url), shadowOf(l.web).getLastLoadedUrl());
     }
 
     @Test public void homeAndBackAgain() {
