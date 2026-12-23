@@ -12,10 +12,21 @@ const real = {
   key: async (k, ms = 1500) => { adb('shell', 'input', 'keyevent', 'KEYCODE_' + CODE[k]); await wait(ms) },
   hold: async (k, ms = 1500) => { adb('shell', 'input', 'keyevent', '--longpress', 'KEYCODE_' + CODE[k]); await wait(ms) },
   start: async () => {
-    adb('shell', 'monkey', '-p', APP, '-c', 'android.intent.category.LEANBACK_LAUNCHER', '1'); await wait(9000);
-    const pid = adb('shell', 'pidof', APP); adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
-    for (let i = 0; i < 20; i++) try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(), t = l.find(x => x.type === 'page'); if (t) return door(t.webSocketDebuggerUrl); await wait(1500) } catch (e) { await wait(1500) }
-    throw Error('no page to read, pid ' + pid + ' ' + adb('shell', 'cat', '/proc/net/unix').split('\n').filter(l => /devtools/.test(l)).join(' '));
+    /* A TV that has just gone online updates its web engine by itself, and Android then closes every app that uses it.
+       So one more try is allowed, and why the app was gone is always printed. */
+    for (let go = 1; go <= 3; go++) {
+      const m = adb('shell', 'monkey', '-p', APP, '-c', 'android.intent.category.LEANBACK_LAUNCHER', '1'); await wait(9000);
+      const pid = adb('shell', 'pidof', APP);
+      if (pid) {
+        adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
+        for (let i = 0; i < 20; i++) try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(), t = l.find(x => x.type === 'page'); if (t) return await door(t.webSocketDebuggerUrl); await wait(1500) } catch (e) { if (!adb('shell', 'pidof', APP)) break; await wait(1500) }
+      }
+      console.log('NOTE  start ' + go + ' found no page. pid before "' + pid + '", now "' + adb('shell', 'pidof', APP) + '" ' + m.split('\n').slice(-2).join(' '));
+      console.log(adb('shell', 'dumpsys', 'activity', 'exit-info', APP).split('\n').filter(l => /timestamp|reason|description|importance/.test(l)).slice(0, 8).join('\n'));
+      console.log(adb('shell', 'dumpsys', 'webviewupdate').split('\n').filter(l => /Current WebView package/.test(l)).join(''));
+      console.log(adb('logcat', '-b', 'crash', '-d').split('\n').slice(-12).join('\n'));
+    }
+    throw Error('no page to read');
   },
   stop: async () => { adb('shell', 'am', 'force-stop', APP); await wait(1000) },
   front: () => /mCurrentFocus=.*dautv/.test(adb('shell', 'dumpsys', 'window')),
@@ -25,7 +36,7 @@ const real = {
 let ev;
 async function door(url) {
   const ws = new WebSocket(url), wants = new Map(); let n = 0;
-  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no });
+  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = e => no(Error('door: ' + (e.message || 'closed'))) });
   ws.onmessage = m => { const d = JSON.parse(m.data); if (wants.has(d.id)) { wants.get(d.id)(d); wants.delete(d.id) } };
   ev = async s => { const id = ++n, d = await new Promise(ok => { wants.set(id, ok); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: s, returnByValue: true, awaitPromise: true } })); setTimeout(() => ok({}), 15000) }); return d.result?.result?.value };
 }

@@ -10,7 +10,7 @@ concurrency:
   group: tv-shell
   cancel-in-progress: true
 env:
-  GAME: 32cdf284ad47e2cb2d11078a68e9d3698f927dea   # main, whose TV version is packed into the file as a spare copy
+  GAME: 2c4eff2a839359c944acc319d328f454709a157d   # main, whose TV version is packed into the file as a spare copy
   ANDROID_AVD_HOME: /tmp/avd
   ANDROID_USER_HOME: /tmp/android-home
   IMG: system-images;android-34;android-tv;x86
