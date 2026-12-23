@@ -2732,9 +2732,9 @@ addEventListener('resize',()=>pillTo($('#tabPill'),$(`#tabbar [data-view="${view
 </script>
 <script>
 (()=>{
-window.__ver='23/12 · 13:20';
+window.__ver='23/12 · 11:35';
 /* a new version takes over by itself at the first calm moment; until then a small button offers it */
-const calm=()=>!document.querySelector('#modal.open,#ov.open,#land')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');let due=0,gone=0;
+const calm=()=>!document.querySelector('#modal.open,#ov.open,#land,#khoi')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');let due=0,gone=0;
 const swapNow=()=>{if(!gone){gone=1;location.reload()}},offer=()=>{if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.type='button';b.textContent='Có bản mới, chạm để mở';b.onclick=swapNow;document.body.appendChild(b)};
 window.__fresh=async()=>{try{for(const k of await caches.keys())if(k.startsWith('hatdau-'))await caches.delete(k);const r=await navigator.serviceWorker.getRegistration();r&&await r.unregister()}catch(e){}swapNow()};
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller,t0=Date.now();navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||due)return;due=1;if((document.querySelector('#intro:not(.bye)')||Date.now()-t0<9e3)&&calm())swapNow();else offer()});let away=0;
