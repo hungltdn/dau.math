@@ -83,7 +83,7 @@ export const screens = [
   ['múa', p => open(p, `go('map',true);document.querySelector('#meBtn').click()`, 1200)],
   ['bài hôm nay', p => open(p, `startDay()`)], ['bài hôm nay: xong', p => open(p, `(()=>{const t=${T};startDay();const P=t.P;P.res=P.qs.map((_,i)=>({ok:true,first:i<8}));P.k=9;results()})()`, 900)],
   ['làm bài: thoát', p => open(p, `startPlay(0,true);document.querySelector('[data-a=quit]').click()`)],
-  ['làm bài: giấy nháp', p => open(p, `startPlay(0,true);document.querySelector('[data-nhap]').click()`, 700)],
+  ['làm bài: giấy nháp', p => open(p, `(()=>{const sk=JSON.parse(localStorage['ddp-sk']||'{}');ddBai.ds().forEach(k=>{(sk[k]=sk[k]||{b:0}).t='2026-01-01'});localStorage['ddp-sk']=JSON.stringify(sk);startPlay(0,true);document.querySelector('[data-nhap]').click()})()`, 700)],
   ['kết quả: 3 sao', result(8)], ['kết quả: sai nhiều', result(1)], ['kết quả: sai toán lời văn', result(1, 15)],
   ['ấp trứng', p => open(p, `hatch(1)`)], ['ấp trứng: nở', async p => { await open(p, 'hatch(1)'); for (let i = 0; i < 3; i++) await open(p, `document.querySelector('#egg').onclick()`, 60); await wait(p, 1200); }],
   ['bố mẹ', parent('')], ['bố mẹ: cổng', sheet(`document.querySelector('#pBtn').click()`)],
