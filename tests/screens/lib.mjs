@@ -136,6 +136,11 @@ export function audit(opt) {
   if (document.documentElement.scrollWidth > W + 1) { const e = [...document.querySelectorAll('body *')].filter(seen).filter(e => css(e).position !== 'fixed').sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right).find((e, i, L) => Math.abs(e.getBoundingClientRect().right - L[0].getBoundingClientRect().right) < 1 && !e.children.length) || document.body; add('wide', e, null, document.documentElement.scrollWidth - W); }
   root.querySelectorAll('*').forEach(e => { if (css(e).position === 'fixed' && !skipped(e) && seen(e) && e !== root) { for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) if (p.id === 'sheet' || p.id === 'ov' || p.classList.contains('vw')) { if (!(opt.fixedOk || []).some(s => e.matches(s))) add('floating', e, p); break; } } });
 
+  /* the pictures of the lessons: nothing may be drawn past the edge of the picture, nor past the panel it stands in (5: the line box of a number is taller than the number) */
+  root.querySelectorAll('svg.bh-v').forEach(e => {
+    if (!seen(e)) return; const v = e.viewBox.baseVal, b = e.getBBox(), px = Math.max(v.x - b.x, b.x + b.width - v.x - v.width, v.y - b.y, b.y + b.height - v.y - v.height), q = e.getBoundingClientRect(), h = e.parentElement.getBoundingClientRect();
+    if (px > 5) add('drawn past the picture', e, null, px); if (Math.max(h.left - q.left, q.right - h.right) > 2) add('wider than its panel', e, null, Math.max(h.left - q.left, q.right - h.right));
+  });
   for (const it of items) {
     if (skipped(it.e)) continue;
     const e = it.e, C = clips(e);
