@@ -2454,7 +2454,7 @@ const PRO=(()=>{
     if(base['ddp-log']&&oth['ddp-log']){const a=J(base['ddp-log']),b=J(oth['ddp-log']);Object.keys(b).forEach(d=>{if(!a[d]||a[d].q<b[d].q)a[d]=b[d]});out['ddp-log']=JSON.stringify(a)}
     if(base['ddp-days']&&oth['ddp-days'])out['ddp-days']=JSON.stringify({L:[...new Set([...(J(base['ddp-days']).L||[]),...(J(oth['ddp-days']).L||[])])].sort().slice(-60)});
     /* block village: whatever either device has built stays built */
-    if(base['ddp-khoi']&&oth['ddp-khoi']){const a=J(base['ddp-khoi']),b=J(oth['ddp-khoi']);a.d=Object.assign({},b.d,a.d);a.p=Object.assign({},b.p,a.p);Object.keys(b.d||{}).forEach(k=>{if(b.d[k]&&!J(base['ddp-khoi']).d?.[k]&&b.p&&b.p[k])a.p[k]=b.p[k]});a.s=Math.max(a.s||0,b.s||0);out['ddp-khoi']=JSON.stringify(a)}
+    if(base['ddp-khoi']&&oth['ddp-khoi']){const a=J(base['ddp-khoi']),b=J(oth['ddp-khoi']);a.d=Object.assign({},b.d,a.d);a.s=Math.max(a.s||0,b.s||0);out['ddp-khoi']=JSON.stringify(a)}
     if(base['ddp-v1']&&oth['ddp-v1']){const a=J(base['ddp-v1']),b=J(oth['ddp-v1']);let ch=false;
       const SL=s=>{const o=JSON.parse(JSON.stringify(s.sets||{}));o[s.lv||'kho']={stars:Object.assign({},s.stars),seen:s.seen||0};return o},A=SL(a),B=SL(b);a.hatched=a.hatched||{};a.chars=a.chars||[];
       Object.entries(B).forEach(([lv,x])=>{const y=A[lv]||(A[lv]={stars:{},seen:0});let up=false;Object.entries(x.stars||{}).forEach(([k,v])=>{if((y.stars[k]||0)<v){y.stars[k]=v;ch=up=true}});if(up)y.seen=Math.max(y.seen||0,x.seen||0)});
