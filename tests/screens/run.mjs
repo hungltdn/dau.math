@@ -11,7 +11,7 @@ import { screens, questions, seed, allow } from './screens.mjs';
 const arg = n => { const i = process.argv.indexOf('--' + n); return i < 0 ? '' : process.argv[i + 1] || ''; };
 const sizes = arg('size') ? arg('size').split(',') : Object.keys(SIZES), only = arg('only') && new RegExp(arg('only'), 'i'), shots = arg('shots');
 sizes.forEach(s => { if (!SIZES[s]) { console.error(`No size "${s}". Known: ${Object.keys(SIZES).join(', ')}`); process.exit(2); } });
-const QUESTION_SIZES = ['iphone-se', 'iphone-11', 'ipad-mini', 'iphone-se-ngang', 'ipad-mini-ngang'];
+const QUESTION_SIZES = ['iphone-se', 'iphone-11', 'ipad-mini', 'iphone-se-ngang', 'ipad-mini-ngang', 'tivi'];
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
 const srv = await serve(), br = await browser(), problems = [], failed = []; let done = 0, texts = 0;
@@ -24,7 +24,7 @@ async function page(size, o = {}) {
   await p.addInitScript(s => { if (window.top === window && !sessionStorage.seeded) { sessionStorage.seeded = 1; for (const k in s) localStorage.setItem(k, k === 'dd-fam' ? JSON.stringify(s[k]) : JSON.stringify(s[k])); } }, s);
   /* no graphics card here: painting the 3D worlds would take most of the time, and the check reads the texts and buttons over them */
   if (!shots || o.flat) await p.addInitScript(() => { for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) if (C) for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) if (C.prototype[f]) C.prototype[f] = () => {}; });
-  await p.goto(srv.url); await p.waitForFunction('!!window.__t'); await p.evaluate('document.fonts.ready');
+  await p.goto(srv.url + (size === 'tivi' ? '?tv' : '')); await p.waitForFunction('!!window.__t'); await p.evaluate('document.fonts.ready');
   if (!o.intro) { await p.evaluate(`document.querySelector('#introGo').click()`); await p.waitForFunction(`!document.querySelector('#intro')`, null, { timeout: 20000 }); await p.waitForFunction('window.__t.m3Ready', null, { timeout: 60000 }); }
   return p;
 }

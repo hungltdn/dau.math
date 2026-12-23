@@ -32,18 +32,18 @@ function make(z,K,st){
   const mk=(t,c,h='')=>{const e=document.createElement(t);e.className=c;e.innerHTML=h;el.appendChild(e);return e},qb=mk('button','wm-q','<img alt=""><span></span>'),eqb=mk('div','wm-eq'),bb=mk('div','wm-b');
   qb.type='button';let line='',asked='',eqT=0,noT=0;
   qb.addEventListener('click',()=>{A.speak(line)});
-  const small=H<=480,safe=H<=480?0:Math.max(0,(parseFloat(getComputedStyle(qb).top)||95)-95);
-  const M={rec,st,top:small?62:(W<560?165:178)+safe,bot:small?64:100,wide:W>H*1.02,
+  const wd=t=>window.ddTV&&typeof t==='string'?ddTV.words(t):t,small=H<=480,safe=H<=480?0:Math.max(0,(parseFloat(getComputedStyle(qb).top)||95)-95);
+  const M={rec,st,top:small?62:(W<560?165:178)+safe,bot:small?64:window.ddTV?112:100,wide:W>H*1.02,
     /* 0..6: the level the child plays at, moved a little by how it goes */
     get q(){return CL(base+rec.d,0,6)},
     /* helped on earlier visits, and altogether with the rounds of this one */
     get past(){return(rec.n-(st.won?1:0))*ROUNDS},get made(){return this.past+st.r+(st.ok?1:0)},
     after(ms,f){setTimeout(()=>{if(K.is(me))f()},ms)},
     idle:()=>(performance.now()-seen)/1000,
-    ask(who,html,say){if(who!=null)qb.firstChild.src='data:image/svg+xml,'+encodeURIComponent(ddFriends.get('thu').list[PAL[who]].svg);qb.lastChild.innerHTML=asked=html;line=say||qb.lastChild.textContent;qb.classList.remove('in');void qb.offsetWidth;qb.classList.add('in');A.speak(line)},
+    ask(who,html,say){html=wd(html);say=wd(say);if(who!=null)qb.firstChild.src='data:image/svg+xml,'+encodeURIComponent(ddFriends.get('thu').list[PAL[who]].svg);qb.lastChild.innerHTML=asked=html;line=say||qb.lastChild.textContent;qb.classList.remove('in');void qb.offsetWidth;qb.classList.add('in');A.speak(line)},
     eq(h,ms=2600,y){eqb.style.top=y||'';eqb.innerHTML=h;eqb.classList.add('on');clearTimeout(eqT);eqT=setTimeout(()=>eqb.classList.remove('on'),ms)},
     bar(L){bb.innerHTML='';return(L||[]).map(o=>{const b=document.createElement('button');b.type='button';b.innerHTML=o.h;b.className=o.c||'';if(o.l)b.setAttribute('aria-label',o.l);b.addEventListener('click',e=>{e.stopPropagation();seen=performance.now();if(!st.ok&&!K.done)o.f(b)});bb.appendChild(b);return b})},
-    no(say,html){clearTimeout(noT);const was=line&&asked;noT=setTimeout(()=>{if(K.is(me)&&!st.ok&&was===asked)qb.lastChild.innerHTML=asked},4200);st.miss=(st.miss||0)+1;K.tone(210,.22,'triangle',.13,150);el.classList.remove('wm-no');void el.offsetWidth;el.classList.add('wm-no');if(html!==0)qb.lastChild.innerHTML=html||say;A.speak(say)},
+    no(say,html){say=wd(say);html=wd(html);clearTimeout(noT);const was=line&&asked;noT=setTimeout(()=>{if(K.is(me)&&!st.ok&&was===asked)qb.lastChild.innerHTML=asked},4200);st.miss=(st.miss||0)+1;K.tone(210,.22,'triangle',.13,150);el.classList.remove('wm-no');void el.offsetWidth;el.classList.add('wm-no');if(html!==0)qb.lastChild.innerHTML=html||say;A.speak(say)},
     note(html,say){qb.lastChild.innerHTML=asked=html;line=say;A.speak(say||qb.lastChild.textContent)},
     solve(o){if(st.ok)return;st.ok=1;const f=!st.miss;try{A.right(f)}catch(e){}
       if(f){if(++rec.s>=3){rec.s=0;rec.d=Math.min(2,rec.d+1)}}else{rec.s=0;if(st.miss>=3)rec.d=Math.max(base?-1:0,rec.d-1)}
@@ -53,7 +53,9 @@ function make(z,K,st){
   function finish(){const x=TEXT[z];qb.style.display='none';const e=mk('div','wm-e',`<h3>${x.end}</h3><p>${x.fact}</p><p class="c">${ICONS[z]}${rec.n} ${x.n}</p><div><button type="button">Giúp tiếp</button><button type="button">Về bản đồ</button></div>`);
     requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('on')));A.speak(x.end+' '+x.fact);const[a,b]=e.querySelectorAll('button');a.addEventListener('click',()=>K.again());b.addEventListener('click',()=>K.close())}
   const game=GAMES[z](K,M),touch=f=>(...a)=>{seen=performance.now();if(st.ok||K.done)return;f&&f.apply(game,a)};
-  me={quiet:1,bg:()=>game.bg(K.g),draw:dt=>game.draw(dt,K.g),down:touch(game.down),move:touch(game.move),up:touch(game.up),win(){game.win&&game.win()},_g:game,_m:M};
+  me={quiet:1,bg:()=>game.bg(K.g),draw:dt=>game.draw(dt,K.g),down:touch(game.down),move:touch(game.move),up:touch(game.up),win(){game.win&&game.win()},_g:game,_m:M,
+    /* television: the things a remote can stand on, in canvas pixels ({id,x,y,w,h,act,key,back,bare}) */
+    tv(){if(st.ok||K.done||!game.tv)return[];const t=f=>f&&((...a)=>{seen=performance.now();return st.ok||K.done?undefined:f(...a)});return game.tv().map(o=>({...o,act:t(o.act),key:t(o.key),back:t(o.back)}))}};
   /* turning the iPad builds the scene again: a solved round is not asked twice */
   if(st.r===undefined)st.r=0;if(st.ok){st.r++;st.ok=0;st.miss=0;st.prev=st.P;st.P=null}
   if(st.r>=ROUNDS){st.r=ROUNDS-1;st.P=st.prev;game.start(st.P,st.r);bb.innerHTML='';st.ok=1;setTimeout(()=>{if(!K.is(me))return;const paid=K.done;if(!paid)K.hit(1);M.after(paid?0:2500,finish)},60)}
@@ -68,11 +70,11 @@ const tag=(K,s,x,y,z,bg='#fff',c='#4b2f1b')=>{const g=K.g;g.font=`${z}px ${K.A.f
 
 /* 0 rice fields: a house has no rice for dinner. Reap clumps until the cart holds exactly what the family needs;
    ten ears tie themselves into a bundle, so 34 is seen as three bundles and four */
-GAMES[0]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,cloud,face,back,bit,boom,tone,noise,PEN}=K,HY=M.top+(M.wide?(H-M.top)*.3:(H-M.top)*.27),CY0=H-(M.wide?44:52)*U,F0=HY+34*U,F1=CY0-(M.wide?150:168)*U,me=new Image();let ok=0;me.onload=()=>ok=1;if(K.A.av)me.src=K.A.av;
+GAMES[0]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,cloud,face,back,bit,boom,tone,noise,PEN}=K,HY=M.top+(M.wide?(H-M.top)*.3:(H-M.top)*.27),CY0=H-(M.wide?44:52)*U,F0=HY+34*U,F1=CY0-(window.ddTV?140:M.wide?150:168)*U,me=new Image();let ok=0;me.onload=()=>ok=1;if(K.A.av)me.src=K.A.av;
   const who=['tho','ga','cun','meo','chuot','soc','ech','lon'];let P,C=[],order=[],F=[],shown=0,tied=0,drag=null,go=0,dusk=0,wob=0,tie=0,smoke=[],bad=0;
   const gen=(q,r,prev)=>{const T=[[5,9,1,4],[9,16,2,6],[14,24,2,9],[24,45,4,12],[36,68,6,15],[50,86,7,18],[56,99,8,19]][q],n=q<1?6:8;let t,p=0,c=0,v=[];for(let z=0;z<200;z++){p=c=0;if(q>=5&&r>0||q===3&&r===2||q===4&&r===2){p=RI(3,q>4?6:4);c=RI(q>4?7:5,q>4?14:9);t=p*c}else t=RI(T[0],T[1]);v=[];let left=t;while(left>0&&v.length<n-1){const x=left<=T[3]&&(left>=T[2]||v.length>1)&&(left<=T[3]*.7||v.length>3)?left:Math.min(left,RI(T[2],T[3]));v.push(x);left-=x}if(!left&&v.length>1&&v.length<n&&(!prev||prev.t!==t))break}
     while(v.length<n)v.push(RI(T[2],T[3]));return{t,p,c,v:shuf(v),who:PK(prev?who.filter(w=>w!==prev.who):who)}};
-  const total=()=>order.reduce((a,i)=>a+P.v[i],0),cols=()=>H<=480?P.v.length:M.wide?P.v.length/2:P.v.length>6?4:3,pos=i=>{const n=cols(),rw=Math.ceil(P.v.length/n),r=Math.floor(i/n);return[W*(.5+(i%n-(n-1)/2)*(M.wide?.9/n:.94/n)),LP(F0+(M.wide?96:104)*U,F1,rw>1?r/(rw-1):.5)]};
+  const total=()=>order.reduce((a,i)=>a+P.v[i],0),cols=()=>H<=480?P.v.length:M.wide?P.v.length/2:P.v.length>6?4:3,pos=i=>{const n=cols(),rw=Math.ceil(P.v.length/n),r=Math.floor(i/n);return[W*(.5+(i%n-(n-1)/2)*(M.wide?.9/n:.94/n)),LP(F0+(window.ddTV?70:M.wide?96:104)*U,F1,rw>1?r/(rw-1):.5)]};
   const ear=(x,y,z,a=0,lean=0)=>{const g=K.g;g.save();g.translate(x,y);g.rotate(a);g.scale(z,z);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(0,-34,lean*13,-52);g.strokeStyle='#b98a22';g.lineWidth=3.2;g.lineCap='round';g.stroke();for(let k=0;k<5;k++)ell(lean*(13+k*2.6)+(k%2?3.6:-3.6),-52+k*7-(lean?0:0),4.2,6.6,k%2?'#ffd65c':'#f2c542',lean*.5+(k%2?.4:-.4));g.restore()};
   const sheaf=(x,y,z,a=0)=>{const g=K.g;g.save();g.translate(x,y);g.rotate(a);g.scale(z,z);for(let i=-3;i<=3;i++)ear(i*3.4,0,.92,i*.12,i*.22);rr(-15,-20,30,10,5,'#e23b4c');rr(-15,-20,30,4,2,'#ff7d8a');g.restore()};
   const house=(x,y,z,lit,k)=>{const g=K.g;g.save();g.translate(x,y);g.scale(z,z);rr(-46,-52,92,58,5,'#f2d199');rr(-46,-52,92,9,3,'#dcb473');poly([[-64,-46],[-38,-88],[38,-88],[64,-46]],'#c98b3f');for(let i=-3;i<4;i++)ln([[i*11,-85],[i*17,-49]],'#b0752f',2.4);rr(-34,-36,30,24,4,lit?'#ffd23f':'#6d5a52');ln([[-19,-36],[-19,-12]],'#8a5330',2.4);ln([[-34,-24],[-4,-24]],'#8a5330',2.4);rr(10,-36,24,42,4,'#8a5330');if(lit)cir(28,-14,2.4,'#ffd23f');rr(26,-104,13,24,3,'#a86c33');g.restore();if(k)put(fri('thu',PAL[k]),x-19*z,y-22*z,lit?33*z:30*z,Math.sin(K.T*3)*.08)};
@@ -97,7 +99,7 @@ GAMES[0]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,cloud,face,back
       const tz=(M.wide?25:27)*U*(c.g>.9?1:.01);if(c.g>.9)tag(K,String(v),x,y+13*U,tz,'#fff','#8a5a10')});
     /* stuck: point at a clump that still leads to the number, or back at the cart */
     if((M.st.miss||0)>1&&!go&&!F.length&&M.idle()>2){const i=next();const[x,y]=i<0?[cx0(),CY0-70*U]:pos(i);g.beginPath();g.arc(x,y-30*U,(46+Math.sin(T*5)*5)*U,0,TAU);g.strokeStyle='#ff7a1f';g.lineWidth=5*U;g.stroke()}
-    if(!order.length&&!drag&&M.idle()>3.5){const i=Math.floor(T/1.4)%P.v.length,[x,y]=pos(i),k=(T/1.4)%1;ln([[x-52*U,y-6*U],[LP(x-52*U,x+52*U,k),LP(y-6*U,y-58*U,k)]],'#fff',6*U);cir(LP(x-52*U,x+52*U,k),LP(y-6*U,y-58*U,k),13*U,'#fff')}
+    if(!window.ddTV&&!order.length&&!drag&&M.idle()>3.5){const i=Math.floor(T/1.4)%P.v.length,[x,y]=pos(i),k=(T/1.4)%1;ln([[x-52*U,y-6*U],[LP(x-52*U,x+52*U,k),LP(y-6*U,y-58*U,k)]],'#fff',6*U);cir(LP(x-52*U,x+52*U,k),LP(y-6*U,y-58*U,k),13*U,'#fff')}
     if(drag&&drag.length>1)for(let i=1;i<drag.length;i++)ln([drag[i-1],drag[i]],'rgba(255,255,255,.85)',(i/drag.length)*9*U);
     /* the cart: bundles of ten and single ears */
     if(go)go+=dt;const mv=go?Math.max(0,go-.4)*W*.42:0,cx=CXX()+mv,wb=wob>0?Math.sin(T*30)*wob*5*U:0;wob=Math.max(0,wob-dt*2);const X0=cx-CW/2,bed=CY0-34*U;
@@ -111,6 +113,7 @@ GAMES[0]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,cloud,face,back
       else if(shown>P.t&&!bad){bad=1;wob=1;M.no(`${shown} bông, nhiều hơn rồi. Con chạm vào xe để trả lại một bụi.`)}}if(shown<=P.t)bad=0},
   down(x,y){if(go)return;if(y>CY0-120*U&&Math.abs(x-CXX())<CW/2+20*U){undo();return}drag=[[x,y]];this.hit(x,y,x,y)},move(x,y){if(!drag||go)return;const p=drag[drag.length-1];drag.push([x,y]);if(drag.length>9)drag.shift();this.hit(p[0],p[1],x,y)},up(){drag=null},
   hit(x0,y0,x1,y1){P.v.forEach((v,i)=>{if(C[i].cut)return;const[x,y]=pos(i),cy=y-32*U,dx=x1-x0,dy=y1-y0,l=dx*dx+dy*dy||1,k=CL(((x-x0)*dx+(cy-y0)*dy)/l,0,1);if(Math.abs(x0+dx*k-x)<44*U&&Math.abs(y0+dy*k-cy)<48*U)cut(i)})},
+  tv(){if(go)return[];return[...P.v.map((v,i)=>{const[x,y]=pos(i);return{id:'c'+i,x,y:y-22*U,w:104*U,h:112*U,act:()=>cut(i),gone:C[i].cut}}).filter(t=>!t.gone),...(order.length?[{id:'cart',x:CXX(),y:CY0-46*U,w:CW+20*U,h:112*U,act:undo,say:'Trả lại một bụi'}]:[])]},
   _pos(i){const q=pos(i);return[q[0],q[1]-30*U]},
   /* for the tests: a set of clumps that adds up */
   _p(){const n=P.v.length;for(let m=1;m<1<<n;m++){let s=0;for(let i=0;i<n;i++)if(m>>i&1)s+=P.v[i];if(s===P.t)return P.v.map((_,i)=>i).filter(i=>m>>i&1).map(i=>[pos(i)[0],pos(i)[1]-30*U])}return[]}}};
@@ -158,6 +161,7 @@ GAMES[1]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,back,bit,boom,t
     if(hop>=1){if(!tip){tip=1;boom((ax+mx)/2,BY-cs*1.4,['#ff6b8a','#ff9db5','#fff'],16,220,{k:1});tone(784,.2,'triangle',.14,1046)}const hx=(ax+mx)/2,hy=BY-cs*1.35-Math.sin(T*4)*5*U,z=17*U;cir(hx-z*.5,hy,z*.62,'#ff4d6d');cir(hx+z*.5,hy,z*.62,'#ff4d6d');poly([[hx-z*1.08,hy+z*.2],[hx+z*1.08,hy+z*.2],[hx,hy+z*1.45]],'#ff4d6d')}else tip=0;g.restore();
     },
   down(x,y){if(pc||sawing)return;if(Math.abs(y-PY)<95*U){drag=1;set((x-x0)/u)}},move(x,y){if(drag&&!pc&&!sawing)set((x-x0)/u)},up(){drag=0},
+  tv(){return pc||sawing||done?[]:[{id:'saw',x:X(s),y:PY-8*U,w:62*U,h:TH+92*U,act:cut,key(k){if(k!=='left'&&k!=='right')return false;set(s+(k==='left'?-1:1));return true}}]},
   _p(){return P.m},_x:()=>[[X(s),PY],[X(P.m)+1,PY]],_set:n=>set(n),_cut:cut}};
 
 
@@ -198,6 +202,7 @@ GAMES[2]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,back,bit,boom,t
     if(!M.st.ok&&!F.length&&d===0&&Math.abs(th)<.02&&Math.abs(vt)<.06){lvl+=dt;if(lvl>.45){joy=3;for(let i=0;i<3;i++)M.after(i*140,()=>tone(988+i*196,.5,'sine',.13));boom(CX,TOPY,['#ffd23f','#fff','#8be36b'],22,300,{k:1});const w=R0.map(r=>r.v).sort((a,b)=>b-a),l=P.b?`${P.a} + ${P.b}`:String(P.a),r=[...(P.c?[P.c]:[]),...w];M.solve({eq:r.length>5?`${l} = <em>${A()}</em>`:`${l} = <em>${r.join(' + ')}</em>`,say:`Cân thăng bằng rồi! Hai bên bằng nhau, đều là ${A()}.`,thanks:'Cân đúng rồi, cảm ơn con!',wait:3600,y:'70%'})}}else lvl=0},
   add(v,x,y){if(R0.length>=12){M.no('Đĩa cân đầy rồi. Con đổi sang quả cân lớn hơn nhé.');return}const i={v,fly:1};R0.push(i);seat();F.push({i,x,y,l:0});tone(420,.07,'sine',.1);const d=sumR()-A();if(d>0&&!P.w2){P.w2=1;M.st.miss=(M.st.miss||0)+1;M.after(900,()=>{if(sumR()>A())M.note('Bên quả cân nặng hơn rồi. Con chạm vào quả cân để lấy bớt ra.')})}},
   down(x,y){const t=tray().find(t=>Math.abs(x-t.x)<Math.max(wr(t.v),34*U)*1.25&&y>t.y-wr(t.v)*2.7&&y<t.y+22*U);if(t){this.add(t.v,t.x,t.y);return}const p=pan(1),L=seat().filter(i=>!i.fix&&!i.fly);const i=L.reverse().find(i=>Math.abs(x-p[0]-i.dx)<i.r*i.k*1.15&&y<p[1]+i.dy+12*U&&y>p[1]+i.dy-i.r*2.4*i.k);if(i){R0.splice(R0.indexOf(i),1);seat();tone(300,.1,'sine',.1,200);for(let k=0;k<4;k++)bit({x,y,vx:R(-80,80)*U,vy:R(-120,-30)*U,r:3*U,c:WC[i.v],t:.4})}},
+  tv(){const p=pan(1);return[...tray().map(t=>{const r=wr(t.v)*t.z;return{id:'t'+t.v,x:t.x,y:t.y-r*1.05,w:Math.max(r*2.3,64*U),h:r*2.7,act:()=>this.add(t.v,t.x,t.y)}}),...seat().map((i,n)=>({i,n})).filter(({i})=>!i.fix&&!i.fly).map(({i,n})=>{const r=i.r*i.k,x=p[0]+i.dx,y=p[1]+i.dy;return{id:'r'+n,x,y:y-r*1.05,w:r*2.2,h:r*2.6,act:()=>this.down(x,y-r*.8),say:'Bỏ quả cân này ra'}})]},
   _p(){let d=A()-sumR();const v=[...kit()].reverse().find(v=>v<=d);const t=tray().find(t=>t.v===v);return t?[t.x,t.y-12*U]:null}}};
 
 
@@ -239,13 +244,14 @@ GAMES[3]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,cloud,face,back
     if(M.idle()>4&&!drag&&!beam&&!got&&Math.abs(h-Y0)<60*U){const y=h-150*U-Math.abs(Math.sin(T*3))*26*U;poly([[BX+88*U,y],[BX+108*U,y+26*U],[BX+68*U,y+26*U]],'#fff')}
     if(fl){fl.t-=dt;const y=fl.up?LP(h,Y1,.5):LP(h,Y0,.5),x=edge(y)-64*U,q=Math.sin(T*8)*9*U*(fl.up?-1:1);poly(fl.up?[[x,y-30*U+q],[x+27*U,y+10*U+q],[x-27*U,y+10*U+q]]:[[x,y+30*U+q],[x+27*U,y-10*U+q],[x-27*U,y-10*U+q]],'#ff7a1f');if(fl.t<0)fl=null}},
   down(x,y){if(got||beam)return;drag=1;this.o=Math.abs(y-h)<190*U&&Math.abs(x-BX)<110*U?h-y:0;ty=y+this.o},move(x,y){if(drag&&!got)ty=y+(this.o||0)},up(){drag=0},
+  tv(){return got?[]:[{id:'bal',x:BX,y:h-92*U,w:150*U,h:226*U,act:shine,key(k,n){if(k!=='up'&&k!=='down')return false;if(beam)return true;const t=P.max>=100&&P.st===1?(n>10?5:n>3?2:1):1;ty=CL(Y(CL(V(ty)+(k==='up'?1:-1)*P.st*t,0,P.max)),Y1-4*U,Y0+2*U);return true}}]},
   _x:()=>[[BX,h-6*U],[BX,Y(P.v)-6*U]],
   _p(d=0){h=ty=Y(P.v+d);shine()}}};
 
 
 /* 4 sea: the reef has turned white. New coral goes in as rows and columns: draw a rectangle, count its rows,
    and 3 × 4 grows into twelve corals where fish can live */
-GAMES[4]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,back,bit,boom,tone,PEN}=K,C1=['#ff7a8e','#ffb13d','#b98bff','#ff9d5c','#5fd6b8','#ff6bb0'],top=M.top+(M.wide?6:30)*U,bot=H-(M.wide?46:70)*U;let P,cols=8,rows=5,c=40,gx=0,gy=0,sel=null,used=[],col=0,fish=[],heal=0,ghost=null,bub=0;const who=['cavoi','bachtuoc'];
+GAMES[4]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,back,bit,boom,tone,PEN}=K,C1=['#ff7a8e','#ffb13d','#b98bff','#ff9d5c','#5fd6b8','#ff6bb0'],top=M.top+(M.wide?6:30)*U,bot=H-(M.wide?window.ddTV?92:46:70)*U;let tc=null,P,cols=8,rows=5,c=40,gx=0,gy=0,sel=null,used=[],col=0,fish=[],heal=0,ghost=null,bub=0;const who=['cavoi','bachtuoc'];
   const gen=(q,r,prev)=>{let N,w=0;if(q<2){N=PK(q?[6,8,9,10,12,15]:[2,3,4,5,6,8])}else{const a=RI(2,q<3?4:q<4?5:q<5?6:8),b=RI(q<4?2:3,q<3?5:q<4?6:9);N=a*b;w=b;if(q===2&&r===1||q===4&&r===2)w=0}if(prev&&prev.N===N)return gen(q,r,prev&&Math.random()<.95?prev:null);return{N,w,h:w?N/w:0,mode:q>=3&&w&&r%2?'div':q>=2&&w?'mul':'any',who:who[r%2]}};
   const size=()=>{const big=M.q>=4;cols=M.wide?(big?12:M.q<2?8:10):(big?9:M.q<2?6:8);rows=M.wide?(big?8:M.q<2?4:6):(big?10:M.q<2?7:9);c=Math.min((W-30*U)/cols,(bot-top)/rows,96*U);gx=(W-c*cols)/2;gy=top+(bot-top-c*rows)/2};
   const coral=(x,y,z,color,k=1,sway=0)=>{const g=K.g;g.save();g.translate(x,y+z*.38);g.rotate(sway);g.scale(k,k);g.lineCap='round';g.strokeStyle=color;g.lineWidth=z*.15;g.beginPath();g.moveTo(0,0);g.lineTo(0,-z*.62);g.moveTo(0,-z*.16);g.quadraticCurveTo(-z*.3,-z*.2,-z*.29,-z*.5);g.moveTo(0,-z*.26);g.quadraticCurveTo(z*.3,-z*.3,z*.28,-z*.58);g.stroke();[[0,-.66],[-.29,-.52],[.28,-.6]].forEach(q=>cir(q[0]*z,q[1]*z,z*.1,'rgba(255,255,255,.55)'));g.restore()};
@@ -276,13 +282,15 @@ GAMES[4]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,back,bit,boom,t
   up(){if(!sel)return;const b=box(),n=b.w*b.h;sel=null;if(hits(b)){M.no('Chỗ này có san hô rồi. Con chọn chỗ trống nhé.');return}if(n===1&&P.N>1)return;
     if(P.w?b.w===P.w&&b.h===P.h:n===P.N){used.push({...b,c:C1[col],t:K.T,d:Math.min(.16,2/n),p:[]});M.solve({eq:P.mode==='div'?`${P.N} : ${P.w} = <em>${P.h}</em>`:`${b.h} × ${b.w} = <em>${n}</em>`,say:P.mode==='div'?`${P.N} chia ${P.w} bằng ${P.h}. Cá có nhà rồi!`:b.h===1||b.w===1?`${n} nhánh san hô. Cá có nhà rồi!`:`${b.h} hàng, mỗi hàng ${b.w} nhánh, tất cả là ${n}. Cá có nhà rồi!`,thanks:'Đẹp quá, cảm ơn con!',wait:4200,y:M.wide?'88%':'90%'})}
     else{ghost={b,l:0};if(P.w&&n===P.N)M.no(`Đủ ${n} nhánh rồi, nhưng mỗi hàng phải có ${P.w} nhánh.`);else if(P.w)M.no(`Khung này có ${b.h} hàng, mỗi hàng ${b.w} nhánh. Con thử lại nhé.`);else M.no(n<P.N?`Mới được ${n} nhánh, còn thiếu ${P.N-n}.`:`Được ${n} nhánh, nhiều hơn ${n-P.N}.`)}},
+  tv(){if(ghost)return[];if(!tc||tc[0]>=cols||tc[1]>=rows)tc=[Math.floor(cols/2)-1,Math.floor(rows/2)-1];const s=sel?box():{x:tc[0],y:tc[1],w:1,h:1},me=this;return[{id:'sea',x:gx+(s.x+s.w/2)*c,y:gy+(s.y+s.h/2)*c,w:s.w*c,h:s.h*c,tight:1,act(){if(!sel){sel=[tc.slice(),tc.slice()];tone(440,.08,'sine',.1)}else me.up()},back(){if(!sel)return false;sel=null;tone(300,.1,'sine',.1,200);return true},
+    key(k){const n=[tc[0]+(k==='right')-(k==='left'),tc[1]+(k==='down')-(k==='up')];if(n[0]<0||n[1]<0||n[0]>=cols||n[1]>=rows)return!!sel;tc=n;if(sel){sel[1]=tc.slice();const b=box();tone(330+b.w*b.h*9,.05,'triangle',.09)}return true}}]},
   _p(){const S=P.w?[[P.w,P.h]]:Array.from({length:P.N},(_,i)=>i+1).filter(i=>P.N%i===0).map(i=>[i,P.N/i]).sort((a,b)=>Math.abs(a[0]-a[1])-Math.abs(b[0]-b[1]));for(const[w,h]of S)for(let y=0;y+h<=rows;y++)for(let x=0;x+w<=cols;x++)if(!hits({x,y,w,h}))return[gx+(x+.5)*c,gy+(y+.5)*c,gx+(x+w-.5)*c,gy+(y+h-.5)*c]}}};
 
 
 /* 5 orchard: one fruit and a table of friends. The child cuts through the middle; a share that is smaller makes
    its owner look at it and say so, and the cuts can be turned until everybody has the same */
 GAMES[5]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,cloud,face,back,bit,boom,tone,noise,PEN,fruit,FR}=K,STEP=TAU/24,CY=(M.top+H-M.bot)/2+(M.wide?16:0)*U,CX=W/2,RF=M.wide?Math.min(168*U,(H-M.top-M.bot)*.29):Math.min(W*.25,190*U),me=new Image();let ok=0;me.onload=()=>ok=1;if(K.A.av)me.src=K.A.av;
-  const who=['meo','cun','tho','gau','lon','khi','voi','soc','cuu','koala'],FK=[0,1,3,4,5],FRN=['dưa hấu','cam','dưa vàng','kiwi','táo','xoài'],FW={2:'một phần hai',3:'một phần ba',4:'một phần tư',6:'một phần sáu',8:'một phần tám'};let P,cuts=[],G0=[],drag=null,turn=-1,phase='',t0=0,fc=null,sad=[],trees=0,bite=0;
+  const who=['meo','cun','tho','gau','lon','khi','voi','soc','cuu','koala'],FK=[0,1,3,4,5],FRN=['dưa hấu','cam','dưa vàng','kiwi','táo','xoài'],FW={2:'một phần hai',3:'một phần ba',4:'một phần tư',6:'một phần sáu',8:'một phần tám'};let P,cuts=[],G0=[],drag=null,turn=-1,phase='',t0=0,fc=null,ka=18,tvT=-9,sad=[],trees=0,bite=0;
   const ORCH=M.wide?[[.045,.5],[.955,.5],[.055,.7],[.945,.7],[.1,.9],[.9,.9],[.2,.97],[.8,.97]]:[[.08,.975],[.92,.975],[.2,.985],[.8,.985],[.07,.2],[.93,.2],[.06,.9],[.94,.9]];
   const SETS=[[[1,2],[1,4],[1,4]],[[1,2],[1,3],[1,6]],[[1,3],[1,3],[1,6],[1,6]],[[1,4],[1,4],[1,4],[1,8],[1,8]],[[1,2],[1,6],[1,6],[1,6]],[[3,4],[1,4]],[[2,3],[1,6],[1,6]],[[3,8],[3,8],[1,4]]];
   const gen=(q,r,prev)=>{let k,S=null;if(q>=4&&r>0||q===6){S=PK(q<6?SETS.slice(0,4):SETS.slice(3));if(prev&&prev.S&&JSON.stringify(prev.S)===JSON.stringify(S))return gen(q,r,prev);k=S.length}else{const L=[[2,4,2],[2,4,3],[3,4,6],[4,6,8],[6,8,3]][Math.min(4,q)];do k=PK(L);while(prev&&prev.k===k&&!prev.S)}
@@ -318,6 +326,7 @@ GAMES[5]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,cloud,face,back
       if(M.q<2||P.S||(M.st.miss||0)>1){const m=P.S?24:(M.st.miss||0)>1?P.k:P.k===3?12:8;for(let i=0;i<m;i++){const a=i*TAU/m;cir(CX+Math.cos(a)*RF*1.07,CY+Math.sin(a)*RF*1.07,(m>12?2.6:4)*U,'#f0a5b5')}}
       cuts.forEach((c,i)=>{const a=c*STEP,r=turn===i?1.25:1;cir(CX+Math.cos(a)*RF*1.07,CY+Math.sin(a)*RF*1.07,13*U*r,'#ff7a1f');cir(CX+Math.cos(a)*RF*1.07,CY+Math.sin(a)*RF*1.07,5.5*U*r,'#fff')});
       if(drag)ln([drag.a,drag.b],'rgba(90,60,80,.55)',7*U),ln([drag.a,drag.b],'#fff',3*U);
+      else if(T-tvT<.4){const a=ka*STEP,x=Math.cos(a),y=Math.sin(a),on=cuts.includes(ka);g.setLineDash([9*U,8*U]);ln([[CX,CY],[CX+x*RF,CY+y*RF]],on?'#ff7a1f':'#fff',5*U);g.setLineDash([]);g.save();g.translate(CX+x*RF*1.02,CY+y*RF*1.02);g.rotate(a);const d=(1+Math.sin(T*5))*3*U;poly([[d,-9*U],[70*U+d,-12*U],[70*U+d,12*U],[26*U+d,12*U]],'#eef3fb');rr(68*U+d,-14*U,54*U,28*U,12*U,'#ff7a1f');rr(74*U+d,-9*U,40*U,7*U,4*U,'#ffa860');g.restore()}
       else if(!cuts.length&&M.idle()>3){const k=(T*.7)%1,y=CY-RF*1.2+k*RF*2.4;g.setLineDash([10*U,10*U]);ln([[CX,CY-RF*1.2],[CX,y]],'#fff',6*U);g.setLineDash([]);cir(CX,y,17*U,'rgba(255,255,255,.9)');g.beginPath();g.arc(CX,y,17*U,0,TAU);g.strokeStyle='#ff7a1f';g.lineWidth=4*U;g.stroke()}}
     /* the friends round the cloth */
     S.forEach((s,i)=>{const sd=(phase==='sad')&&sad.includes(i),hap=phase==='eat',y=s.y-(hap?Math.abs(Math.sin(T*8+i))*14*U:0),x=s.x+(sd?Math.sin(T*20)*2*U:0);
@@ -331,6 +340,8 @@ GAMES[5]=(K,M)=>{const{W,H,U,put,fri,cir,ell,ln,poly,rr,sky,hill,cloud,face,back
   up(){if(turn>=0){turn=-1;return}if(!drag)return;const{a,b}=drag;drag=null;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<RF*.4)return;const da=Math.hypot(a[0]-CX,a[1]-CY),db=Math.hypot(b[0]-CX,b[1]-CY),t=((CX-a[0])*(b[0]-a[0])+(CY-a[1])*(b[1]-a[1]))/L/L,off=Math.abs((b[0]-a[0])*(CY-a[1])-(b[1]-a[1])*(CX-a[0]))/L;let n=0;
     if(off<RF*.42&&t>.22&&t<.78){const s=snap(Math.atan2(b[1]-a[1],b[0]-a[0]));n=addCut(s)+addCut((s+12)%24)}else if(da<RF*.55&&db>RF*.55)n=addCut(snap(ang(...b)));else if(db<RF*.55&&da>RF*.55)n=addCut(snap(ang(...a)));else if(off<RF*.42)n=addCut(snap(ang(...(da>db?a:b))));
     if(n){noise(.16,.18,2600,700);boom(CX,CY,[FR[P.f].f,'#fff'],12,220);tone(PEN[cuts.length%10],.16,'triangle',.12)}},
+  /* the remote turns the knife round the fruit; OK cuts from the middle out, OK on a cut takes it back */
+  tv(){tvT=K.T;if(phase)return[];const st=()=>P.S||(M.st.miss||0)>1?1:M.q<2?(P.k===3?2:3):1;return[{id:'knife',x:CX,y:CY,w:RF*2.2,h:RF*2.2,bare:1,act(){if(cuts.includes(ka)){cuts.splice(cuts.indexOf(ka),1);tone(300,.15,'sine',.1,200)}else if(addCut(ka)){noise(.16,.18,2600,700);boom(CX+Math.cos(ka*STEP)*RF*.5,CY+Math.sin(ka*STEP)*RF*.5,[FR[P.f].f,'#fff'],12,220);tone(PEN[cuts.length%10],.16,'triangle',.12)}},key(k){if(k!=='left'&&k!=='right')return false;const q=st();ka=((Math.round(ka/q)*q+(k==='right'?q:-q))%24+24)%24;tone(500+ka*12,.04,'triangle',.08);return true}}]},
   _x(){let a=1;const w=P.S?P.S.map(s=>24*s[0]/s[1]):Array(P.k).fill(24/P.k);return w.map(n=>{const t=a*STEP;a+=n;return[CX,CY,CX+Math.cos(t)*RF*.95,CY+Math.sin(t)*RF*.95]})},
   _p(bad){let a=0;cuts=[];const w=P.S?P.S.map(s=>24*s[0]/s[1]):Array(P.k).fill(24/P.k);w.forEach(n=>{cuts.push(a);a+=n});if(bad)cuts[1]=(cuts[1]+2)%24},_s:serve}};
 
@@ -388,6 +399,7 @@ GAMES[6]=(K,M)=>{const{W,H,U,put,cir,ell,ln,poly,rr,sky,hill,back,bit,boom,tone,
     if(b.k===10&&need>=10){B.splice(B.indexOf(b),1);for(let i=0;i<10;i++)fly(b.px,b.py-(10-i)*c,i*.05);lay();tone(260,.25,'triangle',.14,520);return}
     /* fewer than ten are needed: the rod has to be broken first */
     phase='smash';pen={b,l:0};tone(300,.5,'sine',.12,900)},
+  tv(){if(phase!=='take'||pen||!need)return[];const pt=(b,w,h)=>({x:b.x+w/2,y:b.y-h/2,w:w+c*.5,h:h+c*.5}),one=B.filter(b=>b.k===1).pop();return[...B.filter(b=>b.k>1).map((b,i)=>({id:'t'+i,...pt(b,b.k===100?c*10:c,c*10),act:()=>this.down(b.px+c*.5,b.py-c*5)})),...(one?[{id:'one',...pt(one,c,c),act:()=>this.down(one.px+c/2,one.py-c/2)}]:[])]},
   /* for the tests: where the next useful tap is */
   _p(){if(phase!=='take'||pen||!need)return need||pen?[1,1]:null;const o=B.filter(b=>b.k===1).pop(),t=B.filter(b=>b.k>1).pop(),b=need>=10&&t&&t.k===10?t:o||t;return b?[b.px+c/2,b.py-c/2]:null}}};
 
