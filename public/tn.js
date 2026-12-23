@@ -16,18 +16,18 @@ const half=(()=>{const f=new Float32Array(1),i=new Int32Array(f.buffer);return v
 TN.map=(n,fn)=>{const d=new Uint16Array(n*n*4);for(let j=0,k=0;j<n;j++)for(let i=0;i<n;i++)for(const v of fn(i,j))d[k++]=half(v);return dataTex(d,n,n,1016,false)};
 
 /* ---------- light and shared shader text ---------- */
-const DAY={sun:[-.68,.66,.14],sunC:['#ffe9cc',3.25],sky:['#a6c8ee',.90],gnd:['#8a9a5c',.34],top:'#3f8cd4',mid:'#9accf0',haze:'#cfe2f0',night:0},
+const DAY={sun:[-.68,.66,.14],sunC:['#ffe3bb',2.55],sky:['#b9cfe6',1.25],gnd:['#a3a878',.72],top:'#3f8cd4',mid:'#9accf0',haze:'#c9dfee',night:0},
  NIGHT={sun:[-.5,.75,-.42],sunC:['#a9c0ff',.95],sky:['#7c90d8',.62],gnd:['#4a5a78',.3],top:'#141c4e',mid:'#3a4c96',haze:'#6d80bd',night:1};
 const COMMON=`
 #define FOOT(u) (1.-smoothstep(.5,2.2,max(length(dFdx(u)),length(dFdy(u)))*512.))
-#define TNSAT(c) (max(mix(vec3(dot(c,vec3(.25,.65,.10))),c,1.0),0.))
+#define TNSAT(c) (max(mix(vec3(dot(c,vec3(.25,.65,.10))),c,1.02),0.))
 #include <packing>
 uniform vec3 uSun,uSunC,uSky,uGnd,uTop,uMid,uHaze;uniform sampler2D uSh,uG1,uG2;uniform mat4 uShM;uniform float uT,uNight,uFog,uShN,uSnow;uniform vec3 uPetal;uniform vec4 uBal[3];
 float shTap(vec2 u,float z){return step(z,unpackRGBAToDepth(texture2D(uSh,u)))+0.;}
 float shade(vec3 w){vec4 c=uShM*vec4(w,1.);vec2 u=c.xy;if(c.z>=1.||u.x<.002||u.y<.002||u.x>.998||u.y>.998)return 1.;
  vec2 q=u*uShN-.5,f=fract(q),b=(floor(q)+.5)/uShN;float s=1./uShN;
  #ifdef SOFT
- float r=0.;for(int j=-1;j<=2;j++)for(int i=-1;i<=2;i++){vec2 o=vec2(float(i),float(j));vec2 k=clamp(2.-abs(o-f)-.0,0.,1.);k=mix(k,vec2(1.),step(abs(o-f),vec2(1.)));r+=shTap(b+o*s,c.z)*k.x*k.y;}
+ float r=0.;for(int j=-1;j<=2;j++)for(int i=-1;i<=2;i++){vec2 o=vec2(float(i),float(j));vec2 k=clamp(2.-abs(o-f)-.0,0.,1.);k=mix(k,vec2(1.),step(abs(o-f),vec2(1.)));r+=shTap(b+o*s*1.9,c.z)*k.x*k.y;}
  return r/9.;
  #else
  return mix(mix(shTap(b,c.z),shTap(b+vec2(s,0.),c.z),f.x),mix(shTap(b+vec2(0.,s),c.z),shTap(b+vec2(s),c.z),f.x),f.y);
@@ -35,7 +35,7 @@ float shade(vec3 w){vec4 c=uShM*vec4(w,1.);vec2 u=c.xy;if(c.z>=1.||u.x<.002||u.y
 }
 float cloudSh(vec2 p){return mix(1.,.72,smoothstep(.52,.75,texture2D(uG2,p/2300.+uT*vec2(.0016,.0007)).r))*(1.-uBal[0].w*smoothstep(uBal[0].z,uBal[0].z*.55,distance(p,uBal[0].xy)))*(1.-uBal[1].w*smoothstep(uBal[1].z,uBal[1].z*.55,distance(p,uBal[1].xy)))*(1.-uBal[2].w*smoothstep(uBal[2].z,uBal[2].z*.55,distance(p,uBal[2].xy)));}
 vec3 skyCol(vec3 d){float h=max(d.y,0.);vec3 c=mix(uHaze,uMid,smoothstep(0.,.2,h));c=mix(c,uTop,smoothstep(.1,.75,h));float s=max(dot(d,uSun),0.);return c+uSunC*(.05*pow(s,8.)+.10*pow(s,64.));}
-vec3 airy(vec3 c,vec3 w){vec3 e=w-cameraPosition;float l=length(e);float f=1.-exp(-pow(max(l-980.,0.)*uFog,1.35));f*=mix(1.,.55,smoothstep(0.,300.,w.y));return mix(c,skyCol(normalize(vec3(e.x,abs(e.y)*.15,e.z))),f);}
+vec3 airy(vec3 c,vec3 w){vec3 e=w-cameraPosition;float l=length(e);float f=1.-exp(-pow(max(l-1000.-max(cameraPosition.y-500.,0.)*1.15,0.)*uFog,1.25));f*=mix(1.,.55,smoothstep(0.,300.,w.y));return mix(c,skyCol(normalize(vec3(e.x,abs(e.y)*.15,e.z))),f);}
 vec3 amb(vec3 n){return mix(uGnd,uSky,n.y*.5+.5);}
 vec3 bump(vec3 n,vec3 p,float h){vec3 dx=dFdx(p),dy=dFdy(p);vec3 r1=cross(dy,n),r2=cross(n,dx);float d=dot(dx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}
 `,END=`
@@ -51,7 +51,7 @@ TN.init=function(three){if(made)return TN;made=true;T=TN.T=three;const lv=TN.lev
   const la=new T.Texture(imgs[0]);la.magFilter=1006;la.minFilter=1008;la.generateMipmaps=true;la.anisotropy=TN.light?1:4;la.flipY=false;la.needsUpdate=true;
   const c=document.createElement('canvas');c.width=2048;c.height=1024;const x=c.getContext('2d');x.drawImage(imgs[1],0,0);const g=[0,1].map(r=>{const cs=[0,1,2,3].map(i=>x.getImageData(i*512,r*512,512,512).data),d=new Uint8Array(512*512*4);for(let k=0;k<512*512*4;k++)d[k]=cs[k&3][k&~3];const t=dataTex(d,512,512,1009,true);t.anisotropy=TN.light?1:4;return t});
   const co=new T.Texture(imgs[2]);co.wrapS=co.wrapT=1000;co.magFilter=1006;co.minFilter=1008;co.anisotropy=TN.light?2:8;co.flipY=false;co.needsUpdate=true;const wv=x.getImageData(0,512,512,512).data,wd=new Uint8Array(512*512*4),wh=(i,j)=>wv[((j&511)*512+(i&511))*4];for(let j=0,k=0;j<512;j++)for(let i=0;i<512;i++,k+=4){const s=q=>Math.max(0,Math.min(255,128+q*6));wd[k]=wh(i,j);wd[k+1]=s(wh(i+1,j)-wh(i-1,j));wd[k+2]=s(wh(i,j+1)-wh(i,j-1));wd[k+3]=255}const wt=dataTex(wd,512,512,1009,true);wt.anisotropy=TN.light?1:4;
-  U=TN.U={uCo:{value:co},uWv:{value:wt},uSun:{value:V(0,1,0)},uSunC:{value:lin('#fff')},uSky:{value:lin('#fff')},uGnd:{value:lin('#fff')},uTop:{value:lin('#fff')},uMid:{value:lin('#fff')},uHaze:{value:lin('#fff')},uPetal:{value:lin('#fff')},uSh:{value:null},uShM:{value:new T.Matrix4()},uShN:{value:2048},uT:{value:0},uBal:{value:[0,1,2].map(()=>new T.Vector4(0,0,1,0))},uNight:{value:0},uFog:{value:1/1900},uSnow:{value:0},uLa:{value:la},uG1:{value:g[0]},uG2:{value:g[1]}};
+  U=TN.U={uCo:{value:co},uWv:{value:wt},uSun:{value:V(0,1,0)},uSunC:{value:lin('#fff')},uSky:{value:lin('#fff')},uGnd:{value:lin('#fff')},uTop:{value:lin('#fff')},uMid:{value:lin('#fff')},uHaze:{value:lin('#fff')},uPetal:{value:lin('#fff')},uSh:{value:null},uShM:{value:new T.Matrix4()},uShN:{value:2048},uT:{value:0},uBal:{value:[0,1,2].map(()=>new T.Vector4(0,0,1,0))},uNight:{value:0},uFog:{value:1/3400},uSnow:{value:0},uLa:{value:la},uG1:{value:g[0]},uG2:{value:g[1]}};
   const soft=TN.light?{}:{SOFT:1};
   /* leaves: cards from the leaf sheet, lit as one round crown */
   const leafV=(depth)=>`attribute vec3 aux;varying vec2 vU;varying vec3 vN,vW,vX,vC;uniform float uT;${WIND}
@@ -65,15 +65,15 @@ TN.init=function(three){if(made)return TN;made=true;T=TN.T=three;const lv=TN.lev
   vec4 w=modelMatrix*p;vN=normalize(mat3(modelMatrix)*n);${depth?'':'w.xyz+=wind(w.xyz,aux.y);'}vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
   M.leaf=mat({side:2,a2c:1,d:{},v:leafV(0),f:`varying vec2 vU;varying vec3 vN,vW,vX,vC;uniform sampler2D uLa;${COMMON}
   void main(){vec4 t=texture2D(uLa,vU);vec2 s=vU*2048.;float l=max(0.,.5*log2(max(dot(dFdx(s),dFdx(s)),dot(dFdy(s),dFdy(s)))));float a=t.a*(1.+l*.22);a=(a-.5)/max(fwidth(a),.0001)+.5;if(a<.25)discard;
-  vec3 c=pow(t.rgb,vec3(2.2));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float white=1.-smoothstep(.12,.3,(mx-mn)/max(mx,.001));
-  c=mix(c*mix(vec3(1.),vC,step(vX.z,1.5)),c*vC*1.15,white);c=mix(c,c*vec3(1.16,1.04,.72),clamp(vX.z,0.,1.)*(1.-white));c*=mix(vec3(.68,.74,.74),vec3(1.),white);
+  vec3 so=texture2D(uLa,vU,4.).rgb;t.rgb=mix(so,t.rgb,mix(.62,.30,smoothstep(250.,900.,length(cameraPosition-vW))));vec3 c=pow(t.rgb,vec3(2.2));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float white=1.-smoothstep(.12,.3,(mx-mn)/max(mx,.001));
+  c=mix(c*mix(vec3(1.),vC,step(vX.z,1.5)),c*vC*1.15,white);c=mix(c,c*vec3(1.16,1.04,.72),clamp(vX.z,0.,1.)*(1.-white));c*=mix(vec3(.78,.84,.74),vec3(1.),white);
   vec3 n=normalize(vN),v=normalize(cameraPosition-vW);
   #ifdef SNOW
   if(uSnow>0.){float k=texture2D(uG2,vW.xz/40.+vW.y/31.).r;float q=smoothstep(.62,.80,k*.55+t.g*.5+vX.x*.14)*smoothstep(.3,.8,vX.x);c=mix(c,vec3(.80,.86,.95),q*.9*uSnow);}
   #endif
-  float nl=dot(n,uSun),sh=mix(.30,1.,shade(vW+uSun*7.+n*4.))*cloudSh(vW.xz);float d=clamp((nl+.3)/1.3,0.,1.);
+  float nl=dot(n,uSun),sh=mix(.52,1.,shade(vW+uSun*9.+n*6.))*cloudSh(vW.xz);float d=clamp((nl+.3)/1.3,0.,1.);
   float back=pow(clamp(dot(-v,uSun)*.5+.5,0.,1.),3.)*clamp(.6-nl*.6,0.,1.);
-  vec3 o=c*(uSunC*sh*(d*mix(.45,1.,vX.x)+0.)+amb(n)*mix(.28,1.05,vX.x*vX.x));o+=c*vec3(1.15,1.25,.4)*uSunC*sh*(.06+.42*back)*vX.x*(1.-white*.5);
+  vec3 o=c*(uSunC*sh*(d*mix(.62,1.,vX.x))+amb(n)*mix(.55,1.,vX.x));o+=c*vec3(1.15,1.25,.4)*uSunC*sh*(.06+.42*back)*vX.x*(1.-white*.5);
   gl_FragColor=vec4(airy(o,vW),clamp(a,0.,1.));${END}}`});
   M.leafS=mat({side:2,a2c:1,d:{SNOW:1},v:M.leaf.vertexShader,f:M.leaf.fragmentShader});
   M.leafD=mat({side:2,v:leafV(1),f:`varying vec2 vU;varying vec3 vN,vW,vX,vC;uniform sampler2D uLa;\n#include <packing>\nvoid main(){if(texture2D(uLa,vU).a<.45)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`});
@@ -166,7 +166,7 @@ const memo={},once=(k,f)=>memo[k]||(memo[k]=f());
 /* crown: leaf cards on lumps [x,y,z,r]; lit from the middle of the whole crown */
 function crown(L,B,r,o){let cx=0,cy=0,cz=0,w=0;B.forEach(b=>{cx+=b[0]*b[3];cy+=b[1]*b[3];cz+=b[2]*b[3];w+=b[3]});cx/=w;cy/=w;cz/=w;let R=0;B.forEach(b=>R=Math.max(R,Math.hypot(b[0]-cx,b[1]-cy,b[2]-cz)+b[3]));cy-=R*.18;
   B.forEach((b,bi)=>{const n=Math.round((o.n||26)*Math.pow(b[3]/(o.r||16),1.5));for(let i=0;i<n;i++){const y=1-(i+.5)/n*1.9,q=Math.sqrt(Math.max(0,1-y*y)),a=i*2.39996+bi+r()*.5,d=[Math.cos(a)*q,y,Math.sin(a)*q],k=b[3]*(.6+r()*.42),p=[b[0]+d[0]*k,b[1]+d[1]*k*(o.sq||.86),b[2]+d[2]*k];
-      const N=V(p[0]-cx,(p[1]-cy)*1.05,p[2]-cz),dist=N.length()/R;N.normalize().multiplyScalar(.75).add(V(...d).multiplyScalar(.45)).normalize();const f=[d[0]+(r()-.5)*.9,d[1]*.8+(r()-.5)*.7+.15,d[2]+(r()-.5)*.9],s=(o.size||16)*(.82+r()*.42),ao=Math.min(1,.22+Math.pow(Math.max(0,Math.min(1.1,dist)),1.7)*.86+Math.max(0,d[1])*.12);
+      const N=V(p[0]-cx,(p[1]-cy)*1.05,p[2]-cz),dist=N.length()/R;N.normalize().multiplyScalar(.8).add(V(...d).multiplyScalar(.55)).normalize();const f=[d[0]+(r()-.5)*.9,d[1]*.8+(r()-.5)*.7+.15,d[2]+(r()-.5)*.9],s=(o.size||16)*(.82+r()*.42),ao=Math.min(1,.22+Math.pow(Math.max(0,Math.min(1.1,dist)),1.7)*.86+Math.max(0,d[1])*.12);
       L.card(p,f,o.up?(r()-.5)*.7:r()*6.28,s,s,o.cells[(i+bi)%o.cells.length],N.toArray(),[ao,(o.sway||.55)*(.5+dist*.6),(o.warm||0)+Math.max(0,d[1])*.35*r()+r()*.12],r()<.5)}})}
 const limb=(P,a,b,r0,r1,r,bend=.12,n=6,col='#8a7355')=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),k=[(r()-.5)*l*bend*2,l*bend*.3,(r()-.5)*l*bend*2],pt=[];for(let i=0;i<=5;i++){const t=i/5,e=Math.sin(t*Math.PI);pt.push([a[0]+(b[0]-a[0])*t+k[0]*e,a[1]+(b[1]-a[1])*t+k[1]*e,a[2]+(b[2]-a[2])*t+k[2]*e])}P.tube(pt,[r0,r1],col,4,n,{v:Math.max(.5,l/42)})};
 function trunk(P,h,r0,r1,r,lean=0,col='#85705a',roots=5){const pt=[];for(let i=0;i<=8;i++){const t=i/8;pt.push([lean*h*t*t+Math.sin(t*4+r())*r0*.2,h*t-1.5,Math.cos(t*3.3)*r0*.25*t])}P.tube(pt,t=>r1+(r0-r1)*Math.pow(1-t,1.2)+r0*.75*Math.pow(1-t,9),col,4,10,{v:h/38,lump:.1});for(let i=0;i<roots;i++){const a=i/roots*6.283+r();limb(P,[Math.cos(a)*r0*.7,r0*1.1,Math.sin(a)*r0*.7],[Math.cos(a)*r0*2.4,-1.4,Math.sin(a)*r0*2.4],r0*.42,r0*.12,r,.08,5,col)}return pt[8]}
