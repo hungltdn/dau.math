@@ -116,7 +116,7 @@ export function audit(opt) {
     const s = css(e), m = /rgba?\(([^)]+)\)/.exec(s.backgroundColor), a = m ? m[1].split(/[ ,/]+/).filter(Boolean) : [];
     return a.length && (a.length < 4 || +a[3] > .35) || s.backgroundImage !== 'none';
   };
-  const pin = e => { for (let p = e; p && p !== document.body; p = p.parentElement) if (/fixed|sticky/.test(css(p).position)) return p; return null; };
+  const pin = e => { for (let p = e; p && p !== document.body; p = p.parentElement) if (/fixed|sticky/.test(css(p).position) && !p.matches('.scr')) return p; return null; }; /* .scr: a whole page of the travel world, its list scrolls under the tab bar */
   const scroller = e => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (scrolls(css(p).overflowY) && p.scrollHeight > p.clientHeight + 1) return p; return null; };
   const rgb = v => { const m = /rgba?\(([^)]+)\)/.exec(v); return m && m[1].split(/[ ,/]+/).filter(Boolean).map(Number); };
   const lum = c => c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
