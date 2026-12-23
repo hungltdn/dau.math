@@ -28,7 +28,10 @@ const parent = (pg, pre = '') => p => open(p, `${pre}openParent();${T}.pg='${pg}
 const tab = (v, ms = 500) => p => open(p, `go('${v}',true)`, ms);
 const sheet = js => p => open(p, `go('map',true);${js}`, 300);
 /* one question of a given kind, before and after the answer is explained */
-const play = (kind, vert, help) => p => open(p, `(()=>{const t=${T};localStorage.setItem('dd-vert','${vert ? 1 : 0}');startPlay(0,true);const v=document.querySelector('.vtog [data-v="${vert ? 1 : 0}"]');v&&v.click();const qs=t.P.qs;qs[0]=t.G['${kind}']();renderQ();${help ? "answer(-1);answer(-1);const d=document.querySelector('#hintBox details');if(d)d.open=true;" : ''}})()`, help ? 700 : 120);
+/* help: 0 the question, 1 to 3 the steps of the hint, 4 the way shown after the last miss. No lesson first: every kind counts as taught */
+const play = (kind, vert, help) => p => open(p, `(()=>{const t=${T},sk=t.store.get('ddp-sk',{});ddBai.ds().forEach(x=>{(sk[x]=sk[x]||{b:0}).t='2026-01-01'});t.store.set('ddp-sk',sk);localStorage.setItem('dd-vert','${vert ? 1 : 0}');startPlay(0,true);const v=document.querySelector('.vtog [data-v="${vert ? 1 : 0}"]');v&&v.click();const qs=t.P.qs;qs[0]=t.G['${kind}']();renderQ();${help === 4 ? "answer(-1);answer(-1);answer(-1);const d=document.querySelector('#hintBox details');if(d)d.open=true;" : help ? `t.P.h=${help - 1};ddBai.goi(qs[0],t.P,document.querySelector('#qa'));` : ''}})()`, help ? 400 : 120);
+/* one step of the lesson of a kind, with every tap done */
+const lesson = (kind, i, taps) => p => open(p, `(()=>{const t=${T};startPlay(0,true);ddBai.bai('${kind}',document.querySelector('#ov'),{x:'✕',spk:'♪',xong(){}});for(let n=0;n<${i};n++){for(let g=0;g<30&&!document.querySelector('#ov [data-bh=tiep]');g++){const c=document.querySelector('#ov [data-bh=cham]');if(c)c.click();else document.querySelectorAll('#ov [data-bhc]').forEach(b=>b.click())}document.querySelector('#ov [data-bh=tiep]').click()}${taps ? "for(let g=0;g<30;g++){const c=document.querySelector('#ov [data-bh=cham]');if(!c)break;c.click()}" : ''}})()`, 120);
 const result = (right, i = 1) => p => open(p, `(()=>{const t=${T};startPlay(${i},true);const P=t.P;P.k=P.qs.length-1;P.res=P.qs.map((_,k)=>({ok:true,first:k<${right}}));results()})()`, 1200);
 let visit = 0;
 const learn = (view, js, ms = 500) => async p => {
@@ -102,7 +105,8 @@ export const screens = [
   ['làng khối', khoi('lang')], ...JOBS.map(j => [`làng khối: việc ${j}`, khoi('lang', `ddKP._().P.act('${j}')`, 1500)]), ['làng khối: dạo chơi', khoi('lang', `document.querySelector('#khoi [data-k=walk]').click()`)],
   ['đảo khối', khoi('dao')], ...[1, 2, 3].map(i => [`đảo khối: thẻ ${i + 1}`, khoi('dao', `document.querySelector('#khoi [data-k=tab${i}]').click()`, 500)])
 ];
-export const questions = kinds => kinds.flatMap(k => [[`câu ${k}`, play(k, 0, 0)], [`câu ${k}: đặt dọc`, play(k, 1, 0)], [`câu ${k}: cách giải`, play(k, 1, 1)]]);
+export const questions = (kinds, bai) => [...kinds.flatMap(k => [[`câu ${k}`, play(k, 0, 0)], [`câu ${k}: đặt dọc`, play(k, 1, 0)], [`câu ${k}: gợi ý 1`, play(k, 1, 1)], [`câu ${k}: gợi ý 2`, play(k, 0, 2)], [`câu ${k}: bài mẫu`, play(k, 1, 3)], [`câu ${k}: cách giải`, play(k, 1, 4)]]),
+  ...bai.flatMap(([k, n]) => Array.from({ length: n }, (_, i) => [`bài mới ${k} ${i + 1}`, lesson(k, i, i % 2)]))];
 
 /* Parts that lie on top of others on purpose, or that the check cannot judge. Keep each entry narrow and say why. */
 export const allow = {

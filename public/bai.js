@@ -207,7 +207,8 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const dung=(q,v)=>{const d=D[q.k];return d&&d.dung?!!d.dung(q,v):same(v,q.ans)};
 const txt=o=>o==null?'':typeof o==='object'?o.t||'':String(o);
 const dap=q=>{const d=D[q.k];if(d&&d.dap)return d.dap(q);if(q.choice)return q.ans===1?'Bằng nhau':String(q.choice[q.ans?1:0]);if(q.chon)return txt(q.chon[q.ans]);if(q.xep)return q.ans.map(i=>txt(q.xep[i])).join(', ');return q.ans+(q.unit?' '+q.unit:'')};
-const mau=q=>{const d=D[q.k];let m=null;for(let i=0;i<60;i++){const x=H.G&&H.G[q.k]?H.G[q.k]():Object.assign({k:q.k},d.tao());if(!m||!same(x.ans,q.ans)||q.choice||q.chon)m=x;if(!same(x.ans,q.ans)&&dap(x)!==dap(q)&&tit(x)!==tit(q)&&!ints(dap(x)).some(v=>ints(dap(q)).includes(v)))return x}return m};
+/* the same kind with another answer: best with other words too, any other answer next, any draw last */
+const mau=q=>{const d=D[q.k],a=dap(q),na=ints(a);let m=null,b=null;for(let i=0;i<60;i++){const x=H.G&&H.G[q.k]?H.G[q.k]():Object.assign({k:q.k},d.tao());m=m||x;if(dap(x)===a)continue;b=b||x;if(tit(x)!==tit(q)&&!ints(dap(x)).some(v=>na.includes(v)))return x}return b||m};
 const tit=q=>q.story||q.hoi||(q.choice?`${q.choice[0]} hay ${q.choice[1]}?`:q.fig||q.pic&&!q.expr?q.say||q.t||q.expr:q.expr);
 /* what a wrong answer says; never the answer itself */
 function loi(q,v){const d=D[q.k];if(d&&d.loi){const t=safe(x=>d.loi(x,v),q);if(t)return t}
@@ -292,7 +293,7 @@ function goi(q,P,box){const P3=parts(q),n=Math.min(3,(P.h||0)+1);P.h=n;P.hs=1;bo
   box.appendChild(e);box.classList.add('bh-on');const L=m?parts(m).giai:[two===1?P3.xem:P3.dau];const ch=()=>phat(e.querySelector('.bh-st'),e.querySelector('.bh-cap'),L);V={q,P,box,ch};ch();if(e.getBoundingClientRect().bottom>innerHeight-4)e.scrollIntoView({block:'end',behavior:H.reduce?'auto':'smooth'})}
 function dong(){if(V&&V.box){V.box.querySelectorAll('.bh-goi').forEach(e=>e.remove());V.box.classList.remove('bh-on')}stop();V=null}
 /* the whole way, after the last try; the same kind comes back later */
-function giai(q,box){const L=parts(q).giai,w=q.hint||L.map(s=>s.say);box.innerHTML=`<div class="hint bh-gi"><div class="bh-st"></div><p class="bh-cap"></p><div class="bh-row"><b class="bh-da">${dap(q)}</b></div>${LAI}<details><summary>Cách giải bằng chữ (cho bố mẹ)</summary><ol>${w.map(t=>`<li>${t}</li>`).join('')}</ol></details></div>`;
+function giai(q,box){const L=parts(q).giai,w=q.hint||L.map(s=>s.say);box.innerHTML=`<div class="hint bh-gi"><div class="bh-st"></div><p class="bh-cap"></p><div class="bh-row"><b class="bh-da">${dap(q)}</b>${LAI}</div><details><summary>Cách giải bằng chữ (cho bố mẹ)</summary><ol>${w.map(t=>`<li>${t}</li>`).join('')}</ol></details></div>`;
   const ch=()=>phat(box.querySelector('.bh-st'),box.querySelector('.bh-cap'),L);V={ch};ch()}
 /* the lesson before a new kind. o: {x: close button, spk: speaker picture, xong()} */
 function bai(k,host,o){const d=D[k],L=d.day(d.vd?d.vd():null);let i=0,n=0;stop();
