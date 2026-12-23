@@ -14,7 +14,7 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 't
 /* The app keeps its state in block-scoped variables. The server adds one line to the served copy so the
    check can reach them; the files in public/ are never changed. */
 const HOOK = {
-  'index.html': ['window.__t={G,CH,IT,NODES,LEVELS,THEMES,store,toast,themeSheet,get P(){return P},set P(v){P=v},get ST(){return ST},set pg(v){pPg=v},get m3Ready(){return!!M3||m3Off}};', "\n}\n</script>\n<script>"],
+  'index.html': ['window.__t={G,CH,IT,NODES,LEVELS,THEMES,PRO,store,toast,themeSheet,get P(){return P},set P(v){P=v},get ST(){return ST},set pg(v){pPg=v},get m3Ready(){return!!M3||m3Off}};', "\n}\n</script>\n<script>"],
   'hoc-toan.html': ['window.__t={G,LV,LES,store,get S(){return S},set S(v){S=v}};', '\n}\n</script>\n']
 };
 export function serve() {
@@ -80,8 +80,8 @@ export const SIZES = {
    - wide: the page itself is wider than the screen */
 export function audit(opt) {
   const out = [], W = innerWidth, H = innerHeight, skip = opt.skip || [];
-  const scope = [...document.querySelectorAll('#khoi,#land,.s3-p,#dance:not([hidden]),#modal.open,.nhap.on,.nhap:not([hidden]),#ov.open,#intro')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
-  const order = ['khoi', 'land', 'dance', 'modal', 'nhap', 'ov', 'intro'];
+  const scope = [...document.querySelectorAll('#khoi,#land,.s3-p,#dance:not([hidden]),#modal.open,#ageScr,.nhap.on,.nhap:not([hidden]),#ov.open,#intro')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
+  const order = ['khoi', 'land', 'dance', 'modal', 'ageScr', 'nhap', 'ov', 'intro'];
   const rank = e => { if (e.matches('.s3-p')) return -1; const i = order.indexOf(e.id || 'nhap'); return i < 0 ? 9 : i; };
   const root = scope.sort((a, b) => rank(a) - rank(b))[0] || document.body;
   const css = e => getComputedStyle(e);

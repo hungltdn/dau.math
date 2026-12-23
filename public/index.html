@@ -994,6 +994,7 @@ html.intro #modal{z-index:97}html.intro #toast{z-index:99}html.intro #dance{z-in
 .fam{margin:0 0 12px;padding:14px;border-radius:22px;background:linear-gradient(160deg,#e2f4ff,#eefaf0);text-align:left;color:#23506f}.fam .fmh{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}.fam i{display:block}.fam i svg{display:block;width:48px;height:48px}.fam b{font-size:18px}.fam p{margin:2px 0 0;font-size:14px;line-height:1.4}.fam .ok{color:#12703f;font-weight:700}.fam .bad{color:#b3401f;font-weight:700}.fam .kr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fam .kr .btn{flex:1 1 auto;min-height:48px;padding:8px 14px;font-size:16px}.fam .fmn{margin-top:10px;font-size:13px;color:#4a6f86}
 .fmc{display:block;margin-top:12px;padding:12px 6px;border-radius:16px;background:#fff;text-align:center;font:800 clamp(20px,6.4vw,28px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#23506f;user-select:all;-webkit-user-select:all}
 .fmj{display:grid;justify-items:center;gap:10px;text-align:center}.fmj h2{margin:0}.fmj form{display:grid;gap:10px;width:min(100%,340px)}.fmj>.btn{width:min(100%,340px)}.fmj .red{color:#b3401f}.fmj input{width:100%;padding:14px 10px;border:3px solid #9ad0f5;border-radius:18px;background:#fff;color:#23506f;text-align:center;font:800 23px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em}.fmj input:focus{outline:0;border-color:#2aa8ee}
+.who-r{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.kage{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 14px;border:3px solid #e2c08f;border-radius:18px;background:#fff;text-align:left}.kage b{font-size:17px;color:var(--woodD)}.kage p{margin:2px 0 0;font-size:14px;line-height:1.35;color:#6b4a2c}.kage .btn{flex:none;min-height:44px;padding:8px 18px;font-size:16px}
 .who-j{padding:8px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.75);color:#20557f;font:700 14px/1.2 inherit;font-family:inherit}.who-q{margin:0;padding:3px 14px;border-radius:12px;background:#fff;font-size:16px}
 .ix-ph.dot{overflow:visible}.ix-ph.dot::after{content:"";position:absolute;right:-3px;top:-3px;width:15px;height:15px;border-radius:50%;background:#ff4d5e;border:3px solid #fff}
 .koth{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.koth button{min-height:44px;padding:6px 16px;border:0;border-radius:16px;background:#fff;color:#20557f;font:700 16px/1.2 inherit;font-family:inherit}
@@ -1114,6 +1115,7 @@ button.ztitle:active{transform:scale(.96)}button.ztitle.tap{animation:ztap .5s c
 @media (orientation:landscape) and (max-height:500px){.qs .pal,.qs.h .pal{width:clamp(48px,8vw,62px)}.qcard .vtog button{padding:6px 9px;font-size:12px}.vcol .vc{left:-10px;top:-6px;width:15px;height:15px;font-size:11px;border-width:1.5px}.qs .picq:has(b) .pg,.qs.g .picq:has(b) .pg{width:74px;max-width:none}.qs .picq:has(b) .pg i,.qs.g .picq:has(b) .pg i{width:22px}.qs .picq b{font-size:26px}}
 @media (max-height:480px){#land.s3 .s3-r{bottom:calc(16px + env(safe-area-inset-bottom,0px));gap:6px}#land.s3 .s3-r .b{width:44px;height:44px}#land.s3 .s3-r .s3k{height:32px;min-height:0}#land.s3 .ld-x{width:48px;height:48px;top:8px}#land.s3 .s3-c{bottom:calc(124px + env(safe-area-inset-bottom,0px))}#land .s3-p{padding:8px 12px}#land .s3-p .ga{width:min(620px,100%);max-width:none;padding:12px 16px 14px;gap:10px}#land .s3-p .gk{grid-template-columns:repeat(6,1fr);gap:8px}}
 </style>
+<script src="age.js"></script>
 <script src="khoi.js"></script>
 <script src="vo.js"></script>
 <script src="gifts.js"></script>
@@ -2522,7 +2524,7 @@ const PRO=(()=>{
     P0.active=s;if(from==='be'){P0.list=P0.list.filter(p=>p.s!=='be');try{localStorage.removeItem('ddprof:be')}catch(e){}if(db)try{const z=docOf('be').delete();z&&z.catch&&z.catch(()=>{})}catch(e){}}store.set('dd-profiles',P0);ref=null;cloud=null;remote=false;
     const loc=store.get('ddprof:'+s,null)||carry;let best=loc,got=null;
     if(db){try{const c=await loadCloud(s);if(P0.active!==s)return;if(c.ok){got=c;if(c.d&&c.d.data){const lt1=(loc&&loc.t)||0,ld=(loc&&loc.data)||{};best={t:Math.max(lt1,c.d.t||0),data:(c.d.t||0)>=lt1?merge(c.d.data,ld):merge(ld,c.d.data)}}}}catch(e){}}
-    writeKeys(best);refresh();t0=lt();if(got){cloud=got.d&&got.d.data?got.d:null;ref=got.ref;ready=true;watch(ref);push()}else if(db)setTimeout(connect,8000);
+    const blank=!best&&(!db||got);writeKeys(best);refresh();t0=lt();if(blank)setTimeout(ageNewKid,0);if(got){cloud=got.d&&got.d.data?got.d:null;ref=got.ref;ready=true;watch(ref);push()}else if(db)setTimeout(connect,8000);
   }
   function add(n){n=String(n).trim().replace(/\s+/g,' ').slice(0,24);if(!n)return null;let s=slugify(n),k=2;const base=s;
     const same=P0.list.find(p=>p.n.toLowerCase()===n.toLowerCase());if(same)return same.s;
@@ -2587,10 +2589,17 @@ async function applyMe(){
 }
 const hereKids=()=>{const H=store.get('dd-here',[]),all=PRO.list.filter(p=>p.s!=='be');return PRO.isNew?(FAM&&FAM.on?all:[]):all.filter(p=>p.s===PRO.active||H.includes(p.s)||store.get('ddprof:'+p.s,null))};
 const hereAdd=s=>{const H=store.get('dd-here',[]);if(!H.includes(s))store.set('dd-here',[...H,s])};
+/* ---------- the age choice (age.js): asked once, on a new device or for a child who was just added ---------- */
+const agePlayed=()=>allStars()>0||(ST.coins||0)>20||['ddp-log','ddp-world','ddp-khoi'].some(k=>Object.keys(store.get(k,null)||{}).length);
+const ageAsk=()=>!store.get('ddp-age','')&&!agePlayed();
+function ageNew(){if(!window.ddAge||!$('#intro'))return;const need=PRO.isNew&&!hereKids().length&&ageAsk();if(need)ddAge.open({mode:'new'});else if(ddAge.mode==='new')ddAge.shut()}
+function ageNewKid(){if(!window.ddAge||PRO.isNew||!ageAsk())return;const back=$('#modal').classList.contains('open')&&kE;closeModal();ddAge.open({mode:'kid',after:()=>{if(back)kidSheet(PRO.active,'Đã thêm '+PRO.name()+'. Chọn ảnh cho bé nhé.')}})}
+function ageRow(s){if(!window.ddAge||s!==PRO.active)return'';const w=ddAge.world(),here=!w||w.home||w.start;return`<div class="kage"><div><b>Lứa tuổi</b><p>${w?w.t+' tuổi'+(here?'':', đang chơi thế giới Đậu Đen'):'Đang chơi thế giới Đậu Đen'}</p></div><button type="button" class="btn ghost" id="kAge">Đổi</button></div>`}
+if(window.ddAge)ddAge.init({get:()=>store.get('ddp-age',''),set:v=>store.set('ddp-age',v),fam:()=>FAM&&!FAM.on,name:()=>PRO.name(),sfx:n=>{ctx();sfx(n)}});
 function renderWho(){const w=$('#who');if(!w)return;const L=hereKids();
   const chips=`<div class="who-k" role="group" aria-label="Ai chơi hôm nay?">${L.map(p=>`<button type="button" data-who="${escH(p.s)}" aria-pressed="${p.s===PRO.active}"><img src="${escH(avOf(p))}" alt=""><span>${escH(p.n)}</span></button>`).join('')}</div>`;
-  w.innerHTML=PRO.isNew?(L.length?`<p class="who-q">Con là ai?</p>${chips}`:`<form class="who-f" id="whoF"><input id="whoIn" maxlength="24" placeholder="Con tên gì?" autocomplete="off" aria-label="Tên của bé"><button class="btn" type="submit">Lưu</button></form>${FAM&&!FAM.on?'<button type="button" class="who-j" data-fam="join">Đã có mã gia đình?</button>':''}`):L.length>1?chips:'';
-  const d=$('#phBtn');if(d)d.classList.toggle('dot',!!FAM&&!FAM.on&&!PRO.isNew&&allStars()>2)}
+  w.innerHTML=PRO.isNew?(L.length?`<p class="who-q">Con là ai?</p>${chips}`:`<form class="who-f" id="whoF"><input id="whoIn" maxlength="24" placeholder="Con tên gì?" autocomplete="off" aria-label="Tên của bé"><button class="btn" type="submit">Lưu</button></form><div class="who-r">${window.ddAge?'<button type="button" class="who-j" id="ageBtn">Đổi tuổi</button>':''}${FAM&&!FAM.on?'<button type="button" class="who-j" data-fam="join">Đã có mã gia đình?</button>':''}</div>`):L.length>1?chips:'';
+  ageNew();const d=$('#phBtn');if(d)d.classList.toggle('dot',!!FAM&&!FAM.on&&!PRO.isNew&&allStars()>2)}
 function kidsSec(){return `<div class="card">
   ${PRO.list.map(p=>`<div class="kid"><img src="${escH(avOf(p))}" alt=""><b>${escH(p.n)}</b>${p.s===PRO.active?'<span>Đang chơi</span>':`<button type="button" class="kb" data-prof="${escH(p.s)}">Chọn</button>`}<button type="button" class="kb" data-kedit="${escH(p.s)}">Sửa</button></div>`).join('')}
   <form class="who-f" id="kidF"><input id="kidIn" maxlength="24" placeholder="Tên bé mới" autocomplete="off" aria-label="Tên bé mới"><button class="btn" type="submit">Thêm bé</button></form></div>`}
@@ -2602,7 +2611,7 @@ function kidSheet(s,msg){const p=PRO.list.find(x=>x.s===s);if(!p)return;kE={s};
   modal(`<div class="grab"></div><h2>${escH(p.n)}</h2><img class="kbig" src="${escH(avOf(p))}" alt="">
   <form class="who-f" id="kNameF" style="margin:0 auto 14px"><input id="kName" maxlength="24" value="${escH(p.n)}" aria-label="Tên của bé"><button class="btn" type="submit">Lưu tên</button></form>
   <div class="kbd"><b>Sinh nhật</b><select id="kD" aria-label="Ngày sinh"><option value="">Ngày</option>${Array.from({length:31},(_,i)=>`<option ${(p.b||'').split('-')[0]==i+1?'selected':''}>${i+1}</option>`).join('')}</select><select id="kM" aria-label="Tháng sinh"><option value="">Tháng</option>${Array.from({length:12},(_,i)=>`<option ${(p.b||'').split('-')[1]==i+1?'selected':''}>${i+1}</option>`).join('')}</select></div>
-  ${FAM?FAM.card():''}<div class="kcard"><span class="th r"><img src="${escH(avOf(p))}" alt=""></span><div><b>1. Ảnh đại diện</b><p>Hiện ở góc màn hình và trên bản đồ.</p></div><div class="kr"><label class="btn"><input type="file" accept="image/*" id="kImg" hidden>${okAv(p.av)?'Đổi ảnh':'Chọn ảnh'}</label>${okAv(p.av)?'<button type="button" class="btn ghost" data-kdel="av">Bỏ</button>':''}</div></div>
+  ${ageRow(s)}${FAM?FAM.card():''}<div class="kcard"><span class="th r"><img src="${escH(avOf(p))}" alt=""></span><div><b>1. Ảnh đại diện</b><p>Hiện ở góc màn hình và trên bản đồ.</p></div><div class="kr"><label class="btn"><input type="file" accept="image/*" id="kImg" hidden>${okAv(p.av)?'Đổi ảnh':'Chọn ảnh'}</label>${okAv(p.av)?'<button type="button" class="btn ghost" data-kdel="av">Bỏ</button>':''}</div></div>
   <div class="kcard"><span class="th" id="kVth">${KI.v}</span><div><b>2. Video chào</b><p>Chạy trong quả trứng. Nên dưới 20 giây.</p></div><div class="kr"><label class="btn"><input type="file" accept="video/*" id="kVid" hidden>${p.vk?'Đổi video':'Chọn video'}</label>${p.vk?'<button type="button" class="btn ghost" data-kdel="vid">Bỏ</button>':''}</div></div>
   <div class="kcard"><span class="th" id="kDth">${KI.d}</span><div><b>3. Ảnh nhảy</b><p>Chọn ảnh thấy cả người, app tự xóa nền. Chạm vào ảnh đại diện là bé nhảy.</p></div><div class="kr"><label class="btn"><input type="file" accept="image/*" id="kDan" hidden>${p.dk?'Đổi ảnh':'Chọn ảnh'}</label>${s===PRO.active?'<button type="button" class="btn ghost" id="kTry">Xem thử</button>':''}${p.dk?'<button type="button" class="btn ghost" data-kdel="dk">Bỏ</button>':''}</div></div>
   <div class="kadd"><b>Nhà có thêm bé?</b><p>Mỗi bé có sao, hạt vàng và khu vườn riêng. Đổi bé ở màn hình chào.</p>${oth.length?`<div class="koth">${oth.map(x=>`<button type="button" data-hadd="${escH(x.s)}">+ ${escH(x.n)}</button>`).join('')}</div>`:''}<form class="who-f" id="kidG"><input id="kidGi" maxlength="24" placeholder="Tên bé" autocomplete="off" aria-label="Tên bé mới"><button class="btn" type="submit">Thêm</button></form></div>
@@ -2704,6 +2713,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-who]
   await new Promise(r=>setTimeout(r,260));try{await PRO.switchTo(b.dataset.who)}finally{whoBusy=0}renderWho();say('Chào '+PRO.name()+'!')},true);
 document.addEventListener('click',async e=>{
   if(e.target.closest('#phBtn')){e.stopPropagation();ctx();sfx('sel');if(PRO.isNew){toast('Nhập tên bé rồi bấm Lưu trước nhé');const i=$('#whoIn');i&&i.focus()}else kidSheet(PRO.active);return}
+  if(e.target.closest('#ageBtn')){e.stopPropagation();ctx();sfx('sel');ddAge.open({mode:'new'});return}
+  if(e.target.closest('#kAge')){e.stopPropagation();ctx();sfx('sel');closeModal();ddAge.open({mode:'change',after:w=>{reParent();kidSheet(PRO.active,w?'Đã đổi lứa tuổi.':'')}});return}
   if(e.target.closest('#kTry')){e.stopPropagation();ctx();closeModal();dance($('#intro')?$('#phBtn'):$('#meBtn .mec'));return}
   const c=e.target.closest('[data-prof]');if(c){e.stopPropagation();sfx('sel');const s=c.dataset.prof;await PRO.switchTo(s);renderWho();reParent();toast('Máy này giờ là của '+PRO.name());return}
   const k=e.target.closest('[data-kedit]');if(k){e.stopPropagation();sfx('sel');kidSheet(k.dataset.kedit);return}
@@ -2724,7 +2735,7 @@ applyMe();renderWho();setTheme(true);
   const loud='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#7a4a22"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="#12a7e0" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
   S.innerHTML=mute;document.body.style.overflow='hidden';
   S.addEventListener('click',e=>{e.stopPropagation();ctx();V.muted=!V.muted;S.setAttribute('aria-pressed',!V.muted);S.innerHTML=V.muted?mute:loud;if(!V.muted){V.currentTime=0;V.play().catch(()=>{})}});
-  const go=(e,quiet)=>{if(e)e.stopPropagation();if(I.classList.contains('bye'))return;ctx();if(!quiet&&PRO.isNew&&hereKids().length){sfx('no');toast('Con chọn tên của con trước nhé');say('Con chọn tên của con nhé!');const k=$('.who-k');if(k){k.classList.remove('nudge');void k.offsetWidth;k.classList.add('nudge')}return}if(!quiet)sfx('swish');const z=reduce?0:480;if(lvPend&&!e?.dd){lvFlush();I.dataset.go=1;requestAnimationFrame(()=>requestAnimationFrame(()=>go({dd:1,stopPropagation(){}},quiet)));return}I.classList.add('bye');document.documentElement.classList.remove('intro');setTimeout(()=>I.classList.add('out'),z);document.body.style.overflow=view==='learn'?'hidden':'';
+  const go=(e,quiet)=>{if(e)e.stopPropagation();if(I.classList.contains('bye')||window.ddAge&&ddAge.isOpen)return;ctx();if(!quiet&&PRO.isNew&&hereKids().length){sfx('no');toast('Con chọn tên của con trước nhé');say('Con chọn tên của con nhé!');const k=$('.who-k');if(k){k.classList.remove('nudge');void k.offsetWidth;k.classList.add('nudge')}return}if(!quiet&&window.ddAge){const w=ddAge.world();if(w&&w.start){sfx('swish');w.start();return}}if(!quiet)sfx('swish');const z=reduce?0:480;if(lvPend&&!e?.dd){lvFlush();I.dataset.go=1;requestAnimationFrame(()=>requestAnimationFrame(()=>go({dd:1,stopPropagation(){}},quiet)));return}I.classList.add('bye');document.documentElement.classList.remove('intro');setTimeout(()=>I.classList.add('out'),z);document.body.style.overflow=view==='learn'?'hidden':'';
     setTimeout(()=>{try{V.pause()}catch(e){}I.remove();setTimeout(warm,900);if(!quiet)setTimeout(placeAsk,1300);
       const at=store.get('ddp-at',null);if(at!=null&&NODES[at]&&unlocked(at)&&getRun(at,true)){startPlay(at);return}
       if(!quiet)say('Chào '+PRO.name()+'! Mình cùng phiêu lưu nhé!');pillTo($('#tabPill'),$(`#tabbar [data-view="${view}"]`),true);if(view==='map'){const n=$(`[data-node="${curNode()}"]`);n&&n.scrollIntoView({block:'center'})}},(reduce?0:480)+(quiet?0:300))};
@@ -2742,7 +2753,7 @@ addEventListener('resize',()=>pillTo($('#tabPill'),$(`#tabbar [data-view="${view
 </script>
 <script>
 (()=>{
-window.__ver='23/12 · 14:00';
+window.__ver='23/12 · 14:45';
 /* a new version takes over by itself at the first calm moment; until then a small button offers it */
 const calm=()=>!document.querySelector('#modal.open,#ov.open,#land,#khoi')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');let due=0,gone=0;
 const swapNow=()=>{if(!gone){gone=1;location.reload()}},offer=()=>{if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.type='button';b.textContent='Có bản mới, chạm để mở';b.onclick=swapNow;document.body.appendChild(b)};
