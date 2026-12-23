@@ -10,12 +10,12 @@ const WORLDS=[
   {id:'11-14',t:'11 đến 14',g:'Lớp 6 đến lớp 9',img:'age-da-nang.webp',on:'Đã mở lớp 8',start:()=>window.ddTravel&&ddTravel.open()}
 ];
 const CSS=`
-#ageScr{position:fixed;inset:0;z-index:94;display:flex;flex-direction:column;background:#fff;color:#14262e;font-family:"Be Vietnam Pro",system-ui,sans-serif;text-align:left;overflow:hidden auto;overscroll-behavior:contain}
+#ageScr{position:fixed;inset:0;z-index:94;display:flex;flex-direction:column;background:#fff;color:#14262e;font-family:Nunito,system-ui,sans-serif;text-align:left;overflow:hidden auto;overscroll-behavior:contain}
 html.intro #ageScr{z-index:96}
 #ageScr button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
 #ageScr button:focus-visible{outline:5px solid #ffb400;outline-offset:-5px}
 .ag-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(16px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) 14px max(22px,env(safe-area-inset-left,0px))}
-.ag-h h1{margin:0;font-size:clamp(25px,min(7.4vw,5.4vh),50px);font-weight:800;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.ag-h h1{margin:0;font-family:var(--F);font-size:clamp(25px,min(7.4vw,5.4vh),50px);font-weight:800;line-height:1.28;overflow-wrap:anywhere}
 .ag-h p{margin:3px 0 0;font-size:clamp(14px,2vw,18px);font-weight:500;line-height:1.4;color:#4b6069}
 .ag-x{flex:none;min-height:46px;padding:8px 18px;border:2px solid #14262e;border-radius:12px;background:#fff;font-size:16px!important;font-weight:700!important}
 .ag-w{flex:1 0 auto;display:grid;grid-template-rows:repeat(3,minmax(132px,1fr))}
@@ -26,7 +26,7 @@ html.intro #ageScr{z-index:96}
 .ag-b.ag-home{background:#8fd6ff}.ag-b.ag-home::after{display:none}
 .ag-t{position:absolute;z-index:2;left:max(22px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);display:grid;justify-items:start;color:#fff}
 .ag-home .ag-t{color:#14384a}
-.ag-t b{font-size:clamp(34px,min(10.4vw,7vh),66px);font-weight:800;line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.ag-t b{font-family:var(--F);font-size:clamp(34px,min(10.4vw,7vh),66px);font-weight:800;line-height:1.05;white-space:nowrap}
 .ag-t em{margin-top:4px;font-style:normal;font-size:clamp(14px,2.1vw,19px);font-weight:600;line-height:1.35}
 .ag-t u{margin-top:8px;padding:4px 11px;border-radius:8px;background:#fff;color:#14262e;font-size:13px;font-weight:700;line-height:1.35;text-decoration:none}
 .ag-t u.ag-on{background:#ffb400}
@@ -43,11 +43,11 @@ html.intro #ageScr{z-index:96}
 .ag-d>.ag-pic{position:absolute;left:0;top:0;width:100%;height:68%;object-fit:cover;object-position:72% 50%}
 .ag-d::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(rgba(13,27,44,0) 26%,rgba(13,27,44,.82) 52%,#0d1b2c 68%)}
 .ag-m{position:relative;z-index:2;width:min(640px,100%);padding:36vh max(24px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
-.ag-m h1{margin:0 0 10px;font-size:clamp(32px,min(9vw,7vh),58px);font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.ag-m h1{margin:0 0 10px;font-family:var(--F);font-size:clamp(32px,min(9vw,7vh),58px);font-weight:800;line-height:1.28}
 .ag-m p{margin:0 0 10px;font-size:clamp(17px,2.2vw,20px);font-weight:500;line-height:1.5}
 .ag-m p+p{color:#c9d5e2}
 .ag-r{display:grid;gap:10px;margin-top:20px}
-#ageScr .ag-r button{color:#14262e}#ageScr .ag-r button+button{color:#fff}
+#ageScr .ag-r button{color:#14262e;font-family:var(--F)}#ageScr .ag-r button+button{color:#fff}
 .ag-r button{min-height:56px;padding:12px 20px;border:0;border-radius:14px;background:#ffb400;font-size:18px;font-weight:800}
 .ag-r button+button{border:2px solid rgba(255,255,255,.55);background:none;font-weight:700}
 @media (max-width:699px) and (orientation:portrait){.ag-a svg{right:5%;top:6%}.ag-a .ag-i1{height:56%;right:28%;bottom:27%}.ag-a .ag-i3{height:40%;right:36%}.ag-a .ag-i4{height:30%;right:27%}}
@@ -55,7 +55,7 @@ html.intro #ageScr{z-index:96}
 @media (orientation:landscape){
   .ag-w{grid-template-rows:minmax(190px,1fr);grid-template-columns:repeat(3,1fr)}
   .ag-t{top:0;transform:none;left:0;right:0;padding:clamp(16px,4.4vh,38px) 12px 0 clamp(20px,2.6vw,40px)}.ag-b:first-child .ag-t{padding-left:max(clamp(20px,2.6vw,40px),env(safe-area-inset-left,0px))}
-  .ag-t b{font-size:clamp(30px,4.5vw,62px)}.ag-t em{font-size:clamp(14px,1.5vw,19px)}
+  .ag-t b{font-family:var(--F);font-size:clamp(30px,4.5vw,62px)}.ag-t em{font-size:clamp(14px,1.5vw,19px)}
   .ag-b::after{background:linear-gradient(rgba(10,22,40,.8),rgba(10,22,40,.45) 34%,rgba(10,22,40,0) 62%)}
   .ag-a .ag-g1{bottom:-74%}.ag-a .ag-g2{bottom:-76%}.ag-a svg{right:8%;top:39%;width:24%}
   .ag-a img{height:auto}.ag-a .ag-i1{height:auto;width:38%;right:auto;left:4%;bottom:15%}.ag-a .ag-i2{height:auto;width:56%;right:2%;bottom:7%}.ag-a .ag-i3{height:auto;width:27%;right:auto;left:9%;bottom:4%}.ag-a .ag-i4{height:auto;width:19%;right:auto;left:36%;bottom:3%}
