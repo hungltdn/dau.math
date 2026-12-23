@@ -49,10 +49,17 @@ const handOver = async p => {
 const khoi = (mode, js, ms = 1200) => async p => { await p.waitForFunction('!ddKhoi.isOpen&&!document.querySelector("#khoi,#land")', null, { timeout: 10000 }); await p.evaluate(`khoiOpen(document.body,'${mode}')`); await p.waitForFunction('window.ddKP&&ddKP.isOpen', null, { timeout: 30000 }); await wait(p, ms); if (js) { await p.evaluate(js); await wait(p, ms); } };
 const JOBS = ['cau', 'nha', 'duong', 'cong', 'ruong', 'coixay'];
 
+const age = id => p => open(p, `document.querySelector('[data-ag="${id}"]').click()`, 400);
+
 /* [name, how to get there, options]. options.phone: only on small screens (the long lists of question kinds) */
 export const screens = [
   ['chào: ba bé', p => open(p, '1', 100), { intro: true }],
-  ['chào: bé mới', p => open(p, '1', 100), { intro: true, fresh: true }],
+  ['chào: bé mới', p => open(p, `document.querySelector('[data-ag="5-7"]').click()`, 500), { intro: true, fresh: true }],
+  ['chọn tuổi', p => open(p, '1', 400), { intro: true, fresh: true }],
+  ['chọn tuổi: 8 đến 10', age('8-10'), { intro: true, fresh: true }], ['chọn tuổi: 11 đến 14', age('11-14'), { intro: true, fresh: true }],
+  ['chọn tuổi: nhập mã', p => open(p, `document.querySelector('#ageScr [data-fam=join]').click()`, 600), { intro: true, fresh: true }],
+  ['chọn tuổi: bé mới thêm', p => open(p, `${T}.ST.stars={};${T}.ST.sets={};${T}.ST.coins=0;['ddp-log','ddp-world','ddp-age'].forEach(k=>localStorage.removeItem(k));${T}.PRO.me.n='Nguyễn Hoàng Bảo Ngọc';ageNewKid()`, 500), { intro: true }],
+  ['đổi lứa tuổi', p => open(p, `localStorage.setItem('ddp-age','"8-10"');kidSheet(${T}.PRO.active);document.querySelector('#kAge').click()`, 500), { intro: true }],
   ['bản đồ', tab('map', 900)],
   ['bản đồ: trạm', sheet('openStation(20)')], ['bản đồ: trạm đã qua', sheet('openStation(3)')], ['bản đồ: trạm khóa', sheet('openStation(40)')],
   ['bản đồ: đổi bản đồ', sheet(`${T}.themeSheet()`)], ['bản đồ: cấp độ', sheet('levelSheet()')], ['bản đồ: làm thử', sheet(`${T}.store.set('ddp-placed',0);const s=${T}.ST,k=s.stars;s.stars={};placeAsk();s.stars=k`)],
