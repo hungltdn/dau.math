@@ -14,7 +14,7 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 't
 /* The app keeps its state in block-scoped variables. The server adds one line to the served copy so the
    check can reach them; the files in public/ are never changed. */
 const HOOK = {
-  'index.html': ['window.__t={G,CH,IT,NODES,LEVELS,THEMES,PRO,store,toast,themeSheet,get P(){return P},set P(v){P=v},get ST(){return ST},set pg(v){pPg=v},get m3Ready(){return!!M3||m3Off}};', "\n}\n</script>\n<script>"],
+  'index.html': ['window.__t={G,CH,IT,NODES,NBASE,LEVELS,THEMES,PRO,store,toast,themeSheet,get P(){return P},set P(v){P=v},get ST(){return ST},set pg(v){pPg=v},get m3Ready(){return!!M3||m3Off}};', "\n}\n</script>\n<script>"],
   'hoc-toan.html': ['window.__t={G,LV,LES,store,get S(){return S},set S(v){S=v}};', '\n}\n</script>\n']
 };
 export function serve() {
