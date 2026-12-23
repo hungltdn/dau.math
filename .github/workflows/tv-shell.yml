@@ -51,7 +51,7 @@ jobs:
           sleep 8; pgrep -f 'avd tv' > /dev/null || { cat /tmp/emu.log; exit 1; }
           export PATH=$PATH:$ANDROID_HOME/platform-tools
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 /tmp/emu.log; exit 1; }
-          sleep 15; adb shell dumpsys webviewupdate | grep -m1 'Current WebView'
+          sleep 15; adb shell dumpsys webviewupdate | grep -A2 -m1 'Current WebView'
           OUT=/tmp/shots bash kiem-tra/may-ao.sh; r=$?
           adb logcat -d > /tmp/shots/log.txt; exit $r
       - uses: actions/upload-artifact@v4

@@ -7,13 +7,16 @@
 set -u
 APP=com.bunchuyenthanhly.dautv.thu; APK=${1:-app/build/outputs/apk/debug/app-debug.apk}; OUT=${OUT:-build/may-ao}; mkdir -p "$OUT"; bad=0
 log() { adb logcat -d | grep -o 'DAUTV [^"]*' ; }
-ok() { if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1"; bad=1; fi; }
+ok() { if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1   [on top: $(top_)]"; bad=1; fi; }
+top_() { adb shell dumpsys window | grep -m1 -o 'mCurrentFocus=.*' | tr -d '\r'; }
 front() { adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -q "$APP"; }
 key() { adb shell input keyevent "$@"; sleep 1; }
 start() { adb shell monkey -p $APP -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 8; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
 adb wait-for-device; adb uninstall $APP >/dev/null 2>&1; adb install -r "$APK" || exit 1
+# a TV that has just started may still be putting its own screens in front
+for i in $(seq 1 12); do echo "before: $(top_)"; sleep 5; [ $i -ge 4 ] && top_ | grep -qi launcher && break; done
 adb logcat -c; start; shot 1-mo
 ok 'opens from the TV home screen'           'front'
 ok 'page runs inside the shell'              'log | grep -q "open 1 .*shell"'
@@ -37,4 +40,5 @@ adb shell am force-stop $APP; adb shell svc wifi disable; adb shell svc data dis
 ok 'no network: the app stays with a panel'  'front'
 adb shell svc wifi enable; adb shell svc data enable; sleep 15; shot 4-co-mang-lai
 ok 'opens by itself when the network is back' 'log | grep -q "open 3 "'
+echo '--- log'; adb logcat -d | grep -E 'DAUTV|ANR in|START u0|FATAL|not responding' | cut -c1-200 | tail -60
 exit $bad
