@@ -1120,9 +1120,12 @@ button.ztitle:active{transform:scale(.96)}button.ztitle.tap{animation:ztap .5s c
 @media (orientation:landscape) and (max-height:500px){.qs .pal,.qs.h .pal{width:clamp(48px,8vw,62px)}.qcard .vtog button{padding:6px 9px;font-size:12px}.vcol .vc{left:-10px;top:-6px;width:15px;height:15px;font-size:11px;border-width:1.5px}.qs .picq:has(b) .pg,.qs.g .picq:has(b) .pg{width:74px;max-width:none}.qs .picq:has(b) .pg i,.qs.g .picq:has(b) .pg i{width:22px}.qs .picq b{font-size:26px}}
 @media (max-height:480px){#land.s3 .s3-r{bottom:calc(16px + env(safe-area-inset-bottom,0px));gap:6px}#land.s3 .s3-r .b{width:44px;height:44px}#land.s3 .s3-r .s3k{height:32px;min-height:0}#land.s3 .ld-x{width:48px;height:48px;top:8px}#land.s3 .s3-c{bottom:calc(124px + env(safe-area-inset-bottom,0px))}#land .s3-p{padding:8px 12px}#land .s3-p .ga{width:min(620px,100%);max-width:none;padding:12px 16px 14px;gap:10px}#land .s3-p .gk{grid-template-columns:repeat(6,1fr);gap:8px}}
 </style>
+<link rel="stylesheet" href="bai.css"><link rel="stylesheet" href="bai-them.css">
 <script src="age.js"></script>
 <script src="khoi.js"></script>
 <script src="vo.js"></script>
+<script src="bai.js"></script>
+<script src="bai-them.js"></script>
 <script src="gifts.js"></script>
 <script src="friends.js"></script>
 <script src="world.js"></script>
@@ -1338,63 +1341,8 @@ function sayDev(text,cb){
   try{const busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(speakify(text));u.lang=viVoice.lang;u.voice=viVoice;u.rate=vRate();u.pitch=1;u.onend=done;u.onerror=done;busy?setTimeout(()=>speechSynthesis.speak(u),90):speechSynthesis.speak(u);if(cb)setTimeout(done,Math.max(5000,String(text).length*160))}catch(e){if(cb)setTimeout(done,1500)}
 }
 function stopAll(){seq++;ttsTok++;const V=ddVO();V&&V.stop();try{const T=ddT();T&&T.stop()}catch(e){}clearTimeout(vizTimer);if(hasTTS)try{speechSynthesis.cancel()}catch(e){}}
-function sayQ(q){if(q.say){say(q.say);return}say(q.story?q.story:q.choice?`${q.choice[0]}, hay ${q.choice[1]}. Bên nào lớn hơn, hay hai bên bằng nhau?`:q.expr)}
+function sayQ(q){if(!q)return;if(q.say){say(q.say);return}say(q.story?q.story:q.choice?`${q.choice[0]}, hay ${q.choice[1]}. Bên nào lớn hơn, hay hai bên bằng nhau?`:q.expr)}
 const SPK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
-const BUNDLE='<svg class="bd" viewBox="0 0 26 70" aria-hidden="true"><g fill="#f0b24a" stroke="#b8741f"><rect x="1" y="3" width="5" height="65" rx="2"/><rect x="6" y="1" width="5" height="68" rx="2"/><rect x="11" y="3" width="5" height="65" rx="2"/><rect x="16" y="1" width="5" height="68" rx="2"/><rect x="20" y="3" width="5" height="65" rx="2"/></g><rect x="0" y="31" width="26" height="8" rx="2" fill="#e5484d"/></svg>';
-function sticks({B,L,newL=0,xB=0,xL=0,fin=0,label=1}){
-  let h='<div class="sticks">';
-  for(let i=0;i<B;i++)h+=`<span class="it ${i>=B-xB?'x':fin?'keep':''}">${BUNDLE}</span>`;
-  h+='<span class="gap"></span>';
-  for(let i=0;i<L;i++)h+=`<span class="it ${i>=L-xL?'x':i>=L-newL?'new':fin?'keep':''}"><i class="st"></i></span>`;
-  h+='</div>';
-  if(label)h+=`<div class="cnt"><b>${B-xB}</b> bó chục · <b>${L-xL}</b> que rời</div>`;
-  return h;
-}
-function vizSub(a,b,full){
-  const t=Math.floor(a/10),u=a%10,bt=Math.floor(b/10),bu=b%10;let B=t,L=u;
-  const st=[{html:sticks({B,L}),say:`Đây là ${a} que tính: ${t} bó chục và ${u} que rời.`}];
-  if(u<bu){B=t-1;L=u+10;st.push({html:sticks({B,L,newL:10}),say:`Cần bớt ${bu} que rời mà chỉ có ${u} que. Mình tháo 1 bó ra thành 10 que rời. Bây giờ có ${B} bó và ${L} que rời.`})}
-  if(bu)st.push({html:sticks({B,L,xL:bu,label:0}),say:`Bớt đi ${bu} que rời.`});
-  if(bt)st.push({html:sticks({B,L,xL:bu,xB:bt,label:0}),say:`Bớt đi ${bt} bó chục.`});
-  st.push(full?{html:sticks({B,L,xL:bu,xB:bt,fin:1}),say:`Còn lại ${B-bt} bó và ${L-bu} que rời. Vậy ${a} trừ ${b} bằng ${a-b}.`}:{html:sticks({B,L,xL:bu,xB:bt,fin:1,label:0}),say:'Con đếm xem còn lại bao nhiêu que tính nhé!'});
-  return st;
-}
-const plates=(n,per,on,dim)=>`<div class="plates">${Array.from({length:n},(_,i)=>`<div class="plate ${i<on?'on':dim?'dim':''}">${'<i class="dot"></i>'.repeat(per)}</div>`).join('')}</div>`;
-function vizMul(d,q,full){
-  const st=[{html:plates(q,d,0,false),say:`${d} nhân ${q} là ${q} nhóm, mỗi nhóm ${d}. Mình cùng đếm nhé!`}];
-  for(let k=1;k<=(full?q:q-1);k++)st.push({html:plates(q,d,k,true),say:String(d*k)});
-  st.push(full?{html:plates(q,d,q,false),say:`Vậy ${d} nhân ${q} bằng ${d*q}.`}:{html:plates(q,d,q-1,true),say:'Con đếm tiếp nhóm cuối cùng xem được bao nhiêu nhé!'});
-  return st;
-}
-function vizDiv(n,d,full){
-  const q=n/d,pile=k=>`<div class="pile">${'<i class="dot"></i>'.repeat(n-k*d)}</div>`;
-  const st=[{html:pile(0)+plates(d,0,0,false),say:`Có ${n} cái kẹo, chia đều cho ${d} bạn. Mỗi lượt, mỗi bạn được 1 cái.`}];
-  for(let k=1;k<=q;k++)st.push({html:pile(k)+plates(d,k,0,false),say:full?`Mỗi bạn ${k} cái.`:''});
-  st.push({html:pile(q)+plates(d,q,d,false),say:full?`Hết kẹo rồi. Mỗi bạn được ${q} cái. Vậy ${n} chia ${d} bằng ${q}.`:'Hết kẹo rồi. Con đếm xem mỗi bạn được mấy cái nhé!'});
-  return st;
-}
-function vizFor(q,full){if(q.fig)return null;
-  if(!q.expr)return null;let m;
-  if((m=/^(\d+) − (\d+) = \?$/.exec(q.expr))&&+m[1]<=100)return vizSub(+m[1],+m[2],full);
-  if((m=/^(\d+) × (\d+) = \?$/.exec(q.expr))&&+m[1]<=10&&+m[2]<=10)return vizMul(+m[1],+m[2],full);
-  if((m=/^(\d+) : (\d+) = \?$/.exec(q.expr))&&+m[1]/+m[2]<=10)return vizDiv(+m[1],+m[2],full);
-  return null;
-}
-function playViz(steps){
-  stopAll();const s=seq;let i=0;
-  const show=()=>{if(s!==seq)return;const stg=$('#vizStage'),cap=$('#vizCap');if(!stg)return;stg.innerHTML=steps[i].html;if(steps[i].say)cap.textContent=steps[i].say;
-    say(steps[i].say,()=>{if(s!==seq||i>=steps.length-1)return;vizTimer=setTimeout(()=>{i++;show()},steps[i].say?450:150)})};
-  show();
-}
-function readSteps(list,pre){
-  stopAll();const s=seq,items=pre?[pre,...list]:list,off=pre?1:0;let i=0;
-  const hl=()=>document.querySelectorAll('#hsteps li').forEach((l,j)=>l.classList.toggle('on',j===i-off));
-  const nx=()=>{if(s!==seq)return;if(i>=items.length){i=-99;hl();return}hl();say(items[i],()=>{i++;nx()})};
-  nx();
-}
-
-
-
 /* ---------- audio unlock: iOS mutes Web Audio on the silent switch unless the page is a "playback" session ---------- */
 let audioUnlocked=false;
 function unlockAudio(){
@@ -1411,7 +1359,7 @@ document.addEventListener('visibilitychange',()=>{const a=window.__silent;if(doc
 
 /* ================= Đậu Đen phiêu lưu ================= */
 const LV=['#ff6b4a','#f39200','#0fa999','#3a86ff','#8b5cf6','#ec4899','#16a36a'].map(c=>({c}));
-const qkey=q=>q.k+'|'+(q.fig||'')+(q.pic?JSON.stringify(q.pic):'')+(q.expr||'')+(q.story||'')+(q.choice?q.choice.join('/'):'');
+const qkey=q=>q.k+'|'+(q.fig||'')+(q.pic?JSON.stringify(q.pic):'')+(q.expr||'')+(q.story||'')+(q.choice?q.choice.join('/'):'')+(q.chon||q.xep||q.d?JSON.stringify([q.chon,q.xep,q.d]):'');
 const ICO={
   coin:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffcc33" stroke="#d99a00" stroke-width="2"/><ellipse cx="12" cy="12.5" rx="3.6" ry="5.2" fill="#d99a00"/><ellipse cx="11" cy="10.5" rx="1.2" ry="2" fill="#ffe38a"/></svg>',
   star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.3l6.6-.8z" fill="#ffc93c" stroke="#e09a00" stroke-width="1.5" stroke-linejoin="round"/></svg>',
@@ -1578,7 +1526,7 @@ function go(v,instant){
 }
 /* every tab keeps its own box; it is rebuilt only when something in it changed */
 const VW={};
-function vsig(){return JSON.stringify([ST,curTh,meP().s,meP().n,meP().u,innerWidth,!!M3&&!m3Off,store.get('ddp-run',null),new Date().toDateString()])}
+function vsig(){return JSON.stringify([ST,Z.map(z=>z.sub),curTh,meP().s,meP().n,meP().u,innerWidth,!!M3&&!m3Off,store.get('ddp-run',null),new Date().toDateString()])}
 function showBox(v){for(const k in VW){const b=VW[k];if(k!==v&&!b.hidden){b._y=scrollY;b.hidden=true}}if(v==='learn')return null;let b=VW[v];if(!b){b=VW[v]=document.createElement('div');b.className='vw';$('#view').append(b)}b.hidden=false;return b}
 function resumeView(){const b=VW[view];if(!b||!b._sig||b._sig!==vsig())return false;
   leaveView();showBox(view);scrollTo(0,view==='map'?b._y||0:0);
@@ -1709,10 +1657,7 @@ Object.assign(KL,{xc1:'Xem giờ đúng',xc2:'Xem giờ rưỡi',xc3:'Xem giờ 
 const XK={de:['xc1','xs1','xm1','xp1'],vua:['xc2','xs2','xm2','xp2'],kho:['xc3','xs3','xm3','xp3']};
 /* what the child did each day, and when each skill should come back (1, 2, 4, 8, 16 days) */
 const dayS=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let ansAt=0;
-function learnLog(k,first){const t=dayS(),sk=store.get('ddp-sk',{}),s=sk[k]||(sk[k]={b:0});if(!first)s.b=0;else if(s.l!==t)s.b=Math.min(5,s.b+1);s.l=t;s.d=dayS([0,1,2,4,8,16][s.b]);store.set('ddp-sk',sk);
-  const L=store.get('ddp-log',{}),d=L[t]||(L[t]={q:0,ok:0,s:0,k:{}}),now=Date.now();d.q++;if(first)d.ok++;d.s+=ansAt&&now-ansAt<9e4?Math.round((now-ansAt)/1000):12;ansAt=now;const e=d.k[k]||(d.k[k]=[0,0]);e[0]++;if(!first)e[1]++;
-  const old=dayS(-42);Object.keys(L).forEach(x=>{if(x<old)delete L[x]});store.set('ddp-log',L)}
+/* the record of every skill lives in bai.js (ghi, muc) */
 const LEVELS={
   de:{n:'Hạt Mầm',l:'Dễ',d:'Đếm, cộng trừ trong 20',q:6,
     z:['Đếm · Cộng trong 5','Trừ trong 5 · So sánh','Cộng trừ trong 10','Tìm số · Lời văn ngắn','Số đến 20','Cộng trừ qua 10','Tròn chục · Đếm cách','Ôn tập tất cả'],
@@ -1737,7 +1682,10 @@ const LEVELS={
   kho:{n:'Cổ Thụ',l:'Khó',d:'Số 3 chữ số, nhân chia, lời văn'}
 };
 LEVELS.kho.z=Z.map(z=>z.sub);const NBASE=NODES.map(n=>({t:n.t,k:n.k,n:n.n}));
-function applyLevel(){if(!LEVELS[ST.lv])ST.lv='kho';const L=LEVELS[ST.lv];NODES.forEach((n,i)=>{const s=L.s&&L.s[i];Object.assign(n,s?{t:s[0],k:s[1].split(' '),n:L.q+(n.boss?2:0)}:NBASE[i])});Z.forEach((z,i)=>z.sub=L.z[i]);lvUI()}
+/* what every station taught before December 2026: finished stations keep it */
+const CU=lv=>{const L=LEVELS[lv];return NODES.map((n,i)=>L.s?{t:L.s[i][0],k:L.s[i][1].split(' ')}:NBASE[i])};
+function applyLevel(){if(!LEVELS[ST.lv])ST.lv='kho';const L=LEVELS[ST.lv];let D=null;try{D=ddBai.duong({lv:ST.lv,nodes:NODES,stars:ST.stars,cu:CU(ST.lv),lt:store.get('ddp-lt',{})[ST.lv],ten:Z.map(z=>z.n)})}catch(e){console.warn(e);D=CU(ST.lv)}
+  NODES.forEach((n,i)=>Object.assign(n,{lui:0},D[i],{n:L.q?L.q+(n.boss?2:0):NBASE[i].n}));Z.forEach((z,i)=>z.sub=ddBai.vungTen(NODES.filter(n=>n.z===i))||L.z[i]);lvUI()}
 const setOf=id=>id===ST.lv?{stars:ST.stars,seen:ST.seen}:(ST.sets&&ST.sets[id])||{stars:{},seen:0};
 const allStars=()=>Object.keys(LEVELS).reduce((a,id)=>a+Object.values(setOf(id).stars||{}).reduce((x,y)=>x+y,0),0);
 const lvDone=id=>Object.values(setOf(id).stars||{}).filter(x=>x>=1).length;
@@ -1748,7 +1696,7 @@ const LVI={de:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 38q16-9 3
   vua:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 41q14-6 28 0v3H10Z" fill="#8a5a33"/><path d="M24 40V18" stroke="#8a5a33" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="15" r="10" fill="#4fb95a"/><circle cx="15" cy="21" r="7" fill="#6ccb6a"/><circle cx="33" cy="21" r="7" fill="#3fa64c"/></svg>',
   kho:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 45q3-8 2-17h8q-1 9 2 17Z" fill="#7a4a2a"/><circle cx="24" cy="13" r="11" fill="#2f9a4a"/><circle cx="11" cy="20" r="9" fill="#3fae58"/><circle cx="37" cy="20" r="9" fill="#268a40"/><circle cx="24" cy="24" r="9" fill="#37a552"/><circle cx="16" cy="16" r="2.6" fill="#ffb01f"/><circle cx="32" cy="13" r="2.6" fill="#ff4d5e"/><circle cx="35" cy="23" r="2.6" fill="#ffb01f"/><circle cx="22" cy="24" r="2.6" fill="#ff4d5e"/></svg>'};
 function lvUI(){const w=$('#lvPick');if(w){const B=[...w.children];if(B.length)B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===ST.lv));else w.innerHTML=Object.entries(LEVELS).map(([id,L],i)=>`<button type="button" class="ix-l" data-lv="${id}" aria-pressed="${id===ST.lv}"><i><img src="in-lv${i+1}.webp" alt="" draggable="false"></i><span><b>${L.n}</b>${L.l}</span></button>`).join('')}const b=$('#lvBtn');if(b)b.innerHTML=LVI[ST.lv]}
-function levelSheet(){modal(`<div class="grab"></div><h2>Chọn cấp độ</h2><div class="lvs">${Object.entries(LEVELS).map(([id,L])=>`<button type="button" class="lvr" data-lv="${id}" aria-pressed="${id===ST.lv}">${LVI[id]}<span><b>${L.n} · ${L.l}</b>${L.d}<i>Đã qua ${lvDone(id)}/${NODES.length} trạm</i></span></button>`).join('')}</div><p class="psub">Mỗi cấp có tiến độ riêng. Xu, khu vườn và bạn hạt dùng chung.</p>`)}
+function levelSheet(){modal(`<div class="grab"></div><h2>Chọn cấp độ</h2><div class="lvs">${Object.entries(LEVELS).map(([id,L])=>`<button type="button" class="lvr" data-lv="${id}" aria-pressed="${id===ST.lv}">${LVI[id]}<span><b>${L.n} · ${L.l}</b>${L.d}<i>Đã qua ${lvDone(id)}/${NODES.length} trạm</i></span></button>`).join('')}</div><button type="button" class="btn ghost" data-a="place" style="width:100%">Làm thử 6 câu để tìm bài vừa sức</button><p class="psub">Mỗi cấp có tiến độ riêng. Xu, khu vườn và bạn hạt dùng chung.</p>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lv],#lvBtn');if(!b)return;if(b.id!=='lvBtn'&&!LEVELS[b.dataset.lv])return;e.stopPropagation();ctx();if(b.id==='lvBtn'){sfx('sel');levelSheet();say('Con muốn chơi cấp nào?');return}
   const id=b.dataset.lv,sh=!!b.closest('#sheet');sfx('sel');if(id===ST.lv){if(sh)closeModal();return}setLevel(id);if(sh)closeModal();say(`${LEVELS[id].n}. ${LEVELS[id].d}.`)},true);
 /* picture questions for children who are just starting to count */
@@ -1959,9 +1907,10 @@ const NHAP=(()=>{
 })();
 
 function getRun(i,any){const r=store.get('ddp-run',null);return r&&r.i===i&&Array.isArray(r.qs)&&r.res&&(any||r.res.length>0)&&r.res.length<r.qs.length?r:null}
-function keepRun(){if(!P)return;if(P.m){if(P.m==='day')store.set('ddp-day',{d:dayS(),lv:ST.lv,qs:P.qs,res:P.res,ms:P.maxStreak});return}if(P.res.length>=P.qs.length){store.set('ddp-run',null);return}store.set('ddp-run',{i:P.i,qs:P.qs,res:P.res,tries:P.res.length>P.k?0:P.tries,streak:P.streak,maxStreak:P.maxStreak})}
+function keepRun(){if(!P)return;if(P.m){if(P.m==='day')store.set('ddp-day',{d:dayS(),lv:ST.lv,qs:P.qs,res:P.res,ms:P.maxStreak,n0:P.n0});return}if(P.res.length>=P.qs.length){store.set('ddp-run',null);return}store.set('ddp-run',{i:P.i,qs:P.qs,res:P.res,tries:P.res.length>P.k?0:P.tries,h:P.res.length>P.k?0:P.h||0,n0:P.n0,streak:P.streak,maxStreak:P.maxStreak})}
+const N0=qs=>qs.filter(q=>!q.lai).length;
 /* ---------- today's lesson: due and weak skills first, then the current station, then the world around ---------- */
-const knownKinds=()=>{const c=curNode(),a=new Set();NODES.forEach((n,i)=>{if(i<=c)n.k.forEach(k=>a.add(k))});return[...a]};
+const knownKinds=()=>{const c=curNode(),a=new Set();NODES.forEach((n,i)=>{if(i<c)n.k.forEach(k=>a.add(k))});const sk=store.get('ddp-sk',{});Object.keys(sk).forEach(k=>{if(sk[k].p)a.add(k)});if(!a.size)NODES[c].k.forEach(k=>a.add(k));return[...a].filter(k=>G[k])};
 function dayPlan(){const t=dayS(),sk=store.get('ddp-sk',{}),st=store.get('dd2-stats',{}),known=knownKinds(),cur=NODES[curNode()].k,rate=k=>st[k]&&st[k].t>=3?st[k].w/st[k].t:0;
   const due=known.filter(k=>sk[k]&&sk[k].d<=t&&sk[k].l!==t).sort((a,b)=>rate(b)-rate(a)||(sk[a].d<sk[b].d?-1:1)),weak=known.filter(k=>rate(k)>=.3).sort((a,b)=>rate(b)-rate(a)),out=[];
   const put=(L,n)=>{for(const k of L){if(n<=0)break;if(out.filter(x=>x===k).length<2){out.push(k);n--}}};
@@ -1971,22 +1920,24 @@ const dayRun=()=>{const d=store.get('ddp-day',null);return d&&d.d===dayS()&&d.lv
 const days=()=>store.get('ddp-days',{L:[]});
 const dayDone=()=>days().L.includes(dayS());
 const dayStreak=()=>{const L=new Set(days().L);let n=0,i=L.has(dayS())?0:-1;while(L.has(dayS(i))){n++;i--}return n};
-function startDay(){closeModal();const d=dayRun();P=d?{m:'day',i:-1,qs:d.qs,k:d.res.length,tries:0,typed:'',done:false,res:d.res,streak:0,maxStreak:d.ms||0}:{m:'day',i:-1,qs:dayPlan(),k:0,tries:0,typed:'',done:false,res:[],streak:0,maxStreak:0};keepRun();openOv('','#fff1cf','#ffd98a');renderQ()}
+function startDay(){closeModal();const d=dayRun(),qs=d?d.qs:dayPlan();P={m:'day',i:-1,qs,k:d?d.res.length:0,tries:0,h:0,n0:d&&d.n0||N0(qs),typed:'',done:false,res:d?d.res:[],streak:0,maxStreak:d&&d.ms||0};keepRun();openOv('','#fff1cf','#ffd98a');renderQ()}
+/* six questions of one kind, from the parents' page or a game */
+function luyen(k){if(!G[k])return;closeModal();const qs=[],seen=new Set();for(let g=0;qs.length<6&&g<200;g++){const q=G[k](),y=qkey(q);if(!seen.has(y)){seen.add(y);qs.push(q)}}P={m:'luyen',i:-1,qs,k:0,tries:0,h:0,n0:qs.length,typed:'',done:false,res:[],streak:0,maxStreak:0};openOv('','#e6f6ff','#b9e8a4');renderQ()}
+function luyenEnd(){stopAll();NHAP.reset();const n=tuLam(),gain=n;ST.coins+=gain;save();hud(true);endCard(n>=P.n0-1?'Giỏi quá!':'Con đã cố gắng!',`Con tự làm được ${n}/${P.n0} câu`,`<div class="gain">${ICO.coin}<span>+${gain}</span></div>`,'<button class="btn" data-a="toMap">Xong</button>');sfx('win');setTimeout(()=>say(n>=P.n0-1?'Giỏi quá!':'Con đã cố gắng!'),500)}
 function weekDots(){const L=new Set(days().L);return`<div class="wdots">${Array.from({length:7},(_,i)=>{const s=dayS(i-6),d=new Date(s+'T12:00');return`<i class="${L.has(s)?'on':''}${i===6?' now':''}"><b>${L.has(s)?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</b>${d.getDay()?'T'+(d.getDay()+1):'CN'}</i>`}).join('')}</div>`}
 function endCard(h,sub,mid,btn){$('#ov').innerHTML=`<div class="pv res"><div class="pcard qcard ecard"><div class="pal happy"><span class="bi">${DNO}</span></div><h2>${h}</h2><p class="vsub">${sub}</p>${mid}<div class="row">${btn}</div></div></div>`}
-function dayEnd(){stopAll();NHAP.reset();const tot=P.qs.length,first=P.res.filter(x=>x.first).length,again=dayDone(),D=days();if(!again){D.L=[...D.L,dayS()].slice(-60);store.set('ddp-days',D)}
+function dayEnd(){stopAll();NHAP.reset();const tot=P.n0,first=tuLam(),again=dayDone(),D=days();if(!again){D.L=[...D.L,dayS()].slice(-60);store.set('ddp-days',D)}
   const gain=(again?5:20)+first*2;ST.coins+=gain;qEvent('streak',P.maxStreak,'max');if(first===tot)qEvent('perfect',1);save();hud(true);store.set('ddp-day',{d:dayS(),done:1});const n=dayStreak();
-  endCard(first>=tot*.8?'Giỏi quá!':'Con đã cố gắng!',`Đúng ngay ${first}/${tot} câu`,`${weekDots()}<p class="dst">${n>1?`${n} ngày liền rồi!`:'Mai mình học tiếp nhé!'}</p><div class="gain">${ICO.coin}<span>+${gain}</span></div>`,'<button class="btn" data-a="toMap">Xong</button>');
-  sfx('win');burst(innerWidth*.3,innerHeight*.35,60,1.1);burst(innerWidth*.7,innerHeight*.35,60,1.1);setTimeout(()=>say(`${first>=tot*.8?'Giỏi quá':'Con đã cố gắng'}! Bài hôm nay xong rồi. ${n>1?`Con đã học ${n} ngày liền.`:'Mai mình học tiếp nhé!'}`),600);dayUI()}
+  endCard(first>=tot*.8?'Giỏi quá!':'Con đã cố gắng!',`Con tự làm được ${first}/${tot} câu`,`${weekDots()}<p class="dst">${n>1?`${n} ngày liền rồi!`:'Mai mình học tiếp nhé!'}</p><div class="gain">${ICO.coin}<span>+${gain}</span></div>`,'<button class="btn" data-a="toMap">Xong</button>');
+  sfx('win');burst(innerWidth*.3,innerHeight*.35,60,1.1);burst(innerWidth*.7,innerHeight*.35,60,1.1);setTimeout(()=>say(`${first>=tot*.8?'Giỏi quá':'Con đã cố gắng'}! Bài hôm nay xong rồi. ${n>1?`Con đã học ${n} ngày liền.`:'Mai mình học tiếp nhé!'}`),600);dayUI();applyLevel()}
 function dayUI(){$('#khBtn').hidden=view!=='map';const b=$('#dayBtn');if(!b)return;const r=dayRun(),dn=dayDone(),n=dayStreak();b.hidden=view!=='map';b.classList.toggle('done',dn&&!r);b.innerHTML=`<img src="in-rex.webp" alt=""><span><b>Bài hôm nay</b>${r&&r.res.length?`Còn ${r.qs.length-r.res.length} câu`:dn?(n>1?n+' ngày liền':'Đã xong'):'10 câu'}</span>`}
-/* ---------- six quick questions to find a comfortable level ---------- */
-const LADDER=['e2','e4','e6','e12','e13','v3','v4','c1','ch1','n3'];
+/* ---------- a few quick questions to find the right place to start ---------- */
 let PL=null;
-const placeQ=()=>{const last=P.res[P.res.length-1];if(last){if(last.first){PL.best=Math.max(PL.best,PL.r);PL.r+=PL.n<3?2:1}else PL.r-=PL.n<3?2:1}PL.n++;PL.r=Math.max(0,Math.min(LADDER.length-1,PL.r));return G[LADDER[PL.r]]()};
-function startPlace(){PL={r:3,n:0,best:-1};store.set('ddp-placed',1);P={m:'place',i:-1,qs:Array.from({length:6}),k:0,tries:0,typed:'',done:false,res:[],streak:0,maxStreak:0};P.qs[0]=placeQ();openOv('','#e6f6ff','#b9e8a4');renderQ()}
-function placeEnd(){stopAll();NHAP.reset();const l=P.res[P.res.length-1];if(l&&l.first)PL.best=Math.max(PL.best,PL.r);const id=PL.best<=3?'de':PL.best<=6?'vua':'kho',i=Object.keys(LEVELS).indexOf(id)+1;setLevel(id);
-  endCard('Hợp với con đây rồi!',LEVELS[id].d,`<div class="plv"><img src="in-lv${i}.webp" alt=""><b>${LEVELS[id].n}</b></div>`,'<button class="btn" data-a="toMap">Bắt đầu chơi</button>');sfx('win');burst(innerWidth/2,innerHeight*.35,70,1.1);setTimeout(()=>say(`Con sẽ chơi cấp ${LEVELS[id].n} nhé!`),500)}
-function placeAsk(){if(allStars()||store.get('ddp-placed',0)||view!=='map'||P||PRO.isNew)return;if($('#modal').classList.contains('open')||$('#ov').classList.contains('open')){setTimeout(placeAsk,4000);return}store.set('ddp-placed',1);modal(`<div class="grab"></div><div class="fmj"><img src="in-rex.webp" alt="" width="130"><h2>Con làm thử 6 câu nhé!</h2><p class="psub">Để chọn cấp vừa sức với con. Khoảng 2 phút.</p><button type="button" class="btn" data-a="place">Làm thử</button><button type="button" class="btn ghost" data-a="placeNo">Để sau</button></div>`);say('Con làm thử sáu câu nhé!')}
+const placeQ=()=>G[ddBai.thu.ma(PL)]();
+function startPlace(){PL=ddBai.thu.moi();store.set('ddp-placed',1);P={m:'place',i:-1,qs:Array.from({length:6}),k:0,tries:0,h:0,n0:6,typed:'',done:false,res:[],streak:0,maxStreak:0};P.qs[0]=placeQ();openOv('','#e6f6ff','#b9e8a4');renderQ()}
+function placeEnd(){stopAll();NHAP.reset();const r=ddBai.thu.xong(PL),id=r.lv,i=Object.keys(LEVELS).indexOf(id)+1;setLevel(id);const T=store.get('ddp-lt',{}),L=T[id]||(T[id]={});L.s=r.s;const c=curNode();if(!(ST.stars[c]>=1))delete L[c];store.set('ddp-lt',T);store.set('ddp-run',null);applyLevel();const n=NODES[c];
+  endCard('Hợp với con đây rồi!',`Con bắt đầu từ bài: ${n.t}`,`<div class="plv"><img src="in-lv${i}.webp" alt=""><b>${LEVELS[id].n}</b></div>`,'<button class="btn" data-a="toMap">Bắt đầu chơi</button>');sfx('win');burst(innerWidth/2,innerHeight*.35,70,1.1);setTimeout(()=>say(`Con sẽ chơi cấp ${LEVELS[id].n} nhé!`),500)}
+function placeAsk(){if(allStars()||store.get('ddp-placed',0)||view!=='map'||P||PRO.isNew)return;if($('#modal').classList.contains('open')||$('#ov').classList.contains('open')){setTimeout(placeAsk,4000);return}store.set('ddp-placed',1);modal(`<div class="grab"></div><div class="fmj"><img src="in-rex.webp" alt="" width="130"><h2>Con làm thử 6 câu nhé!</h2><p class="psub">Để tìm bài vừa sức với con. Khoảng 2 phút.</p><button type="button" class="btn" data-a="place">Làm thử</button><button type="button" class="btn ghost" data-a="placeNo">Để sau</button></div>`);say('Con làm thử sáu câu nhé!')}
 /* ---------- weekly report for parents ---------- */
 /* one week at a glance: seven bars, one line of numbers, one piece of advice */
 function weekHTML(){const L=store.get('ddp-log',{}),D=Array.from({length:7},(_,i)=>{const s=dayS(i-6);return Object.assign({q:0,ok:0,k:{}},L[s],{day:s})}),q=D.reduce((a,x)=>a+x.q,0),ok=D.reduce((a,x)=>a+x.ok,0),n=D.filter(x=>x.q).length,mx=Math.max(10,...D.map(x=>x.q)),pc=q?Math.round(ok/q*100):0,K={};
@@ -1995,11 +1946,12 @@ function weekHTML(){const L=store.get('ddp-log',{}),D=Array.from({length:7},(_,i
   const tip=!q?['Tuần này bé chưa học','Mỗi ngày một Bài hôm nay là đủ.']:pc<60?['Bé đang thấy khó','Nên chọn cấp dễ hơn hoặc chơi lại vài trạm cũ.']:bad.length?['Nên luyện thêm',bad.slice(0,2).map(([k])=>KL[k]).join(', ')]:pc>=92&&n>2&&ST.lv!=='kho'?['Bé làm rất tốt','Có thể cho bé thử cấp cao hơn.']:['Bé đang học tốt',n<4?'Học đều 4 đến 5 ngày mỗi tuần sẽ nhớ lâu hơn.':'Cứ giữ nhịp này nhé.'];
   return`<div class="pw"><div class="pw-b" role="img" aria-label="Số câu mỗi ngày trong 7 ngày qua">${D.map((x,i)=>{const d=new Date(x.day+'T12:00').getDay();return`<div class="${i===6?'now':''}"><i><u style="height:${x.q?Math.max(16,Math.round(x.q/mx*100)):0}%"></u></i><span>${d?'T'+(d+1):'CN'}</span></div>`}).join('')}</div>${q?`<p class="pw-n"><b>${n}</b> ngày học<i></i><b>${q}</b> câu<i></i>đúng <b>${pc}%</b></p>`:''}<div class="pw-t ${bad.length||q&&pc<60?'w':''}"><b>${tip[0]}</b><span>${tip[1]}</span></div></div>`}
 function startPlay(i,fresh){
-  closeModal();const n=NODES[i],run=fresh?null:getRun(i,true);store.set('ddp-at',i);
-  if(run){P={i,qs:run.qs,k:run.res.length,tries:run.tries||0,typed:'',done:false,res:run.res,streak:run.streak||0,maxStreak:run.maxStreak||0}}
+  closeModal();let run=fresh?null:getRun(i,true);const n=NODES[i];store.set('ddp-at',i);if(run&&!run.qs.every(q=>q&&G[q.k]))run=null;
+  if(run){P={i,qs:run.qs,k:run.res.length,tries:run.tries||0,h:run.h||0,n0:run.n0||N0(run.qs),typed:'',done:false,res:run.res,streak:run.streak||0,maxStreak:run.maxStreak||0}}
   else{const qs=[],seen=new Set();let g=0;
-  while(qs.length<n.n&&g++<400){const q=G[pick(n.k)]();const k=qkey(q);if(!seen.has(k)){seen.add(k);qs.push(q)}}
-  P={i,qs,k:0,tries:0,typed:'',done:false,res:[],streak:0,maxStreak:0};keepRun()}
+  while(qs.length<n.n&&g++<400){const k=qs.length<n.k.length?n.k[qs.length]:pick(n.k),q=G[k](),y=qkey(q);if(!seen.has(y)||g>200){seen.add(y);qs.push(q)}}
+  P={i,qs,k:0,tries:0,h:0,n0:qs.length,typed:'',done:false,res:[],streak:0,maxStreak:0};keepRun()}
+  if(!(ST.stars[i]>=1)){const T=store.get('ddp-lt',{}),L=T[ST.lv]||(T[ST.lv]={}),o=L[i];if(!o||ddBai.sig(o.k)!==ddBai.sig(n.k)){L[i]={k:n.k,t:n.t,f:0};if(n.lui)L[i].lui=1;store.set('ddp-lt',T)}}
   const zd=Z[n.z];document.documentElement.style.setProperty('--c',zd.c2);
   openOv('',zd.o1,zd.o2);renderQ();
 }
@@ -2007,82 +1959,96 @@ const DNO='<img src="in-rex.webp" alt="">';
 function qsHTML(q,body,who,hint){const v=vertOn&&vParse(q),tg=/^<div class="vtog"[\s\S]*?<\/div>/.exec(body),b=v||!tg?body:body.slice(tg[0].length);
   return `<div class="qs ${v?'v':q.fig||q.pic?'h g':'h'}"><button type="button" class="pal" id="buddy" ${hint?'data-a="hint" aria-label="Gợi ý"':'tabindex="-1" aria-hidden="true"'}><span class="bub"></span><span class="bi">${who}</span>${hint?'<em>Gợi ý</em>':''}</button>${!v&&tg?tg[0]:''}<div class="qb">${b}</div><button type="button" class="npb nbtn" data-nhap="1" aria-pressed="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4a2.400 2.400 0 0 1 3.500 0l.5.5a2.400 2.400 0 0 1 0 3.500L9 19z" fill="#ffb02e"/><path d="M4 20l1-5 4 4z" fill="#20669b"/><path d="M14.500 5.500l4 4" stroke="#fff" stroke-width="1.800"/></svg></i><em>Nháp</em></button></div>`}
 function renderQ(){
-  stopAll();const n=NODES[P.i],q=P.qs[P.k];
-  const dots=P.qs.map((_,i)=>`<i class="${i<P.res.length?(P.res[i].ok?'ok':'no'):''} ${i===P.k?'now':''}"></i>`).join('');
+  stopAll();const q=P.qs[P.k];
+  /* a kind the child has not met opens with its lesson */
+  if(P.m!=='place'&&!P.done&&!P.tries&&ddBai.canDay(q.k)){NHAP.reset();ddBai.bai(q.k,$('#ov'),{x:ICO.x,spk:SPK,xong:()=>{if(P)renderQ()}});return}
+  const dots=P.qs.map((_,i)=>`<i class="${i<P.res.length?(P.res[i].first?'ok':P.res[i].ok?'giup':'no'):''} ${i===P.k?'now':''}"></i>`).join('');
   const box=`<span class="box" id="box">${P.typed||'&nbsp;'}</span>`;
   let body;
-  if(q.fig)body=`<div class="fig">${q.fig}</div><div class="expr">${q.expr.split('?').join(box)}</div>`;
+  const other=ddBai.cach(q);
+  if(other)body=ddBai.than(q);
+  else if(q.fig)body=`<div class="fig">${q.fig}</div><div class="expr">${q.expr.split('?').join(box)}</div>`;
   else if(q.pic)body=picHTML(q.pic)+`<div class="expr">${q.expr?q.expr.split('?').join(box):box}</div>`;
   else if(q.story)body=`<p class="story">${q.story}</p><div class="expr">${box} <span class="unit">${q.unit}</span></div>`;
   else if(q.choice)body=`<div class="expr small">${q.expr}</div><div class="choices"><button data-c="0">${q.choice[0]}</button><button data-c="1" class="eq">Bằng<br>nhau</button><button data-c="2">${q.choice[1]}</button></div>`;
   else if(vertOn&&vParse(q))body=`${vTogHTML(q)}<div class="vwrap">${vHTML(vParse(q))}</div>`;
   else body=`${vTogHTML(q)}<div class="expr">${q.expr.split('?').join(box)}</div>`;
-  const pad=q.choice||P.done?'':`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-k="${d}">${d}</button>`).join('')}<button data-k="del" aria-label="Xóa">⌫</button><button data-k="0">0</button><button data-k="go" class="go" aria-label="Kiểm tra">✓</button></div>`;
+  const pad=q.choice||other||P.done?'':`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-k="${d}">${d}</button>`).join('')}<button data-k="del" aria-label="Xóa">⌫</button><button data-k="0">0</button><button data-k="go" class="go" aria-label="Kiểm tra">✓</button></div>`;
   NHAP.reset();
   $('#ov').innerHTML=`<div class="pv"><div class="ptop"><button class="ib" data-a="quit" aria-label="Thoát">${ICO.x}</button><div class="pdots eggs">${dots}</div><button class="spk" data-a="readQ" aria-label="Nghe đọc đề">${SPK}</button></div>
-  <div class="pcard qcard"><span class="tag">${P.m==='day'?'Bài hôm nay':P.m==='place'?'Làm thử':'Trạm '+(P.i+1)}</span><div class="q${P.done?' lk':''}" id="qa">${qsHTML(q,body,ST.buddy&&ST.chars.includes(ST.buddy)?charSVG(buddyC()):DNO,true)}${pad}</div><div class="fb" id="fb"></div><div class="row" id="row"></div><div id="hintBox"></div></div><div id="quitBox"></div></div>`;
+  <div class="pcard qcard"><span class="tag">${q.lai?'Gặp lại bạn cũ':P.m==='day'?'Bài hôm nay':P.m==='place'?'Làm thử':P.m==='luyen'?'Luyện thêm':'Trạm '+(P.i+1)}</span><div class="q${P.done?' lk':''}" id="qa">${qsHTML(q,body,ST.buddy&&ST.chars.includes(ST.buddy)?charSVG(buddyC()):DNO,P.m!=='place')}${pad}</div><div class="fb" id="fb"></div><div class="row" id="row"></div><div id="hintBox"></div></div><div id="quitBox"></div></div>`;
   if($('#ov .vcol'))vFill(P.typed);
+  if(other)ddBai.gan(q,$('#qa'),answer,()=>!P||P.done);
   const s=seq;setTimeout(()=>{if(s===seq)sayQ(q)},400);
 }
-function stat(k,first){const st=store.get('dd2-stats',{}),s=st[k]||(st[k]={t:0,w:0});s.t++;if(!first)s.w++;store.set('dd2-stats',st);learnLog(k,first)}
-function showHint(q,withAns){
-  const a=q.choice?(q.ans===1?'Hai bên bằng nhau':(q.ans===0?q.choice[0]:q.choice[1])+' lớn hơn'):q.ans+(q.unit?' '+q.unit:'');
-  const v=vizFor(q,withAns);P.hintAns=withAns;
-  $('#hintBox').innerHTML=`<div class="hint">${withAns?`<b>Đáp án: ${a}</b>`:''}${v?`<div class="viz"><div id="vizStage"></div><p id="vizCap"></p><div class="row"><button class="btn ghost" data-a="replay">↻ Xem lại</button></div></div>`:''}<details${v?'':' open'}><summary>Cách giải bằng chữ (cho bố mẹ)</summary><ol id="hsteps">${q.hint.map(h=>`<li>${h}</li>`).join('')}</ol></details>${v?'':'<div class="row"><button class="btn ghost" data-a="readHint">Nghe lại cách giải</button></div>'}</div>`;
-  if(v)playViz(v);else readSteps(q.hint,withAns?`Đáp án là ${a}.`:'');
-}
+/* how a question ended: '1' alone, 'g' with help or on a later try, '0' the way was shown */
+function endQ(q,kq){const lai=P.n0+3;P.res.push({ok:kq!=='0',first:kq==='1',kq});P.done=true;const d=document.querySelectorAll('.pdots i')[P.k];if(d)d.classList.add(kq==='1'?'ok':kq==='g'?'giup':'no');lockQ(q);
+  if(P.m!=='place'){ddBai.ghi(q.k,kq,P.e===P.k?{q,v:P.v}:{});
+    /* not alone yet: the same kind comes back at the end with other numbers */
+    if(kq!=='1'&&!q.lai&&P.qs.length<lai){const seen=P.qs.map(qkey);let x=null;for(let g=0;g<40;g++){x=G[q.k]();if(!seen.includes(qkey(x)))break}P.qs.push(Object.assign(x,{lai:1}));const w=$('.pdots');if(w)w.insertAdjacentHTML('beforeend','<i></i>')}}}
+/* questions of this round the child has solved alone, a returned one makes up for one that needed help */
+const tuLam=()=>Math.min(P.n0,P.res.filter(r=>r.first).length);
 function answer(v){
   const q=P.qs[P.k];if(P.done)return;
-  if(v===q.ans){
-    const first=P.tries===0;P.res.push({ok:true,first});P.done=true;P.streak=first?P.streak+1:0;P.maxStreak=Math.max(P.maxStreak,P.streak);qEvent('correct',1);
-    const d=document.querySelectorAll('.pdots i')[P.k];if(d)d.classList.add('ok');
-    lockQ(q);const fb=$('#fb');fb.className='fb ok';fb.textContent=pick(['Đúng rồi!','Giỏi quá!','Chính xác!','Tuyệt vời!']);buddy('happy',pick(['Hoan hô!','Giỏi quá!','Yeah!']));stat(q.k,first);
+  if(ddBai.dung(q,v)){
+    const kq=P.tries||P.h>1?'g':'1';P.streak=kq==='1'?P.streak+1:0;P.maxStreak=Math.max(P.maxStreak,P.streak);qEvent('correct',1);
+    if(P.m==='place')ddBai.thu.ket(PL,kq==='1');endQ(q,kq);const fb=$('#fb');fb.className='fb ok';fb.textContent=pick(['Đúng rồi!','Giỏi quá!','Chính xác!','Tuyệt vời!']);buddy('happy',pick(['Hoan hô!','Giỏi quá!','Yeah!']));
     sfx('ok');const rc=fb.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top,30,.7);setTimeout(()=>say(fb.textContent),200);
-    nextBtn();keepRun();
-  }else if(++P.tries<2){
-    P.streak=0;const fb=$('#fb');fb.className='fb no';fb.textContent=pick(['Chưa đúng. Thử lại nhé!','Gần rồi, thử lần nữa!']);P.typed='';const b=$('#box');if(b)b.innerHTML='&nbsp;';if($('#ov .vcol'))vClear();
-    const qa=$('#qa');qa.classList.remove('shake');void qa.offsetWidth;qa.classList.add('shake');sfx('no');buddy('sad','Thử lại nha!');setTimeout(()=>say('Chưa đúng rồi. Con thử lại nhé!'),250);keepRun();
+    nextBtn();keepRun();return}
+  /* the first try only looks for the right place to start: no second go, no solution */
+  if(P.m==='place'){ddBai.thu.ket(PL,false);endQ(q,'g');const fb=$('#fb');fb.className='fb';fb.textContent='Mình sang câu khác nhé!';sfx('tap');setTimeout(()=>say(fb.textContent),150);nextBtn();return}
+  P.streak=0;P.tries++;const m=ddBai.loi(q,v);if(P.e!==P.k){P.e=P.k;P.v=v}
+  if(P.tries<3){
+    const t=m||'Chưa đúng rồi. Con thử lại nhé!',fb=$('#fb');fb.className='fb no';fb.textContent=t;P.typed='';const b=$('#box');if(b)b.innerHTML='&nbsp;';if($('#ov .vcol'))vClear();
+    const qa=$('#qa');qa.classList.remove('shake');void qa.offsetWidth;qa.classList.add('shake');sfx('no');buddy('sad',m?'Gần rồi!':'Thử lại nha!');
+    if(P.tries===2&&(P.h||0)<3)setTimeout(()=>{if(P&&!P.done&&P.qs[P.k]===q)ddBai.goi(q,P,qa)},m?1900:900);
+    if(P.tries<2||m)setTimeout(()=>say(t),200);keepRun();
   }else{
-    P.res.push({ok:false});P.done=true;P.streak=0;const d=document.querySelectorAll('.pdots i')[P.k];if(d)d.classList.add('no');
-    lockQ(q);stat(q.k,false);buddy('think','Xem cách làm nè');const fb=$('#fb');fb.className='fb no';fb.textContent='Mình cùng xem cách làm nhé.';sfx('no');showHint(q,true);nextBtn();keepRun();
+    endQ(q,'0');buddy('think','Xem cách làm nè');const fb=$('#fb');fb.className='fb no';fb.textContent='Mình cùng xem nhé!';sfx('no');const h=$('#hintBox');ddBai.giai(q,h);h.after($('#row'));nextBtn();h.scrollIntoView({block:'nearest'});keepRun();
   }
 }
-function lockQ(q){$('#qa')?.classList.add('lk');$('#ov .pad')?.remove();if(q.choice)document.querySelectorAll('.choices button').forEach(b=>{b.disabled=true;if(+b.dataset.c===q.ans)b.classList.add('right')})}
-function nextBtn(){$('#row').innerHTML=`<button class="btn" data-a="next">${P.k===P.qs.length-1?'Xem kết quả':'Câu tiếp ➜'}</button>`}
+function lockQ(q){const qa=$('#qa');if(qa){qa.classList.add('lk');qa.classList.remove('bh-on');qa.querySelectorAll('.bh-goi').forEach(e=>e.remove())}$('#ov .pad')?.remove();if(q.choice||q.chon||q.xep)document.querySelectorAll('.choices button').forEach(b=>{b.disabled=true;if(P.m!=='place'&&b.dataset.c!=null&&+b.dataset.c===q.ans)b.classList.add('right')})}
+function nextBtn(){$('#row').innerHTML=`<button class="btn" data-a="next">${P.k===P.qs.length-1&&!(P.m==='place'&&!ddBai.thu.het(PL))?'Xem kết quả':'Câu tiếp ➜'}</button>`}
 function nextQ(){
   const qa=$('#qa');if(!qa||qa.classList.contains('out'))return;
-  const go2=()=>{P.k++;P.tries=0;P.typed='';P.done=false;P.k>=P.qs.length?results():(P.m==='place'&&(P.qs[P.k]=placeQ()),renderQ())};
+  const go2=()=>{P.k++;P.tries=0;P.h=0;P.typed='';P.done=false;if(P.m==='place'&&!ddBai.thu.het(PL)){P.qs[P.k]=placeQ();renderQ();return}P.k>=P.qs.length||P.m==='place'?results():renderQ()};
   if(reduce)go2();else{qa.classList.add('out');setTimeout(go2,170)}
 }
 function typeK(k){
-  if(!P||P.done||P.res.length>P.k&&P.done||P.qs[P.k].choice)return;sfx('tap');
+  if(!P||P.done||!$('#ov .pad')||$('#qa').classList.contains('bh-on'))return;sfx('tap');
   const vv=$('#ov .vcol')&&vParse(P.qs[P.k]);
   if(vv){if(k==='go'){if(vFull(P.typed))answer(parseInt(P.typed,10));else buddy('think','Còn ô trống nè!');return}P.typed=vKey(P.typed,k);vFill(P.typed);return}
   if(k==='go'){if(P.typed!=='')answer(parseInt(P.typed,10));return}
   if(k==='del')P.typed=P.typed.slice(0,-1);else if(P.typed.length<4)P.typed=(P.typed==='0'?'':P.typed)+k;
   const b=$('#box');if(b)b.innerHTML=P.typed||'&nbsp;';
 }
+/* what this station taught, kept with the place on the map */
+function wayDone(i,stars,n){const T=store.get('ddp-lt',{}),L=T[ST.lv]||(T[ST.lv]={}),o=L[i]||(L[i]={k:n.k,t:n.t,f:0});if(o.x)return stars;
+  if(!stars){o.f=(o.f||0)+1;
+    /* tried twice and still hard: on we go with one star, the same lesson comes back a few stations later */
+    if(o.f>=2&&!n.boss||o.f>=3){stars=1;o.x=2;(L.hen=L.hen||{})[ddBai.sig(o.k)]=i+3}}else o.x=1;
+  store.set('ddp-lt',T);return stars}
 function results(){
-  if(P.m)return P.m==='day'?dayEnd():placeEnd();
-  stopAll();NHAP.reset();store.set('ddp-run',null);store.set('ddp-at',null);const n=NODES[P.i],tot=P.qs.length,first=P.res.filter(r=>r.first).length;
-  const stars=first===tot?3:first>=Math.ceil(tot*.75)?2:first>=Math.ceil(tot*.5)?1:0;
-  const gain=P.res.reduce((s,r)=>s+(r.first?2:r.ok?1:0),0)+stars*5+(n.boss&&stars?20:0);
-  const prev=ST.stars[P.i]||0;if(stars>prev)ST.stars[P.i]=stars;ST.coins+=gain;
+  if(P.m)return P.m==='day'?dayEnd():P.m==='luyen'?luyenEnd():placeEnd();
+  stopAll();NHAP.reset();store.set('ddp-run',null);store.set('ddp-at',null);const n=NODES[P.i],tot=P.n0,first=tuLam(),prev=ST.stars[P.i]||0,can=n.k.some(k=>{const m=ddBai.muc(k);return m.tt==='yeu'||m.tt==='dang'});
+  let stars=first===tot?3:first>=Math.ceil(tot*.75)?2:first>=Math.ceil(tot*.5)?1:0;if(!prev)stars=wayDone(P.i,stars,n);
+  /* new ground and getting better earn the most; a station that is already solid earns a little */
+  const helped=P.res.filter(r=>r.ok&&!r.first).length,up=stars>prev,gain=prev&&!up&&!can?first:first*2+helped+stars*5+(n.boss&&stars?20:0)+(up?5:0);
+  if(up)ST.stars[P.i]=stars;ST.coins+=gain;
   const newEgg=stars>0&&n.egg&&!ST.hatched[P.i];
   if(stars>0)qEvent('stations',1);if(stars===3)qEvent('three',1);if(first===tot)qEvent('perfect',1);qEvent('streak',P.maxStreak,'max');
-  save();hud(true);P.stars=stars;P.gain=gain;P.newEgg=newEgg;
-  const wrong=P.qs.filter((_,i)=>!P.res[i].first);
-  const show=q=>q.story?q.story:q.choice?`${q.choice[0]} hay ${q.choice[1]}`:q.t||(q.pic&&!q.expr?'Đếm các bạn':q.expr);
-  const ans=q=>q.choice?(q.ans===1?'Bằng nhau':q.ans===0?q.choice[0]:q.choice[1]):q.ans+(q.unit?' '+q.unit:'');
+  save();hud(true);P.stars=stars;P.gain=gain;P.newEgg=newEgg;applyLevel();const de=!stars&&NODES[P.i].lui;
+  const wrong=P.qs.filter((q,i)=>!P.res[i].first&&!q.lai);
+  const show=q=>q.story||q.hoi||(q.choice?`${q.choice[0]} hay ${q.choice[1]}`:q.t||(q.pic&&!q.expr?'Đếm các bạn':q.expr)),ans=ddBai.dap;
   $('#ov').innerHTML=`<div class="pv res"><div class="duo"><span class="mec ava" data-dance="1" role="button" aria-label="Xem bạn nhảy"><img src="${escH(avSrc())}" alt=""></span><span class="bsvg">${charSVG(buddyC())}</span></div><div class="rst">${[0,1,2].map(i=>`<span style="display:contents">${(i<stars?ICO.star:ICO.star0).replace('<svg ',`<svg style="animation-delay:${.25+i*.25}s" `)}</span>`).join('')}</div>
-  <h2>${stars?(stars===3?'Xuất sắc!':'Qua trạm rồi!'):'Chưa qua trạm'}</h2><p class="vsub">Đúng ngay lần đầu ${first}/${tot} câu</p>
+  <h2>${stars?(stars===3?'Xuất sắc!':'Qua trạm rồi!'):'Chưa qua trạm'}</h2><p class="vsub">Con tự làm được ${first}/${tot} câu</p>
   <div class="gain">${ICO.coin}<span id="gainN">+0</span></div>
   ${wrong.length?`<ul>${wrong.map(q=>`<li><span>${show(q)}</span><span>${ans(q)}</span></li>`).join('')}</ul>`:''}
-  <div class="row">${newEgg?`<button class="btn big" data-a="hatch">Ấp trứng!</button>`:''}${stars?(stars<3?`<button class="btn ghost" data-a="retry">Chơi lại lấy 3 sao</button>`:''):`<button class="btn big" data-a="retry">Làm lại</button>`}<button class="btn ${newEgg||!stars?'ghost':'big'}" data-a="toMap">Về bản đồ</button></div></div>`;
+  <div class="row">${newEgg?`<button class="btn big" data-a="hatch">Ấp trứng!</button>`:''}${stars?(stars<3?`<button class="btn ghost" data-a="retry">Chơi lại lấy 3 sao</button>`:''):`<button class="btn big" data-a="retry">${de?'Bài dễ hơn':'Làm lại'}</button>`}<button class="btn ${newEgg||!stars?'ghost':'big'}" data-a="toMap">Về bản đồ</button></div></div>`;
   for(let i=0;i<stars;i++)setTimeout(()=>sfx('star'),300+i*250);
   const gn=$('#gainN');let k=0;const iv=setInterval(()=>{k=Math.min(gain,k+Math.ceil(gain/20));gn.textContent='+'+k;sfx('tick');if(k>=gain)clearInterval(iv)},45);
   if(stars){setTimeout(()=>{sfx('win');burst(innerWidth*.3,innerHeight*.35,60,1.1);burst(innerWidth*.7,innerHeight*.35,60,1.1)},900)}
-  setTimeout(()=>say(stars?`${stars===3?'Xuất sắc':'Giỏi quá'}! Con được ${stars} sao và ${gain} hạt vàng.`+(newEgg?' Con được một quả trứng. Bấm ấp trứng nhé!':''):'Chưa qua trạm rồi. Mình làm lại nhé!'),600);
+  setTimeout(()=>say(stars?`${stars===3?'Xuất sắc':'Giỏi quá'}! Con được ${stars} sao và ${gain} hạt vàng.`+(newEgg?' Con được một quả trứng. Bấm ấp trứng nhé!':''):de?'Mình luyện một bài dễ hơn trước nhé!':'Chưa qua trạm rồi. Mình làm lại nhé!'),600);
 }
 
 /* hatch */
@@ -2334,7 +2300,7 @@ document.addEventListener('click',e=>{
   if(d.prate!=null){try{localStorage.setItem('dd-voice-rate',d.prate)}catch(e){}sfx('sel');rerenderVoice();say('Mình cùng học toán nhé!');return}
   if(d.pgift!=null){const gs=store.get('dd2-gifts',[]),x=gs[+d.pgift];if(x){x.given=!x.given;store.set('dd2-gifts',gs);$('#ov').innerHTML=parentHTML()}return}
   if(d.a==='resetAdv'||d.a==='resetLearn'){if(t.dataset.arm!=='1'){t.dataset.arm='1';const o=t.textContent;t.textContent='Bấm lần nữa để xóa';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent=o}},4000);return}
-    store.set('dd-epoch',Date.now());if(d.a==='resetAdv'){store.set('ddp-run',null);store.set('ddp-at',null);ST={lv:ST.lv,sets:{},coins:20,stars:{},hatched:{},chars:[],garden:[],bag:{},quest:null,seen:0,hello:1};save();hud()}
+    store.set('dd-epoch',Date.now());if(d.a==='resetAdv'){store.set('ddp-run',null);store.set('ddp-at',null);store.set('ddp-lt',{});ST={lv:ST.lv,sets:{},coins:20,stars:{},hatched:{},chars:[],garden:[],bag:{},quest:null,seen:0,hello:1};save();applyLevel();hud()}
     else{['ddp-sk','ddp-log','dd2-bank-de','dd2-bank-vua','dd2-best-de','dd2-best-vua','dd2-tbest-de','dd2-tbest-vua','dd2-run','dd2-run-de','dd2-run-vua','dd2-stats','dd2-bank','dd2-best','dd2-stars','dd2-tests','dd2-tbest','dd2-gifts','dd2-les','dd2-pref','dd2-T','dd2-view'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});const f=$('#learn');if(f.src)f.src=f.src}
     sfx('pop');$('#ov').innerHTML=parentHTML();renderView();return}
   if(d.view){go(d.view);return}
@@ -2347,14 +2313,13 @@ document.addEventListener('click',e=>{
   if(d.k!=null&&P&&t.closest('.pad')){typeK(d.k);return}
   if(d.c!=null&&P){answer(+d.c);return}
   if(d.a==='readQ'){if(!voiceOn){toast('Giọng đọc đang tắt. Bấm nút loa xanh ở góc trên để bật.');sfx('no');return}needVoice();sayQ(P.qs[P.k]);return}
-  if(d.a==='hint'){if(!P||P.done)return;sfx('sel');buddy('think');showHint(P.qs[P.k],false);return}
-  if(d.a==='replay'){const v=vizFor(P.qs[P.k],P.hintAns);if(v)playViz(v);return}
-  if(d.a==='readHint'){readSteps(P.qs[P.k].hint);return}
+  if(d.a==='hint'){if(!P||P.done)return;sfx('sel');buddy('think');const qa=$('#qa');if(qa.classList.contains('bh-on')||$('#ov .bh-goi')){if((P.h||0)>=3)return}else if(P.h)P.h--;ddBai.goi(P.qs[P.k],P,qa);keepRun();return}
+  if(d.a==='luyen'){sfx('sel');luyen(d.sk);return}
   if(d.a==='next'){sfx('swish');nextQ();return}
   if(d.a==='quit'){sfx('tap');$('#quitBox').innerHTML=`<div class="quitbar"><span>${P&&P.m?'Nghỉ một chút?':'Thoát trạm này?'}</span><button class="btn" data-a="quitYes">Thoát</button><button class="btn ghost" data-a="quitNo">Ở lại</button></div>`;return}
   if(d.a==='quitNo'){sfx('tap');$('#quitBox').innerHTML='';return}
   if(d.a==='quitYes'){sfx('swish');NHAP.reset();P=null;store.set('ddp-at',null);closeOv();dayUI();return}
-  if(d.a==='retry'){sfx('sel');startPlay(P.i);return}
+  if(d.a==='retry'){sfx('sel');startPlay(P.i,true);return}
   if(d.a==='hatch'){hatch(P.i);return}
   if(d.a==='day'){sfx('sel');startDay();return}
   if(d.a==='place'){sfx('sel');closeModal();startPlace();return}
@@ -2396,6 +2361,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('#mvGet,#mv
 $('#coinIco').innerHTML=ICO.coin;$('#starIco').innerHTML=ICO.star;$('#mBtn').innerHTML=ICO.music;$('#meBtn').insertAdjacentHTML('afterbegin',hat());$('.shx').innerHTML=ICO.x;$('#pBtn').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3.2" fill="#7a4a22"/><path d="M2.5 20c0-4 2.5-7 5.5-7s5.5 3 5.5 7z" fill="#7a4a22"/><circle cx="17" cy="10" r="2.4" fill="#ff7a1a"/><path d="M12.8 20c0-3 1.8-5.3 4.2-5.3s4.2 2.3 4.2 5.3z" fill="#ff7a1a"/></svg>';$('#vBtn').innerHTML=ICO.voice;$('#vBtn').setAttribute('aria-pressed',voiceOn);
 $('#ic-map').innerHTML=ICO.map;$('#ic-learn').innerHTML=ICO.learn;$('#ic-col').innerHTML=ICO.col;$('#ic-gar').innerHTML=ICO.gar;$('#ic-qst').innerHTML=ICO.qst;
 if(!ST.hello){ST.hello=1;ST.coins+=20;save()}
+ddBai.init({G,KL,SHP,say,stop:()=>stopAll(),sfx,ban:i=>charSVG(CH[i]||BEAN),clock:clockSVG,notes:notesHTML,shapes:shapesSVG,picHTML,reduce,luyen});
 applyLevel();setTheme();hud();setTab();renderView();setTimeout(m3Load,300);
 /* ---------- Claude voice + cloud save + profiles by name ---------- */
 (async()=>{try{const t=window.claude&&window.claude.use&&await window.claude.use('tts');if(t){
@@ -2473,6 +2439,9 @@ const PRO=(()=>{
     /* block village: whatever either device has built stays built */
     if(base['ddp-khoi']&&oth['ddp-khoi']){const a=J(base['ddp-khoi']),b=J(oth['ddp-khoi']);a.d=Object.assign({},b.d,a.d);a.s=Math.max(a.s||0,b.s||0);out['ddp-khoi']=JSON.stringify(a)}
     if(base['ddp-log']&&oth['ddp-log']){const a=J(base['ddp-log']),b=J(oth['ddp-log']);Object.keys(b).forEach(d=>{if(!a[d]||a[d].q<b[d].q)a[d]=b[d]});out['ddp-log']=JSON.stringify(a)}
+    /* skills: the copy that was practised last; the way: every station either device has passed */
+    if(base['ddp-sk']&&oth['ddp-sk']){const a=J(base['ddp-sk']),b=J(oth['ddp-sk']);Object.keys(b).forEach(k=>{if(!a[k]||(a[k].l||'')<(b[k].l||''))a[k]=b[k];else if(b[k].t&&!a[k].t)a[k].t=b[k].t});out['ddp-sk']=JSON.stringify(a)}
+    if(base['ddp-lt']&&oth['ddp-lt']){const a=J(base['ddp-lt']),b=J(oth['ddp-lt']);Object.keys(b).forEach(l=>{const x=a[l]||(a[l]={});Object.keys(b[l]).forEach(i=>{if(!(i in x)||b[l][i]&&b[l][i].x&&!(x[i]&&x[i].x))x[i]=b[l][i]})});out['ddp-lt']=JSON.stringify(a)}
     if(base['ddp-days']&&oth['ddp-days'])out['ddp-days']=JSON.stringify({L:[...new Set([...(J(base['ddp-days']).L||[]),...(J(oth['ddp-days']).L||[])])].sort().slice(-60)});
     if(base['ddp-world']&&oth['ddp-world']){const a=J(base['ddp-world']),b=J(oth['ddp-world']);Object.keys(b).forEach(z=>{if(!a[z]||(a[z].n||0)<(b[z].n||0))a[z]=b[z]});out['ddp-world']=JSON.stringify(a)}
     if(base['ddp-v1']&&oth['ddp-v1']){const a=J(base['ddp-v1']),b=J(oth['ddp-v1']);let ch=false;
@@ -2763,7 +2732,7 @@ addEventListener('resize',()=>pillTo($('#tabPill'),$(`#tabbar [data-view="${view
 </script>
 <script>
 (()=>{
-window.__ver='23/12 · 17:30';
+window.__ver='23/12 · 17:26';
 /* a new version takes over by itself at the first calm moment; until then a small button offers it */
 const calm=()=>!document.querySelector('#modal.open,#ov.open,#land,#khoi')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');let due=0,gone=0;
 const swapNow=()=>{if(!gone){gone=1;location.reload()}},offer=()=>{if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.type='button';b.textContent='Có bản mới, chạm để mở';b.onclick=swapNow;document.body.appendChild(b)};
