@@ -11,5 +11,6 @@ Planet maps (resized; the Earth map is also brightened)
 Prepared with files from the npm packages @johnmorrisdotca/wakusei-planets and three-globe (MIT).
 The Milky Way sky is drawn for this app.
 The galaxies, nebulae and black hole (vt-*.webp, vu-tru.js) are computed for this app; the scripts are in tools/vu-tru.
+The Da Nang picture (age-da-nang.webp) is a 3D scene built and rendered for this app; the space picture (age-vu-tru.webp) uses the maps above (tools/tuoi).
 Voice: trained on VAIS-1000, a Vietnamese speech corpus, CC BY 4.0.
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
