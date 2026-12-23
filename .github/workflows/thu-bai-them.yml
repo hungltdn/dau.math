@@ -1,0 +1,39 @@
+# Temporary: runs the screen checks for the branch bai-them. Never merged.
+name: thu-bai-them
+on:
+  push:
+    branches: [thu-man-hinh-bai-them]
+permissions:
+  contents: read
+concurrency:
+  group: thu-bai-them
+  cancel-in-progress: true
+jobs:
+  man:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        size: ["iphone-se,iphone-11,iphone-15", "iphone-pro-max,ipad-mini,ipad-pro", "iphone-se-ngang,iphone-15-ngang,ipad-mini-ngang", "ipad-pro-ngang,tivi"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-audit --no-fund
+        working-directory: tests/screens
+      - run: node bai-them.mjs --size "${{ matrix.size }}" --shots out
+        working-directory: tests/screens
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-${{ strategy.job-index }}
+          path: tests/screens/out
+          retention-days: 3
+  luat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-audit --no-fund
+        working-directory: tests/screens
+      - run: node bai.mjs 200
+        working-directory: tests/screens
