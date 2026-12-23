@@ -21,7 +21,7 @@ export function serve() {
   const srv = http.createServer((q, r) => {
     let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
     if (p.startsWith('/api/')) { r.writeHead(200, { 'content-type': 'application/json' }); r.end('{"rev":0,"docs":{}}'); return; }
-    if (p === '/') p = '/index.html';
+    if (p.endsWith('/')) p += 'index.html';
     const f = path.join(PUB, p);
     if (!f.startsWith(PUB) || !fs.existsSync(f) || p === '/sw.js') { r.writeHead(404); r.end(); return; }
     let b = fs.readFileSync(f);
@@ -82,7 +82,7 @@ export const SIZES = {
    - wide: the page itself is wider than the screen */
 export function audit(opt) {
   const out = [], W = innerWidth, H = innerHeight, skip = opt.skip || [];
-  const scope = [...document.querySelectorAll('#khoi,#land,.s3-p,#dance:not([hidden]),#modal.open,#ageScr,.nhap.on,.nhap:not([hidden]),#ov.open,#intro')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
+  const scope = [...document.querySelectorAll('#dlHello,.ab,#khoi,#land,.s3-p,#dance:not([hidden]),#modal.open,#ageScr,.nhap.on,.nhap:not([hidden]),#ov.open,#intro')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
   const order = ['khoi', 'land', 'dance', 'modal', 'ageScr', 'nhap', 'ov', 'intro'];
   const rank = e => { if (e.matches('.s3-p')) return -1; const i = order.indexOf(e.id || 'nhap'); return i < 0 ? 9 : i; };
   const root = scope.sort((a, b) => rank(a) - rank(b))[0] || document.body;
@@ -118,7 +118,7 @@ export function audit(opt) {
     const s = css(e), m = /rgba?\(([^)]+)\)/.exec(s.backgroundColor), a = m ? m[1].split(/[ ,/]+/).filter(Boolean) : [];
     return a.length && (a.length < 4 || +a[3] > .35) || s.backgroundImage !== 'none';
   };
-  const pin = e => { for (let p = e; p && p !== document.body; p = p.parentElement) if (/fixed|sticky/.test(css(p).position)) return p; return null; };
+  const pin = e => { for (let p = e; p && p !== document.body; p = p.parentElement) if (/fixed|sticky/.test(css(p).position) && !p.matches('.scr')) return p; return null; }; /* .scr: a whole page of the travel world, its list scrolls under the tab bar */
   const scroller = e => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (scrolls(css(p).overflowY) && p.scrollHeight > p.clientHeight + 1) return p; return null; };
   const rgb = v => { const m = /rgba?\(([^)]+)\)/.exec(v); return m && m[1].split(/[ ,/]+/).filter(Boolean).map(Number); };
   const lum = c => c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
