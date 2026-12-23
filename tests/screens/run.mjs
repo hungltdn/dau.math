@@ -28,7 +28,7 @@ async function page(size, o = {}) {
   if (!o.intro) { await p.evaluate(`document.querySelector('#introGo').click()`); await p.waitForFunction(`!document.querySelector('#intro')`, null, { timeout: 20000 }); await p.waitForFunction('window.__t.m3Ready', null, { timeout: 60000 }); }
   return p;
 }
-const RESET = `(()=>{try{ddLand.close()}catch(e){}try{window.ddKP&&ddKP.isOpen&&ddKP.close()}catch(e){}closeModal();const n=document.querySelector('#nhap');n&&n.classList.remove('on');document.querySelector('#dance').hidden||document.querySelector('#dance').click();window.__t.P=null;closeOv();document.querySelector('#toast').classList.remove('on');const s=${JSON.stringify({})};})()`;
+const RESET = `(()=>{try{ddNC.close();ddNC._.all(0)}catch(e){}try{ddLand.close()}catch(e){}try{window.ddKP&&ddKP.isOpen&&ddKP.close()}catch(e){}closeModal();const n=document.querySelector('#nhap');n&&n.classList.remove('on');document.querySelector('#dance').hidden||document.querySelector('#dance').click();window.__t.P=null;closeOv();document.querySelector('#toast').classList.remove('on');const s=${JSON.stringify({})};})()`;
 async function one(p, size, [name, go]) {
   let where = p; const t0 = Date.now();
   try {

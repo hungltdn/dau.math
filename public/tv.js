@@ -37,6 +37,7 @@ let over=null;/* our own layer: keyboard, rest, goodbye */
 function top(){
   if(over)return{n:'tv',e:over.e};
   const d=$1('#dance');if(d&&!d.hidden)return{n:'dance',e:d};
+  const nc=$1('#ncP');if(nc)return{n:'nc',e:nc};
   const i=$1('#intro:not(.out)');
   const m=$1('#modal.open');if(m)return{n:'modal',e:$1('.sh',m)||m};
   const ag=$1('#ageScr');if(ag&&!ag.hidden&&VIS(ag))return{n:'age',e:ag};
@@ -79,12 +80,13 @@ const first=(t,L)=>{const q=s=>{for(const x of s.split('|')){const f=L.find(f=>f
     case'modal':return q('.playbtn|.btn.big|[aria-pressed=true]|[aria-selected=true]|.btn:not(.ghost)')||L.find(f=>f.e&&!f.e.matches('.shx,[data-a=closeModal]'));
     case'play':return q('[data-a=next]|.egg|[data-a=hatch]|.res .btn.big|.res .btn|.ecard .btn|.pad [data-k="5"]|.choices [data-c="0"]');
     case'quit':return q('[data-a=quitNo]');
+    case'nc':return q('.nc-f [data-n=more]|.nc-pad [data-v="5"]|.nc-gap|.nc-pk button|[data-n=step]|[data-n=rs]:not(:disabled)|[data-n=gs]|.nc-f .btn');
     case'parent':return q('.pl|.pk-h|button:not([data-a=closeParent]):not([data-pg=""]):not([data-a^=reset])|[data-pg=""]');
     case'land':{const e=q('.wm-e button');if(e)return e;if(pt.length){if(t.e.classList.contains('s3'))return q('.s3-c button')||pt[0];return pt.length>6?pt[pt.length>>1]:pt[0]}return q('.wm-b .go|.wm-b button|.s3-c button')}
     case'khoi':if(soon)return null;return q('.kp.go')&&!pt.length?q('.kp.go'):pt.length?pt.find(p=>p.id==='isl')||near(pt,{x:innerWidth/2,y:innerHeight*.45}):q('.kl|.kp.go')||($1('.kl',t.e)?null:q('.kp|button:not(.kx)'));
     case'pop':return q('[aria-pressed=true]|.x');
     case'tv':return q('[data-first]|button');
-    case'page':switch(V()){case'map':return L.find(f=>f.e&&f.e.dataset.node===String(cur()));case'learn':return q('[data-a=next]|#pile.tap|[data-lpick="0"]|[data-lk="5"]|.choices [data-c="0"]|.pad [data-k="5"]|.pad button|[data-a=startTest]|[data-a=newTest]|[data-a=again]|[data-a=retry]|[data-a=ldrill]|#lnext')||(learnBusy()?null:L.find(f=>f.oy>0||f.ox>0));case'garden':return pt[0]||q('[data-gt]');case'quest':return q('.qc .btn')||q('#view button');case'col':return q('[data-char]');default:return L.find(f=>f.e&&$1('#view').contains(f.e))}
+    case'page':switch(V()){case'map':return L.find(f=>f.e&&f.e.dataset.node===String(cur()));case'learn':return q('[data-a=next]|#pile.tap|[data-lpick="0"]|[data-lk="5"]|.choices [data-c="0"]|.pad [data-k="5"]|.pad button|[data-a=startTest]|[data-a=newTest]|[data-a=again]|[data-a=retry]|[data-a=ldrill]|#lnext')||(learnBusy()?null:L.find(f=>f.oy>0||f.ox>0));case'garden':return pt[0]||q('[data-gt]');case'quest':return q('button.nc-go|.qc .btn')||q('#view button');case'col':return q('[data-char]');default:return L.find(f=>f.e&&$1('#view').contains(f.e))}
   }};
 const learnBusy=()=>{try{return!!$1('#lnext',$1('#learn').contentDocument)}catch(e){return false}};const cur=()=>W.__dd?__dd.node:0;
 const near=(L,c)=>{let b=null,d=1e9;for(const f of L){const p=sc(f),k=Math.hypot(p.x-c.x,p.y-c.y);if(k<d){d=k;b=f}}return b};
@@ -186,6 +188,7 @@ function back(){
   if(t.n==='pop')return clickIf($1('.x',t.e))||t.e.click();
   if(t.n==='khoi'){if(ddKP._().S.walk||!F||!F.p||F.p.id!=='isl')return clickIf($1('.kx',t.e));/* from the island first down to the shelf */const L=list(t);set(L.find(f=>f.e&&f.e.matches('.kshelf [aria-pressed=true]'))||L.find(f=>f.e),{tick:1});return}
   if(t.n==='land'){if(t.e.classList.contains('gaze'))return clickIf($1('.s3-c button',t.e));return clickIf($1('.ld-x',t.e))}
+  if(t.n==='nc')return clickIf($1('.nc-x',t.e));
   if(t.n==='age'){const b=$1('[data-ag=x],.ag-r button:last-child',t.e);return b?clickIf(b):bye()}
   if(t.n==='quit')return clickIf($1('[data-a=quitNo]',t.e));
   if(t.n==='play'||t.n==='parent'){const L=['[data-pg=""]','[data-a=quit]','[data-a=closeParent]','[data-a=toMap]','[data-a=toCol]','.shx','[data-p-back]'];for(const s of L){const e=$1(s,t.e);if(e&&VIS(e))return clickIf(e)}const b=$$('button',t.e).find(e=>/Đóng|Thoát|Quay lại/.test((e.getAttribute('aria-label')||'')+e.textContent));if(b)return clickIf(b);return}
