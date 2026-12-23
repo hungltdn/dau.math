@@ -10,5 +10,6 @@ Planet maps (resized; the Earth map is also brightened)
 - Uranus: "Uranus" by NestaEric, https://sketchfab.com/3d-models/uranus-0009a69dbace44608c0bd09af9ba20db , CC BY 4.0.
 Prepared with files from the npm packages @johnmorrisdotca/wakusei-planets and three-globe (MIT).
 The Milky Way sky is drawn for this app.
+The galaxies, nebulae and black hole (vt-*.webp, vu-tru.js) are computed for this app; the scripts are in tools/vu-tru.
 Voice: trained on VAIS-1000, a Vietnamese speech corpus, CC BY 4.0.
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
