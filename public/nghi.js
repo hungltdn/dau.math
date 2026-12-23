@@ -74,7 +74,7 @@ function play(k){const m=moi([k])||null;if(!m||m.k!==k)return;const b=$1('#ov.op
 const view_=()=>window.__dd?window.__dd.view:'map';
 
 /* ================= Cú Mèo's puzzles ================= */
-const ok_=(...L)=>L.some(k=>tt(k).tt==='vung');
+const ok_=(...L)=>L.some(k=>{const m=tt(k);return m.tt==='vung'||m.p&&m.tt==='dang'});
 const bean=(c='g')=>`<svg class="nc-bn ${c}" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3c10 0 16 8 16 20 0 11-7 18-16 18S4 34 4 23C4 11 10 3 20 3z"/><path d="M11 13c2-4 5-5 8-5" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".6"/></svg>`;
 const beans=(n,c,x=0)=>`<span class="nc-bs">${Array.from({length:n},(_,i)=>bean(c+(i>=n-x?' x':''))).join('')}</span>`;
 /* steps of a friend: {who, de, st:[{t, s(peech), h(picture)}], bad (index, -1 = all right), fix:{q, ans}, look:{h,s}, end} */
@@ -199,10 +199,10 @@ const gradeOf=k=>{const d=kd(k);return d.nc||d.lop>2?3:d.lop||3};
 function brief(){const c=count(allK());return c.vung+c.dang+c.yeu?`Vững ${c.vung} phần`:'Chưa có bài'}
 function page(){const L=allK(),G=[1,2,3].map(g=>L.filter(k=>gradeOf(k)===g));if(!tab)tab=lv()==='de'?1:lv()==='vua'?2:2;const cur=G[tab-1],c=count(cur);let w=[];try{w=B().yeu(2)}catch(e){}
   const o=rec();
-  return`${w.length?`<h3 class="ph">Cần giúp nhất</h3>${w.map(k=>{const d=kd(k),m=tt(k),x=(m.loi||[])[(m.loi||[]).length-1],g=where(k);return`<div class="pc nc-hp"><b>${esc(d.n)}</b>${x?`<p>${esc(x[0])} Bé trả lời <strong>${esc(x[1])}</strong></p>`:''}<p class="nc-hm"><em>Ở nhà</em>${HOME[k]||HOME[d.cd]||''}</p>${g?`<p class="nc-hm"><em>Trong app</em>${g==='Làng Khối'?g:`Trò ở ${g}`}</p>`:''}</div>`}).join('')}`:''}
+  return`${w.length?`<h3 class="ph">Cần giúp nhất</h3>${w.map(k=>{const d=kd(k),m=tt(k),x=(m.loi||[])[(m.loi||[]).length-1],g=where(k);return`<div class="pc nc-hp"><b>${esc(d.n)}</b>${x?`<p>${esc(x[0])} Bé trả lời <strong>${esc(x[1])}</strong></p>`:''}<p class="nc-hm"><em>Ở nhà</em>${HOME[k]||HOME[d.cd]||''}</p>${g?`<p class="nc-hm"><em>Trong app</em>${g==='Làng Khối'?g:`Trò ở ${g}`}</p>`:''}<button type="button" class="btn nc-lt" data-a="luyen" data-sk="${k}">Luyện 6 câu</button></div>`}).join('')}`:''}
   <div class="nc-tb" role="tablist">${['Lớp 1','Lớp 2','Nâng cao'].map((n,i)=>`<button type="button" role="tab" data-np="${i+1}" aria-selected="${tab===i+1}">${n}</button>`).join('')}</div>
   <div class="pc nc-sk"><p class="nc-lg">${['vung','dang','yeu','moi'].map(s=>`<span class="${ST[s][1]}"><i></i>${ST[s][0]} <b>${c[s]}</b></span>`).join('')}</p>
-  ${CD.map(([id,n])=>{const K=cur.filter(k=>kd(k).cd===id);if(!K.length)return'';const v=K.filter(k=>tt(k).tt==='vung').length,on=openCd===tab+id;return`<button type="button" class="nc-cd" data-np="${id}" aria-expanded="${on}"><b>${n}</b><span class="nc-sg">${K.map(k=>`<i class="${ST[tt(k).tt][1]}"></i>`).join('')}</span><em>${v}/${K.length}</em></button>${on?`<ul class="nc-ul">${K.map(k=>{const m=tt(k),s=ST[m.tt];return`<li class="${s[1]}"><i></i><span>${esc(kd(k).n)}${m.lan?`<small>${m.lan} câu${m.tile!=null?`, tự làm đúng ${Math.round(m.tile*100)}%`:''}</small>`:''}</span><em>${s[0]}</em></li>`}).join('')}</ul>`:''}`}).join('')}</div>
+  ${CD.map(([id,n])=>{const K=cur.filter(k=>kd(k).cd===id);if(!K.length)return'';const v=K.filter(k=>tt(k).tt==='vung').length,on=openCd===tab+id;return`<button type="button" class="nc-cd" data-np="${id}" aria-expanded="${on}"><b>${n}</b><span class="nc-sg">${K.map(k=>`<i class="${ST[tt(k).tt][1]}"></i>`).join('')}</span><em>${v}/${K.length}</em></button>${on?`<ul class="nc-ul">${K.map(k=>{const m=tt(k),s=ST[m.tt];return`<li class="${s[1]}"><i></i><span>${esc(kd(k).n)}${m.lan?`<small>${m.lan} câu${m.tile!=null?`, tự làm đúng ${Math.round(m.tile*100)}%`:''}</small>`:m.p?'<small>Bé biết từ bài làm thử</small>':''}</span><em>${s[0]}</em></li>`}).join('')}</ul>`:''}`}).join('')}</div>
   <h3 class="ph">Câu đố nghĩ thêm</h3><div class="pc nc-sk"><ul class="nc-ul">${Object.keys(TN).map(t=>{const p=o.p[t]||[0,0];return`<li class="${p[0]?'d':'m'}"><i></i><span>${TN[t]}</span><em>${p[0]?`Tự làm được ${p[1]}/${p[0]}`:'Chưa thử'}</em></li>`}).join('')}${Object.keys(EXTRA).map(k=>{const g=o.g[k];return g?`<li class="d"><i></i><span>${EXTRA[k]}</span><em>Làm đúng ngay ${g[1]}/${g[0]}</em></li>`:''}).join('')}</ul></div>
   <p class="pt nc-nt2">Vững là tự làm đúng, không cần gợi ý, trong ít nhất hai ngày khác nhau. App chỉ biết phần bé làm trong app.</p>`}
 D.addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(!b)return;e.stopPropagation();snd('sel');const v=b.dataset.np;if(/^\d$/.test(v)){tab=+v;openCd=''}else openCd=openCd===tab+v?'':tab+v;const h=$1('#ncPg');if(h)h.innerHTML=page();const q=$1(`[data-np="${v}"]`);if(q&&window.ddTV)q.focus({preventScroll:true})},true);
@@ -250,6 +250,8 @@ div.nc-op{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;width:min(100
 .tv .nc-in{zoom:1.14}
 @media (prefers-reduced-motion:reduce){.nc-hi,.nc-pop,.nc-no{animation:none}}`;
 css();
-const api={coin:'',thuong:null,closed:null,round,job,want,aim,played,get aimed(){return WANT},stop(){WANT=null},moi,tiep,quest,marks,sig,play,open,close,puzzles,page:()=>`<div id="ncPg">${page()}</div>`,brief,merge,kindOf,get isOpen(){return!!el},
+/* a page asks the record about every skill: read storage once for all of them */
+const q1=f=>(...a)=>B()&&B().nhanh?B().nhanh(()=>f(...a)):f(...a);
+const api={coin:'',thuong:null,closed:null,round,job,want,aim,played,get aimed(){return WANT},stop(){WANT=null},moi:q1(moi),tiep:q1(tiep),quest:q1(quest),marks:q1(marks),sig:q1(sig),play,open,close,puzzles,page:q1(()=>`<div id="ncPg">${page()}</div>`),brief:q1(brief),merge,kindOf,get isOpen(){return!!el},
   _:{LAND,WAY,TYPES,JOB,get Z(){return Z},all(v){all=v},aim,sentences:()=>Object.values(PLACE).map(p=>p[2])}};
 return api})();
