@@ -53,7 +53,7 @@ async function size(sz) {
   if (p) await p.context().close();
   if (QUESTION_SIZES.includes(sz) && !process.argv.includes('--no-questions')) { p = await page(sz); const Q = pick(questions(await p.evaluate('Object.keys(__t.G)'))); for (const q of Q) await one(p, sz, q); await p.context().close(); }
 }
-const queue = [...sizes], n = Math.min(+arg('jobs') || 3, queue.length);
+const queue = [...sizes], n = Math.min(+arg('jobs') || 4, queue.length);
 await Promise.all(Array.from({ length: n }, async () => { while (queue.length) { const s = queue.shift(), t = Date.now(); await size(s); console.error(`${s}: done in ${Math.round((Date.now() - t) / 1000)} s`); } }));
 await br.close(); srv.close();
 
