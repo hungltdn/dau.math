@@ -39,7 +39,13 @@ const learn = (view, js, ms = 500) => async p => {
   if (js) await f.evaluate(js); await wait(p, ms); return f;
 };
 const test = score => `(()=>{const t=${T},qs=buildTest(-1,0),n=qs.length,ok=Math.round(n*${score}/10);t.S={lv:-1,df:0,qs,i:n-1,tries:0,typed:'',res:qs.map((_,i)=>({ok:i<ok,first:i<ok,given:0})),phase:'end',done:true,mode:'test',start:Date.now()-3e5};finishTest();t.S.phase='end';t.S.counted=1;render()})()`;
-const land = z => async p => { await open(p, `go('map',true);landOpen(document.querySelector('[data-land="${z}"]'),${z})`, 100); await p.waitForSelector('#land.on .wm-q.in', { timeout: 30000 }); await wait(p, 1000); };
+const land = z => async p => { await open(p, `go('map',true);{const b=document.querySelector('[data-land="${z}"]');b.scrollIntoView({block:'center'});landOpen(b,${z})}`, 100); await p.waitForSelector('#land.on .wm-q.in', { timeout: 30000 }); await wait(p, 1000); };
+const space = (js, ms = 2500) => async p => { await open(p, `go('map',true);{const b=document.querySelector('[data-land="7"]');b.scrollIntoView({block:'center'});landOpen(b,7)}`, 100); await p.waitForSelector('#land.on.s3 .s3-c button', { timeout: 30000 }); await wait(p, 1500); if (js) await open(p, js, ms); };
+/* a finger on "Đã trao" of the second gift must hand over that gift and no other */
+const handOver = async p => {
+  await parent('gift', gifts(3))(p); const b = p.locator('[data-pgift="1"]'); await b.scrollIntoViewIfNeeded(); const q = await b.boundingBox(); await p.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); await wait(p, 200);
+  const g = await p.evaluate(`${T}.store.get('dd2-gifts',[]).map(x=>x.given)`); if (String(g) !== 'false,true,false') throw new Error('"Đã trao" handed over the wrong gift: ' + g);
+};
 const khoi = (mode, js, ms = 1200) => async p => { await p.waitForFunction('!ddKhoi.isOpen&&!document.querySelector("#khoi,#land")', null, { timeout: 10000 }); await p.evaluate(`khoiOpen(document.body,'${mode}')`); await p.waitForFunction('window.ddKP&&ddKP.isOpen', null, { timeout: 30000 }); await wait(p, ms); if (js) { await p.evaluate(js); await wait(p, ms); } };
 const JOBS = ['cau', 'nha', 'duong', 'cong', 'ruong', 'coixay'];
 
@@ -63,6 +69,7 @@ export const screens = [
   ['bố mẹ', parent('')], ['bố mẹ: cổng', sheet(`document.querySelector('#pBtn').click()`)],
   ['bố mẹ: các bé', parent('kids')], ['bố mẹ: nhiều máy', parent('sync')], ['bố mẹ: giọng đọc', parent('voice')], ['bố mẹ: xóa', parent('del')],
   ['bố mẹ: quà, không có món chờ', parent('gift', gifts(0))], ['bố mẹ: quà, 1 món chờ', parent('gift', gifts(1))], ['bố mẹ: quà, 2 món chờ', parent('gift', gifts(2))], ['bố mẹ: quà, 6 món chờ', parent('gift', gifts(7))],
+  ['bố mẹ: bấm Đã trao', handOver],
   ['bố mẹ: chưa có quà, chưa có điểm', parent('gift', gifts(0) + `${T}.store.set('dd2-rw',['','','']);${T}.store.set('dd2-tests',[]);`)],
   ['bố mẹ: chọn quà', p => parent('gift')(p).then(() => open(p, 'giftSheet(1)', 350))], ['bố mẹ: sửa bé', p => parent('kids')(p).then(() => open(p, `kidSheet('be-2')`, 350))],
   ['bố mẹ: có mã gia đình', parent('sync'), { family: true }], ['bố mẹ: thêm về mã', p => parent('sync')(p).then(() => open(p, `document.querySelector('[data-fam=more]').click()`, 350)), { family: true }], ['bố mẹ: nhập mã', p => parent('sync')(p).then(() => open(p, `document.querySelector('[data-fam=join]').click()`, 600))],
@@ -70,8 +77,9 @@ export const screens = [
   ['học toán: bài học', learn('lesson')], ['học toán: trước kiểm tra', learn('test')], ['học toán: kiểm tra', learn('test', `document.querySelector('[data-a=startTest]').click()`, 900)],
   ['học toán: điểm cao, hộp quà', learn('test', test(9))], ['học toán: mở quà', learn('test', test(9) + `;${T}.S.giftOpen=true;render()`)], ['học toán: điểm thấp', learn('test', test(4))],
   ...[0, 1, 2, 3, 4, 5, 6].map(z => [`vùng đất ${z + 1}`, land(z)]),
+  ['vũ trụ', space(), { flat: true }], ['vũ trụ: bay tới Sao Mộc', space(`document.querySelector('#land .sp [data-i="5"]').click()`), { flat: true }], ['vũ trụ: Ngân Hà', space(`document.querySelector('#land .sp [data-g]').click()`, 6000), { flat: true }], ['vũ trụ: xưởng sơn', space(`document.querySelector('#land .s3k').click()`, 900), { flat: true }],
   ['làng khối', khoi('lang')], ...JOBS.map(j => [`làng khối: việc ${j}`, khoi('lang', `ddKP._().P.act('${j}')`, 1500)]), ['làng khối: dạo chơi', khoi('lang', `document.querySelector('#khoi [data-k=walk]').click()`)],
-  ['đảo khối', khoi('dao')], ...[1, 2, 3].map(i => [`đảo khối: thẻ ${i + 1}`, khoi('dao', `(document.querySelector('#khoi [data-k=tab${i}]')||document.body).click()`, 500)])
+  ['đảo khối', khoi('dao')], ...[1, 2, 3].map(i => [`đảo khối: thẻ ${i + 1}`, khoi('dao', `document.querySelector('#khoi [data-k=tab${i}]').click()`, 500)])
 ];
 export const questions = kinds => kinds.flatMap(k => [[`câu ${k}`, play(k, 0, 0)], [`câu ${k}: đặt dọc`, play(k, 1, 0)], [`câu ${k}: cách giải`, play(k, 1, 1)]]);
 

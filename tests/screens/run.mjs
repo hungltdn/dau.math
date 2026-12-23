@@ -22,18 +22,21 @@ async function page(size, o = {}) {
   const c = await cx.newCDPSession(p); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: t, right: r, bottom: b, left: l, topMax: t, rightMax: r, bottomMax: b, leftMax: l } });
   const s = o.fresh ? {} : seed(); if (o.family) s['dd-fam'] = 'ABCDEFGHJKMN';
   await p.addInitScript(s => { if (window.top === window && !sessionStorage.seeded) { sessionStorage.seeded = 1; for (const k in s) localStorage.setItem(k, k === 'dd-fam' ? JSON.stringify(s[k]) : JSON.stringify(s[k])); } }, s);
+  /* no graphics card here: painting the 3D worlds would take most of the time, and the check reads the texts and buttons over them */
+  if (!shots || o.flat) await p.addInitScript(() => { for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) if (C) for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) if (C.prototype[f]) C.prototype[f] = () => {}; });
   await p.goto(srv.url); await p.waitForFunction('!!window.__t'); await p.evaluate('document.fonts.ready');
   if (!o.intro) { await p.evaluate(`document.querySelector('#introGo').click()`); await p.waitForFunction(`!document.querySelector('#intro')`, null, { timeout: 20000 }); await p.waitForFunction('window.__t.m3Ready', null, { timeout: 60000 }); }
   return p;
 }
 const RESET = `(()=>{try{ddLand.close()}catch(e){}try{window.ddKP&&ddKP.isOpen&&ddKP.close()}catch(e){}closeModal();const n=document.querySelector('#nhap');n&&n.classList.remove('on');document.querySelector('#dance').hidden||document.querySelector('#dance').click();window.__t.P=null;closeOv();document.querySelector('#toast').classList.remove('on');const s=${JSON.stringify({})};})()`;
 async function one(p, size, [name, go]) {
-  let where = p;
+  let where = p; const t0 = Date.now();
   try {
     const f = await go(p); if (f && f.evaluate) where = f;
     /* let every movement that has an end come to its end */
     await where.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().endTime < 1e5).map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 5000))]).then(() => new Promise(r => requestAnimationFrame(() => r()))));
     const r = await where.evaluate(audit, allow); texts += r.n; done++;
+    if (process.argv.includes('--debug')) console.error(size, name, r.root, r.n, Date.now() - t0 + ' ms');
     if (!r.n) failed.push(`${size} · ${name}: nothing to read on this screen`);
     r.bad.forEach(b => problems.push({ size, name, ...b }));
     if (p.errors.length) { failed.push(`${size} · ${name}: ${[...new Set(p.errors)].join(' | ')}`); p.errors = []; }

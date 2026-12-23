@@ -73,15 +73,16 @@ export const SIZES = {
    - cut: part of it is hidden by a box that does not scroll
    - spill: the letters run past the coloured box they are written in
    - covered: something opaque lies on top of it
+   - hidden: nothing of it reaches the screen, though the page counts it as shown
    - overlap: another text or button is drawn through it
    - invisible: letters in the colour of the box behind them
    - floating: a pinned (position: fixed) element sits inside a scrolling page, the cause of the Dec 23 gift bug
    - wide: the page itself is wider than the screen */
 export function audit(opt) {
   const out = [], W = innerWidth, H = innerHeight, skip = opt.skip || [];
-  const scope = [...document.querySelectorAll('#khoi,#land,#dance:not([hidden]),#modal.open,.nhap.on,.nhap:not([hidden]),#ov.open,#intro')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
+  const scope = [...document.querySelectorAll('#khoi,#land,.s3-p,#dance:not([hidden]),#modal.open,.nhap.on,.nhap:not([hidden]),#ov.open,#intro')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
   const order = ['khoi', 'land', 'dance', 'modal', 'nhap', 'ov', 'intro'];
-  const rank = e => { const i = order.indexOf(e.id || 'nhap'); return i < 0 ? 9 : i; };
+  const rank = e => { if (e.matches('.s3-p')) return -1; const i = order.indexOf(e.id || 'nhap'); return i < 0 ? 9 : i; };
   const root = scope.sort((a, b) => rank(a) - rank(b))[0] || document.body;
   const css = e => getComputedStyle(e);
   const name = e => { const t = (e.getAttribute && e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50); const c = typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : ''; return `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${c}${t ? ` "${t}"` : ''}`; };
@@ -161,10 +162,13 @@ export function audit(opt) {
       if (it.text && !(opt.ellipsis || []).some(s => e.matches(s))) for (let p = e; p && p !== root; p = p.parentElement) { const v = css(p), g = rgb(v.backgroundColor); if (scrolls(v.overflowX)) break; if (g && (g.length < 4 || g[3] > .5) && v.display !== 'inline') { const b = p.getBoundingClientRect(), d = Math.max(b.left - q.left, q.right - b.right); if (d > 2) bad = ['spill', p, d]; break; } }
       if (bad) break;
       /* covered or drawn through */
+      let shown = false, on = false;
       const xs = [.08, .3, .5, .7, .92], ys = it.text ? [.3, .5, .7] : [.12, .5, .88];
       for (const fy of ys) { for (const fx of xs) {
         const x = q.left + q.width * fx, y = q.top + q.height * fy; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        on = true;
         const S = document.elementsFromPoint(x, y); if (!S.some(o => same(o, e) && !o.contains(e) || o === e)) continue; /* a round corner */
+        shown = true;
         for (const o of S) {
           if (same(o, e)) break;
           if (o.closest('#toast,#upd') && !e.closest('#toast,#upd') || skipped(o)) continue;
@@ -172,6 +176,7 @@ export function audit(opt) {
         }
         if (bad) break;
       } if (bad) break; }
+      if (!bad && on && !shown) bad = ['hidden', null, 0];
       if (bad) break;
       for (const jt of items) {
         if (jt === it || same(jt.e, e) || skipped(jt.e) || (!it.text && jt.text)) continue;
